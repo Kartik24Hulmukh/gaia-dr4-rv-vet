@@ -17,7 +17,7 @@ Review and send politely yourself before public launch. **Nothing has been submi
   > - `4879850208590379904` (`HD 31560 / HIP 22907`, `strict_sample=true`, `P=1.58 d`): `6,552 m/s` vs `12 +/- 34 m/s` (`192.0 sigma`, `61/61` epochs).
   > - `1491634483976350720` (`TOI-1416 / Gaia-ASOI-01949`, `Orbital`, `P=12.50 d`): `2,390 m/s` vs `206 +/- 109 m/s` (`20.1 sigma`, `40/40` epochs).
   >
-  > Full reproducible code, CSV, and DuckDB Parquet locator: `https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet`
+  > Full reproducible code, CSV, and DuckDB Parquet locator: `https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet` (archived DOI: `https://doi.org/10.5281/zenodo.25400848`)
   > Could you confirm whether this is expected for astrometric-only solutions (`n_k1 = 0` on `Orbital`/`OrbitalAlternative`) or worth flagging in DR4 Known Issues?
   >
   > Best regards,

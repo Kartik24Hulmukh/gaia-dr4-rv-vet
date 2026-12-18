@@ -1,10 +1,10 @@
 # Launch Copy Pack — Kartik Hulmukh (`gaia-dr4-rv-vet`)
 
 > **Pre-launch P0 check** (before clicking Submit anywhere):
-> 1. Private/delete `Sherlock-V2-Pentest` (or re-fork cleanly from `KeygraphHQ/shannon` & remove the `#1 Repository Of The Day` badge).
-> 2. Delete duplicate LinkedIn `091670352`, fill GitHub sidebar bio/name/location/website, remove dead `rgitrozgar.in` homepage.
-> 3. Push `gaia-dr4-rv-vet`, flip Zenodo GitHub toggle ON, tag `v0.1.0` -> get free DOI.
-> 4. Deploy `web/` on Vercel (zero-config import; `vercel.json` already sets `outputDirectory: "web"`).
+> 1. ~~Private/delete `Sherlock-V2-Pentest`~~ (done).
+> 2. Delete duplicate LinkedIn `091670352`, fill GitHub sidebar bio/location, flip `Kartik24Hulmukh/Kartik24Hulmukh` back to Public if you want the profile README banner visible.
+> 3. ~~Push `gaia-dr4-rv-vet`, flip Zenodo GitHub toggle ON, tag `v0.1.0`~~ (done — DOI: `10.5281/zenodo.25400848`).
+> 4. ~~Deploy `web/` on Vercel~~ (done — `https://gaia-dr4-rv-vet.vercel.app`).
 > 5. Send the 3 polite tickets in `ESA_NASA_TICKETS.md` first.
 
 ---
@@ -27,7 +27,7 @@
   >
   > **What we killed** (the repo includes a ledger of 9 rejected leads): 2 "fast X-ray transients" (cosmic-ray afterglows), an "X-ray turn-off" (off-chip), a radar spike (4-byte VAX prefixes), and our own flag-bitmask theory (`99/346` baseline vs `5/24` outliers).
   >
-  > Source + MIT + tests: https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet
+  > Source + MIT + tests: https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet · DOI: https://doi.org/10.5281/zenodo.25400848
   > Full transparency: I used AI coding/writing assistants to draft queries/UI scaffolding; all orbital math, DuckDB streaming, and statistical checks are deterministic and covered by `unittest`. Would love feedback from anyone working on Gaia or DuckDB!
 
 ---
