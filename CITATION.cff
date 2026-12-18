@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "gaia-dr4-rv-vet: Deterministic RV Self-Consistency Veto for Gaia DR4 Astrometric Orbits"
+message: "If you use this software or derived verification tables in your research, please cite it using this metadata."
+type: software
+authors:
+  - family-names: Hulmukh
+    given-names: Kartik
+repository-code: "https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet"
+url: "https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-19"
+keywords:
+  - Gaia DR4
+  - astrometry
+  - radial velocity
+  - exoplanets
+  - brown dwarfs
+  - DuckDB
+  - reproducibility

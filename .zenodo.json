@@ -1,0 +1,14 @@
+{
+  "title": "gaia-dr4-rv-vet: Deterministic RV Self-Consistency Veto & ESA CDN Parquet Locator for Gaia DR4",
+  "description": "Reproducible audit of 346 short-period (P < 200 d) substellar (M2 < 0.08 Msun) Gaia DR4 astrometric orbits against all_source_rvs summaries and 890 real RvsEpochParametersSingle epoch radial velocities streamed from ESA's Parquet CDN via DuckDB.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Hulmukh, Kartik",
+      "affiliation": "Independent / Rajiv Gandhi Institute of Technology, Mumbai"
+    }
+  ],
+  "keywords": ["Gaia DR4", "astronomy", "exoplanets", "radial velocity", "verification", "DuckDB"]
+}

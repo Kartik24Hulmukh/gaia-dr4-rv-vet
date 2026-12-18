@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run deterministic verification tests
+        run: python -m unittest discover -s tests -v
+      - name: CLI smoke checks
+        run: |
+          PYTHONPATH=src python -m gaia_dr4_rv_vet.cli audit > /dev/null
+          PYTHONPATH=src python -m gaia_dr4_rv_vet.cli check "HD 9540" > /dev/null
+          PYTHONPATH=src python -m gaia_dr4_rv_vet.cli shard 5038817840251308288 --sql > /dev/null
+      - name: Check web JS syntax
+        run: |
+          node --check web/app.js
+      - name: Reject hardcoded secrets or huge raw blobs
+        run: |
+          python - <<'PY'
+          import re, pathlib, sys
+          bad = []
+          for p in pathlib.Path(".").rglob("*"):
+              if not p.is_file() or ".git" in p.parts:
+                  continue
+              if p.stat().st_size > 5_000_000:
+                  bad.append(f"large file: {p} ({p.stat().st_size} B)")
+              if p.suffix in {".py", ".js", ".html", ".css", ".md", ".json", ".yml"}:
+                  t = p.read_text(encoding="utf-8", errors="ignore")
+                  if re.search(r'(?im)^\s*(?:ed_pass|password|api_key|ghp_[A-Za-z0-9]{20,})\s*[=:]', t):
+                      bad.append(f"possible secret: {p}")
+          if bad:
+              print("\n".join(bad), file=sys.stderr)
+              sys.exit(1)
+          print("Hygiene OK")
+          PY

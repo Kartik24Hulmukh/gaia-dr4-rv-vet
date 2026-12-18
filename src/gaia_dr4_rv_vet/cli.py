@@ -1,0 +1,81 @@
+"""Command-line interface for gaia-dr4-rv-vet."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .cdn import locate_region
+
+DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+
+
+def _load_json(name: str):
+    return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
+
+
+def cmd_audit(_args: argparse.Namespace) -> int:
+    s = _load_json("summary.json")
+    print(json.dumps(s, indent=2))
+    return 0
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    sid = str(args.source_id).strip()
+    census = _load_json("dr4_346_census.json")
+    match = next((r for r in census if r["source_id"] == sid or (r["alias"] and sid.lower() in r["alias"].lower())), None)
+    if match:
+        print(json.dumps(match, indent=2))
+        return 0
+    print(json.dumps({"source_id": sid, "in_precomputed_346_census": False, "cdn_location": locate_region(sid)}, indent=2))
+    return 0
+
+
+def cmd_shard(args: argparse.Namespace) -> int:
+    info = locate_region(args.source_id)
+    if args.sql:
+        print(info["duckdb_sql"])
+    else:
+        print(json.dumps(info, indent=2))
+    return 0
+
+
+def cmd_epochs(args: argparse.Namespace) -> int:
+    info = locate_region(args.source_id)
+    try:
+        import duckdb
+    except ImportError:
+        print("duckdb is required for live epoch streaming: pip install duckdb", file=sys.stderr)
+        print("\nOr run this SQL directly:\n" + info["duckdb_sql"], file=sys.stderr)
+        return 2
+    con = duckdb.connect()
+    con.execute("INSTALL httpfs; LOAD httpfs;")
+    con.execute("SET http_timeout=60000;")
+    cur = con.execute(
+        f"SELECT source_id, obs_time_rv, radial_velocity, radial_velocity_error, rv_validity_flag, rv_assumed_sb2 "
+        f"FROM read_parquet({info['urls']}) WHERE source_id = {int(args.source_id)}"
+    )
+    cols = [d[0] for d in cur.description]
+    rows = [dict(zip(cols, r)) for r in cur.fetchall()]
+    print(json.dumps({"source_id": str(args.source_id), "region": info["region"], "n_rows": len(rows), "epochs": rows}, indent=2, default=str))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="gaia-dr4-rv-vet", description="Deterministic RV self-consistency veto for Gaia DR4 astrometric orbits.")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("audit", help="Print the 346/31/24 catalog audit summary")
+    p_chk = sub.add_parser("check", help="Check a Gaia DR4 source_id or star alias (e.g., 'HD 9540')")
+    p_chk.add_argument("source_id")
+    p_sh = sub.add_parser("shard", help="Locate exact ESA CDN Parquet shard(s) for any Gaia DR4 source_id")
+    p_sh.add_argument("source_id")
+    p_sh.add_argument("--sql", action="store_true", help="Output only DuckDB SQL")
+    p_ep = sub.add_parser("epochs", help="Stream live epoch RVs from ESA CDN via DuckDB")
+    p_ep.add_argument("source_id")
+    args = ap.parse_args(argv)
+    return {"audit": cmd_audit, "check": cmd_check, "shard": cmd_shard, "epochs": cmd_epochs}[args.cmd](args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
