@@ -307,20 +307,20 @@ console.log(JSON.stringify({ naiveCorrupt, safeCorrupt: safeBad.length, k1, fit3
                     )
 
         # Version sync check
-        self.assertEqual(__version__, "0.1.4")
-        self.assertEqual(self.summary["version"], "0.1.4")
+        self.assertEqual(__version__, "0.1.5")
+        self.assertEqual(self.summary["version"], "0.1.5")
         self.assertEqual(self.summary["n_rv_total_346"], 13456)
         self.assertEqual(self.summary["n_rv_total_346"], sum(r["n_rv"] for r in self.census))
-        self.assertIn('version = "0.1.4"', (REPO / "pyproject.toml").read_text(encoding="utf-8"))
-        self.assertEqual(json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["version"], "0.1.4")
-        self.assertIn("version: 0.1.4", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
+        self.assertIn('version = "0.1.5"', (REPO / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertEqual(json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["version"], "0.1.5")
+        self.assertIn("version: 0.1.5", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
         html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
         app_js = (REPO / "web" / "app.js").read_text(encoding="utf-8")
-        self.assertIn("./app.js?v=0.1.4", html)
-        self.assertIn("./styles.css?v=0.1.4", html)
-        self.assertIn("./data/dr4_31_flagged.csv?v=0.1.4", html)
-        self.assertIn('const DATA_VERSION = "0.1.4";', app_js)
-        for stale in ("?v=0.1.1", "?v=0.1.2", "?v=0.1.3"):
+        self.assertIn("./app.js?v=0.1.5", html)
+        self.assertIn("./styles.css?v=0.1.5", html)
+        self.assertIn("./data/dr4_31_flagged.csv?v=0.1.5", html)
+        self.assertIn('const DATA_VERSION = "0.1.5";', app_js)
+        for stale in ("?v=0.1.1", "?v=0.1.2", "?v=0.1.3", "?v=0.1.4"):
             self.assertNotIn(stale, html)
             self.assertNotIn(stale, app_js)
 
@@ -336,10 +336,9 @@ console.log(JSON.stringify({ naiveCorrupt, safeCorrupt: safeBad.length, k1, fit3
         self.assertIsNotNone(m_abs)
         abs_words = len(m_abs.group(1).split())
         self.assertLessEqual(abs_words, 150, f"Abstract too long: {abs_words} words")
-        # Body words (Abstract through References, excluding markdown meta header)
-        body = draft[draft.index("## Abstract"):]
-        body_words = len(body.split())
-        self.assertLessEqual(body_words, 1500, f"Total RNAAS body too long: {body_words} words")
+        # Full word count from line 1 (Title through References, incl. 16-word Title)
+        total_words = len(draft.split())
+        self.assertLessEqual(total_words, 1500, f"Total RNAAS Title..Refs too long: {total_words} words")
 
     def test_v012_js_tap_field_validation(self) -> None:
         # Ensure queryLiveESA validates all 9 required fields without silent || defaults
@@ -416,7 +415,7 @@ const { queryLiveESA, state } = ctx.__ex;
         self.assertNotIn("3/24 <3", zenodo_desc)
 
         cff = (REPO / "CITATION.cff").read_text(encoding="utf-8")
-        for doi_suffix in ("25400847", "25400848", "25401483", "25410020", "25411049"):
+        for doi_suffix in ("25400847", "25400848", "25401483", "25410020", "25411049", "25417057"):
             self.assertIn(f"10.5281/zenodo.{doi_suffix}", cff)
 
         # 2. README anchor-table numbers cannot drift from JSON datasets
@@ -907,6 +906,96 @@ const { init, normalizeDr4SourceId, locateRegion, queryLiveESA, selectStar, stat
         # Ensure zero HIRES/HARPS K <= 8.75 leak in launch/data
         for rel in ("launch/SHOW_HN_LINKEDIN_X.md", "launch/ESA_NASA_TICKETS.md", "web/index.html", "data/dr4_346_census.json"):
             self.assertNotIn("HIRES/HARPS K ≤ 8.75", (REPO / rel).read_text(encoding="utf-8"), rel)
+
+    def test_v015_all_1788_regions_python_and_node_plus_pkg_data_and_cli_alias(self) -> None:
+        # 1. Exhaustive 1,788-region synthetic source_id test (including all 252 length-7 keys)
+        keys = sorted(self.rmap.keys())
+        self.assertEqual(len(keys), 1788)
+        self.assertEqual(sum(1 for k in keys if len(k) == 7), 252)
+
+        def synth_sid(key: str) -> int:
+            bp = int(key[0], 16)
+            sid = bp << 59
+            for step, ch in enumerate(key[1:], 1):
+                sid |= int(ch) << (59 - 2 * step)
+            return sid
+
+        pairs = [(k, str(synth_sid(k))) for k in keys]
+        for k, sid_s in pairs:
+            loc = locate_region(sid_s, self.rmap)
+            self.assertEqual(loc["region"], k, f"Python locate_region failed for {k} (sid={sid_s}): got {loc['region']}")
+        # Explicit real length-7 example from v0.1.5 bug report
+        self.assertEqual(locate_region("4036351166030807040", self.rmap)["region"], "7000020")
+
+        # Run identical 1,788-key + 4036351166030807040 test in Node against web/app.js locateRegion()
+        node_code = r"""
+const fs = require("fs");
+const vm = require("vm");
+const src = fs.readFileSync(process.argv[1], "utf8").replace(/\ninit\(\);\s*$/, "\n");
+const rmap = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const pairs = JSON.parse(fs.readFileSync(process.argv[3], "utf8"));
+const noopEl = () => ({ textContent: "", value: "", addEventListener() {}, append() {}, replaceChildren() {}, setAttribute() {}, classList: { toggle() {}, add() {}, remove() {} }, style: {}, dataset: {} });
+const ctx = {
+  console, Math, Number, String, Array, Object, BigInt, JSON, RegExp, Infinity, NaN, URL, Blob, Promise, encodeURIComponent,
+  document: { querySelector: noopEl, querySelectorAll: () => [], createElement: noopEl, createElementNS: noopEl, createTextNode: () => ({}) },
+  window: { innerWidth: 1280, innerHeight: 800 }, fetch: () => Promise.reject(new Error("no fetch")), setTimeout, navigator: {},
+};
+vm.runInNewContext(src + "\n;globalThis.__ex = { locateRegion, state };", ctx);
+ctx.__ex.state.regionMap = rmap;
+const bad = [];
+for (const [k, sid] of pairs) {
+  const res = ctx.__ex.locateRegion(sid);
+  if (res.error || res.region !== k) bad.push([k, sid, res.region || res.error]);
+}
+const real7 = ctx.__ex.locateRegion("4036351166030807040");
+if (bad.length > 0 || real7.region !== "7000020") {
+  console.error("NODE_REGION_FAIL", bad.length, bad.slice(0, 5), real7);
+  process.exit(1);
+}
+console.log("NODE_ALL_REGIONS_OK=" + pairs.length);
+"""
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+            json.dump(pairs, tf)
+            tmp_pairs = Path(tf.name)
+        try:
+            proc = subprocess.run(
+                ["node", "-e", node_code, str(REPO / "web" / "app.js"), str(DATA / "cdn_region_map.json"), str(tmp_pairs)],
+                capture_output=True, text=True, check=False,
+            )
+        finally:
+            tmp_pairs.unlink(missing_ok=True)
+        self.assertEqual(proc.returncode, 0, f"Node 1788-region test failed:\n{proc.stdout}\n{proc.stderr}")
+        self.assertIn("NODE_ALL_REGIONS_OK=1788", proc.stdout)
+
+        # 2. src/gaia_dr4_rv_vet/data/ exact parity with data/ (real files, not symlink/junction)
+        pkg_data = REPO / "src" / "gaia_dr4_rv_vet" / "data"
+        self.assertTrue(pkg_data.is_dir())
+        self.assertFalse(pkg_data.is_symlink())
+        src_files = sorted(p.name for p in DATA.iterdir() if p.is_file() and p.suffix in {".json", ".csv"})
+        pkg_files = sorted(p.name for p in pkg_data.iterdir() if p.is_file() and p.suffix in {".json", ".csv"})
+        self.assertEqual(pkg_files, src_files)
+        for name in src_files:
+            self.assertEqual((pkg_data / name).read_bytes(), (DATA / name).read_bytes(), f"Mismatch in {name}")
+
+        # 3. CLI exact-alias matching: reject ambiguous/partial prefixes like "HD 95"
+        self.assertEqual(cli_main(["check", "HD 95"]), 2)
+        self.assertEqual(cli_main(["check", "Gaia-ASOI-019"]), 2)
+        self.assertEqual(cli_main(["check", "HD 9540"]), 0)
+        self.assertEqual(cli_main(["check", "HIP 7235"]), 0)
+        self.assertEqual(cli_main(["check", "TOI-1416"]), 0)
+        self.assertEqual(cli_main(["check", "Gaia-ASOI-01949"]), 0)
+
+        # 4. Show HN title <= 80 chars + r/dataengineering human-writing checklist + CITATION.cff v0.1.4 DOI
+        launch = (REPO / "launch" / "SHOW_HN_LINKEDIN_X.md").read_text(encoding="utf-8")
+        m_hn = re.search(r"^- \*\*Title\*\*: `([^`]+)`", launch, flags=re.M)
+        self.assertIsNotNone(m_hn)
+        self.assertLessEqual(len(m_hn.group(1)), 80, f"Show HN title too long ({len(m_hn.group(1))}): {m_hn.group(1)}")
+        self.assertEqual(len(m_hn.group(1)), 76)
+        self.assertIn("Rule 9", launch)
+        self.assertIn("10.5281/zenodo.25417057", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
+        self.assertIn("@RichardAtCT", (REPO / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("UNCORROBORATED", (REPO / "README.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

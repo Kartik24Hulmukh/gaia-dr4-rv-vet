@@ -2,7 +2,7 @@
 
 const CDN_BASE = "https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/";
 const ESA_TAP = "https://gea.esac.esa.int/tap-server/tap/sync";
-const DATA_VERSION = "0.1.4";
+const DATA_VERSION = "0.1.5";
 const UINT64_MAX = (1n << 64n) - 1n;
 
 // Exact IAU 2015 nominal physical constants
@@ -117,9 +117,12 @@ function locateRegion(sidStr) {
   const bp = Number(sid >> 59n);
   const bpHex = bp.toString(16).toUpperCase();
   const rem = sid - (BigInt(bp) << 59n);
-  for (let len = 6; len >= 1; len--) {
+  const keys = Object.keys(state.regionMap);
+  const maxLen = keys.length ? Math.max(...keys.map((k) => k.length)) : 7;
+  for (let len = maxLen; len >= 1; len--) {
     const subLen = len - 1;
     const sh = BigInt(59 - 2 * subLen);
+    if (sh < 0n) continue;
     const subVal = rem >> sh;
     let key = bpHex;
     if (subLen > 0) {

@@ -1,4 +1,4 @@
-"""Build clean, compact, zero-secret datasets for gaia-dr4-rv-vet (repo data/ + web/data/)."""
+"""Build clean, compact, zero-secret datasets for gaia-dr4-rv-vet (data/, src/gaia_dr4_rv_vet/data/, web/data/)."""
 from __future__ import annotations
 
 import csv
@@ -23,6 +23,7 @@ from gaia_dr4_rv_vet.vet import (  # noqa: E402
 
 SRC = REPO.parent / "raw_hunt_data"
 DATA = REPO / "data"
+PKG_DATA = REPO / "src" / "gaia_dr4_rv_vet" / "data"
 WEB_DATA = REPO / "web" / "data"
 DOCS_ASSETS = REPO / "docs" / "assets"
 
@@ -47,6 +48,7 @@ def min_sin_i_3sig(inc_deg: float, inc_err_deg: float) -> float:
 
 def main() -> None:
     DATA.mkdir(parents=True, exist_ok=True)
+    PKG_DATA.mkdir(parents=True, exist_ok=True)
     WEB_DATA.mkdir(parents=True, exist_ok=True)
     DOCS_ASSETS.mkdir(parents=True, exist_ok=True)
 
@@ -297,7 +299,7 @@ def main() -> None:
 
     summary = {
         "generated_at": "2026-12-19",
-        "version": "0.1.4",
+        "version": "0.1.5",
         "gaia_dr4_release": "2026-12-02",
         "gm_sun_m3_s2": GM_SUN_M3_S2,
         "gm_jup_m3_s2": GM_JUP_M3_S2,
@@ -350,10 +352,12 @@ def main() -> None:
         "cdn_shards": sum(len(v) for v in region_map.values()),
     }
 
-    # Write canonical files to data/ and mirror compact web JSONs to web/data/
+    # Write canonical files to data/, mirror identically to src/gaia_dr4_rv_vet/data/, and compact web JSONs to web/data/
     def dump(name: str, obj, web_copy: bool = True) -> None:
+        pretty = json.dumps(obj, indent=2, ensure_ascii=False)
         txt = json.dumps(obj, separators=(",", ":"), ensure_ascii=False)
-        (DATA / name).write_text(json.dumps(obj, indent=2, ensure_ascii=False), encoding="utf-8")
+        (DATA / name).write_text(pretty, encoding="utf-8")
+        (PKG_DATA / name).write_text(pretty, encoding="utf-8")
         if web_copy:
             (WEB_DATA / name).write_text(txt, encoding="utf-8")
 
@@ -377,7 +381,7 @@ def main() -> None:
         "cov_min_dchi2_dm3_roche", "cov_min_sigma_dm3_roche", "cov_best_dm", "cov_best_ecc",
         "epoch_ls_max_dchi2", "epoch_max_gap", "epoch_region",
     ]
-    for dst in (DATA / "dr4_31_flagged.csv", WEB_DATA / "dr4_31_flagged.csv"):
+    for dst in (DATA / "dr4_31_flagged.csv", PKG_DATA / "dr4_31_flagged.csv", WEB_DATA / "dr4_31_flagged.csv"):
         with dst.open("w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=cols)
             w.writeheader()

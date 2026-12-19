@@ -5,16 +5,44 @@ import argparse
 import json
 import re
 import sys
-from pathlib import Path
+from importlib import resources
 
 from .cdn import locate_region, normalize_dr4_source_id
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+DATA_DIR = resources.files("gaia_dr4_rv_vet").joinpath("data")
 _ID_LIKE_RE = re.compile(r"^(?:(?:Gaia\s*)?DR[34](?:\s|:|$)|[0-9]+$)", re.IGNORECASE)
 
 
 def _load_json(name: str):
-    return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
+    return json.loads(DATA_DIR.joinpath(name).read_text(encoding="utf-8"))
+
+
+def _match_alias(census: list[dict], raw: str) -> dict | None:
+    """Match exact alias, EC ID, known_system, or slash-separated token; reject partial matches."""
+    q = raw.lower()
+    for r in census:
+        alias = (r.get("alias") or "").strip()
+        ec_id = (r.get("gaia_ec_id") or "").strip()
+        known = (r.get("known_system") or "").strip()
+        if (
+            alias.lower() == q
+            or (ec_id and ec_id.lower() == q)
+            or (known and known.lower() == q)
+            or (alias and any(tok.strip().lower() == q for tok in alias.split("/")))
+        ):
+            return r
+    partials = [
+        r["alias"]
+        for r in census
+        if r.get("alias") and q in r["alias"].lower()
+    ]
+    if partials:
+        sample = ", ".join(partials[:5])
+        raise ValueError(
+            f"Ambiguous or partial alias {raw!r}; pass a full star name, exact alias token, "
+            f"or Gaia DR4 source_id (partial matches: {sample})."
+        )
+    return None
 
 
 def cmd_audit(_args: argparse.Namespace) -> int:
@@ -34,7 +62,7 @@ def cmd_check(args: argparse.Namespace) -> int:
             return 0
         print(json.dumps({"source_id": sid, "in_precomputed_346_census": False, "cdn_location": locate_region(sid)}, indent=2))
         return 0
-    match = next((r for r in census if r["alias"] and raw.lower() in r["alias"].lower()), None)
+    match = _match_alias(census, raw)
     if match:
         print(json.dumps(match, indent=2))
         return 0

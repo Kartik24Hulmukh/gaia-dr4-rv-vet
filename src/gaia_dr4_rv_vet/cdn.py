@@ -11,10 +11,11 @@ from __future__ import annotations
 
 import json
 import re
+from importlib import resources
 from pathlib import Path
 
 CDN_BASE = "https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/"
-DEFAULT_MAP_PATH = Path(__file__).resolve().parents[2] / "data" / "cdn_region_map.json"
+DEFAULT_MAP_PATH = resources.files("gaia_dr4_rv_vet").joinpath("data", "cdn_region_map.json")
 UINT64_MAX = (1 << 64) - 1
 _DR3_PREFIX_RE = re.compile(r"^(?:Gaia\s*)?DR3(?:\s|:|$)", re.IGNORECASE)
 _DR4_PREFIX_RE = re.compile(r"^Gaia\s+DR4\s+", re.IGNORECASE)
@@ -60,10 +61,13 @@ def locate_region(source_id: int | str, region_map: dict[str, list[str]] | None 
     bp = sid >> 59
     bp_hex = f"{bp:X}"
     rem = sid - (bp << 59)
-    # Match longest prefix in region map (typically 3 to 6 chars)
-    for length in range(6, 0, -1):
+    # Match longest prefix in region map (covers length 3..7+ dynamically)
+    max_len = max((len(k) for k in rmap), default=7)
+    for length in range(max_len, 0, -1):
         sub_len = length - 1
         sh = 59 - 2 * sub_len
+        if sh < 0:
+            continue
         sub_val = rem >> sh
         if sub_len == 0:
             key = bp_hex

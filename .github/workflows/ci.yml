@@ -23,6 +23,17 @@ jobs:
           PYTHONPATH=src python -m gaia_dr4_rv_vet.cli audit > /dev/null
           PYTHONPATH=src python -m gaia_dr4_rv_vet.cli check "HD 9540" > /dev/null
           PYTHONPATH=src python -m gaia_dr4_rv_vet.cli shard 5038817840251308288 --sql > /dev/null
+      - name: Build wheel and smoke-test in clean venv outside repo
+        run: |
+          python -m pip install --upgrade build
+          python -m build --wheel
+          python -m venv "$RUNNER_TEMP/rvvet-venv"
+          "$RUNNER_TEMP/rvvet-venv/bin/pip" install dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/rvvet-venv/bin/gaia-dr4-rv-vet" audit > /dev/null
+          "$RUNNER_TEMP/rvvet-venv/bin/gaia-dr4-rv-vet" shard 4036351166030807040 | python -c 'import json,sys; d=json.load(sys.stdin); assert d["region"]=="7000020", d'
+          "$RUNNER_TEMP/rvvet-venv/bin/gaia-dr4-rv-vet" check "Gaia DR4 5038817840251308288" | python -c 'import json,sys; d=json.load(sys.stdin); assert d["source_id"]=="5038817840251308288", d'
+          rm -rf "$RUNNER_TEMP/rvvet-venv"
       - name: Check web JS syntax
         run: |
           node --check web/app.js

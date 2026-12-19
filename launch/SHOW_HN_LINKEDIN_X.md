@@ -1,30 +1,29 @@
-# Launch Copy Pack — Kartik Hulmukh (`gaia-dr4-rv-vet` `v0.1.4`)
+# Launch Copy Pack — Kartik Hulmukh (`gaia-dr4-rv-vet` `v0.1.5`)
 
 > **Pre-launch checklist** (public-safe):
 > 1. ORCID (`0009-0005-8991-2245`) and affiliation wired in `.zenodo.json`, `CITATION.cff`, and `paper/rnaas_draft.md`.
-> 2. Live verifier deployed on Vercel (`https://gaia-dr4-rv-vet.vercel.app`) with `1200×630` `og-image.png` card; Zenodo concept DOI `10.5281/zenodo.25400847` active.
+> 2. Live verifier deployed on Vercel (`https://gaia-dr4-rv-vet.vercel.app`) with `1200×630` `og-image.png` card (`v0.1.5`); Zenodo concept DOI `10.5281/zenodo.25400847` active (`v0.1.4`: `10.5281/zenodo.25417057`).
 > 3. Curator tickets submitted: NASA Exoplanet Archive `EASD-3472` (`Gaia-14 AB b`) and ESA Gaia Helpdesk `GAIASD-1346` (portal closed Dec 24–Jan 3, 2027).
 
 ---
 
 ## 1. Hacker News — `Show HN` (Best: Tue Jan 5, 2027, 14:30 UTC (8:00 PM IST))
 
-- **Title**: `Show HN: Gaia DR4 RV Veto – check if an astrometric orbit contradicts its own RVs`
+- **Title**: `Show HN: Gaia DR4 RV Veto – check if astrometric orbits contradict their RVs`
 - **URL**: `https://gaia-dr4-rv-vet.vercel.app`
 - **First comment (paste within 60 s of posting)**:
   > Hi HN — I'm Kartik, a Computer Engineering student in Mumbai. On December 2 ESA dropped Gaia DR4, and DataLink kept timing out under post-release load. Worse, raw `JSON.parse` in JavaScript silently rounds **21 out of 24** real 64-bit Gaia `source_id`s (`5038817840251308288` → `5038817840251308000`).
   >
   > So I built a zero-signup client-side verifier + Python CLI (`gaia-dr4-rv-vet`, MIT) around four small data-engineering pieces:
-  > - **ESA CDN Parquet shard locator across all 2,160 shards** (`1,788` regions): `region[0]` is hex base HEALPix pixel `sid >> 59`, and the rest are base-4 quadtree digits — giving copy-paste **DuckDB HTTP Range SQL** to stream one star without downloading terabytes.
-  > - **BigInt-safe JSON parsing** (`resp.text()` quoting bare 15+ digit integers outside string literals before `JSON.parse`) + explicit **DR3 prefix rejection** (because DR3 and DR4 IDs aren't interchangeable without `gaiadr4.dr3_neighbourhood`).
+  > - **ESA CDN Parquet shard locator across all 2,160 shards** (`1,788` regions, lengths `3..7`): `region[0]` is hex base HEALPix pixel `sid >> 59`, and the rest are base-4 quadtree digits — giving copy-paste **DuckDB HTTP Range SQL** to stream one star without downloading terabytes. *(In `v0.1.5`, I caught and fixed a bug where hardcoded length `6` failed on `252 / 2,160` length-7 regions — now tested exhaustively across all `1,788` regions in both Python and Node, plus packaged cleanly via `importlib.resources`.)*
+  > - **BigInt-safe JSON parsing** (`resp.text()` quoting bare 15+ digit integers outside string literals before `JSON.parse`), explicit **DR3 prefix rejection**, and exact-alias CLI matching (`"HD 95"` no longer matches `"HD 9540"`).
   > - **Deterministic stdlib Kepler math** (zero numpy needed for core checks) + 10-decimal `best_u_std` forward-replay regression tests covering all 24 correlated-covariance stress-test points.
-  > - **Public erratum ledger (`CHANGELOG.md`)**: every bug caught in `v0.1.1`–`v0.1.4` stays visible alongside the code, including a misattributed `HD 9540` AAT `10.4 m/s` citation (belongs to `HD 17051`) caught by an automated LLM adversarial audit (**GPT 6.3 Astra Persistent**, not a human reviewer).
+  > - **Public erratum ledger (`CHANGELOG.md`)**: every bug caught in `v0.1.1`–`v0.1.5` stays visible alongside the code, including a misattributed `HD 9540` AAT `10.4 m/s` citation (belongs to `HD 17051`) caught by an automated LLM adversarial audit (**GPT 6.3 Astra Persistent**, not a human reviewer).
   >
-  > What came out of auditing `346` short-period (`P < 200 d`) substellar (`M2 < 0.08 Msun`) purely astrometric orbits (`13,456` RVS summary transits across `346`, `0/346` in `gold_sample` due to double structural non-overlap: `300 ≤ P < 3000 d` + `OrbitalAlternative`-only per Ségransan et al. 2026 `arXiv:2612.06171`):
+  > What came out of auditing `346` short-period (`P < 200 d`) substellar (`M2 < 0.08 Msun`) purely astrometric orbits (`13,456` RVS summary transits; `0/346` in `gold_sample` per Ségransan et al. 2026 `arXiv:2612.06171`):
   > - `31/346` flag at `m2_lower` (16th percentile, 1σ); `24/346` survive a worst-case `i ± 3σ_i` floor (all `rv_used = 3`).
-  > - On **890/893 valid `RvsEpochParametersSingle` epoch RVs (covering only the 24 flagged stars)**, point-estimate fits disagree by `6.2σ–183.1σ` at published `ω` — note RV-summary selection shares those same underlying Gaia epochs.
-  > - Varying native DR4 correlated covariance (`d_M ≤ 3.0`, `r_p ≥ 2 R_*`; optimizer upper bounds): **`11/24` stay `≥5σ` across sampled points**, while **`7/24` drop `<3σ`** via face-on Thiele–Innes shifts or eccentric periastron hiding (e.g., `TOI-1416` at `≤2.95σ`, independently confirmed spurious by Sozzetti et al. 2026 `arXiv:2612.15775` p. 14 and our `205`-RV `Deeg+23` check).
-  > - Strongest anchor: `HD 31560` (`≤86.2σ` `TI_8D`, corroborated on ground RVs by Ajinkya Mulay: `HIRES K ≤ 8.75 m/s`, `HARPS ≤ 137.71 m/s`, `skydex.org/gaia-dr4-bdasoi-00278-00101-refuted`).
+  > - On **890/893 valid `RvsEpochParametersSingle` epoch RVs (24 flagged stars only)**, point-estimate fits disagree by `6.2σ–183.1σ` at published `ω`; under native DR4 correlated covariance (`d_M ≤ 3.0`, `r_p ≥ 2 R_*`; optimizer upper bounds), **`11/24` stay `≥5σ` sampled**, while **`7/24` drop `<3σ`** (incl. `TOI-1416` at `≤2.95σ`, flagged spurious by Sozzetti et al. 2026 `arXiv:2612.15775`, unrecovered at `ΔlnL=7.7` by `@RichardAtCT`, and flat in `205` `Deeg+23` RVs).
+  > - Ground-based archival RV checks: `HD 31560` (`HIRES K ≤ 8.75 m/s`, `HARPS ≤ 137.71 m/s`, Mulay `skydex.org/gaia-dr4-bdasoi-00278-00101-refuted`), **`HD 9540`** (`Rosenthal+21`, `34` Keck/HIRES RVs, `max(|K|+3σ) = 14.62 m/s` OLS / `14.52 m/s` jittered WLS vs `7,215.38 m/s`, `493×–497×` below), and **`HIP 14614`** (`Trifonov+20`, `35` HARPS RVs, `8.12 m/s` common-slope vs `1,940.21 m/s`, `72/72` post-split recovery — noting a `HARPS-03` `FWHMDRS` `r=+0.947` / `dLW` `r=+0.718` confound where joint OLS retains `+2.74 ± 0.39 m/s/yr` while `HARPS-15` rises `+6.50 m/s/yr`). `HIP 4801` remains `UNCORROBORATED`.
   >
   > Source + MIT + tests: https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet · DOI: https://doi.org/10.5281/zenodo.25400847
   > Transparency: AI coding/writing assistants drafted query/UI scaffolding and ran the automated adversarial audit; all orbital math, DuckDB streaming, forward-replay tests, and inspections are deterministic.
@@ -33,15 +32,16 @@
 
 ## 2. LinkedIn Post (Attach `docs/assets/fig1_gaia_dr4_refuted_orbits.png`!)
 
-> I audited ESA's new Gaia DR4 catalog (Dec 2), built a zero-signup verification tool — and then let an automated LLM adversarial audit (**GPT 6.3 Astra Persistent**) tear my own `v0.1.1` apart before posting publicly.
+> I audited ESA's new Gaia DR4 catalog (Dec 2), built a zero-signup verification tool — and then let an automated LLM adversarial audit (**GPT 6.3 Astra Persistent**) and my own exhaustive region-key tests tear my code apart before posting publicly.
 >
-> What survived in `v0.1.4`:
-> • **24 / 346** short-period substellar DR4 orbits (`13,456` RVS summary transits; `0/346 gold_sample` — `P≥300 d`, `OrbitalAlternative`-only per Ségransan et al. 2026) show strong point-estimate discrepancies across **890/893 valid epoch RVs covering those 24 stars** (`rv_used = 3`).
-> • Under native DR4 correlated covariance + `r_p ≥ 2 R_*` (`d_M ≤ 3.0`, optimizer upper bounds), **11 / 24 stay ≥ 5σ across sampled points** (`HD 31560`: `≤86.2σ` `TI_8D`, independently corroborated by Ajinkya Mulay — `HIRES K ≤ 8.75 m/s`, `HARPS ≤ 137.71 m/s`; `HD 9540`: `≤83.9σ`; `HIP 4801`: `≤23.0σ`; `HIP 14614`: `≤16.0σ`), while **7 / 24** drop `<3σ` via face-on TI shifts or eccentric periastron hiding (incl. `TOI-1416`, also flagged spurious in Sozzetti et al. 2026 `arXiv:2612.15775`).
-> • **Data engineering**: client-side **ESA CDN Parquet shard locator** across all 2,160 shards (DuckDB HTTP Range SQL), **BigInt-safe JSON parsing** (fixing 21/24 silently rounded 64-bit IDs), explicit **DR3 prefix rejection**, and 10-dp forward-replay tests across all 24 covariance fits.
-> • **Public erratum**: `CHANGELOG.md` logs every fix from `v0.1.1`–`v0.1.4`, including removing a misattributed `HD 9540` AAT `10.4 m/s` citation (belongs to `HD 17051`) caught by the automated LLM audit.
+> What survived in `v0.1.5`:
+> • **24 / 346** short-period substellar DR4 orbits (`13,456` RVS summary transits; `0/346 gold_sample` per Ségransan et al. 2026) show strong point-estimate discrepancies across **890/893 valid epoch RVs (24 flagged stars only)** (`rv_used = 3`).
+> • Under native DR4 correlated covariance + `r_p ≥ 2 R_*` (`d_M ≤ 3.0`, optimizer upper bounds), **11 / 24 stay ≥ 5σ sampled**, while **7 / 24** drop `<3σ` (incl. `TOI-1416`, flagged spurious in Sozzetti+26 `arXiv:2612.15775` and `@RichardAtCT` `ΔlnL=7.7`).
+> • **Ground-based archival RVs:** `HD 31560` corroborated by Ajinkya Mulay (`HIRES K ≤ 8.75 m/s`, `HARPS ≤ 137.71 m/s`); **`HD 9540`** (`Rosenthal+21`, `34` Keck/HIRES RVs, `14.62 m/s` vs `7,215 m/s`, `493×` below); **`HIP 14614`** (`Trifonov+20`, `35` HARPS RVs, `8.12 m/s` common-slope vs `1,940 m/s`, `72/72` post-split recovery, disclosing the `HARPS-03` `FWHMDRS` `r=+0.947` / `dLW` `r=+0.718` confound while `HARPS-15` keeps rising). `HIP 4801` stays `UNCORROBORATED`.
+> • **Data engineering (`v0.1.5`):** fixed a bug missing **`252 / 2,160` length-7 ESA Parquet shards** (now tested on all `1,788` regions in Python & Node), BigInt-safe JSON parsing (21/24 64-bit IDs), DR3 prefix rejection, exact-alias CLI matching, and `importlib.resources` wheel packaging.
+> • **Public erratum:** `CHANGELOG.md` logs every fix from `v0.1.1`–`v0.1.5`, including removing a misattributed `HD 9540` AAT `10.4 m/s` citation (belongs to `HD 17051`).
 >
-> Companion note: filed NASA Exoplanet Archive ticket `EASD-3472` (`Gaia-14 AB b` photocentre-vs-relative orbit) and ESA Gaia Helpdesk ticket `GAIASD-1346`.
+> Companion tickets: NASA Exoplanet Archive `EASD-3472` (`Gaia-14 AB b`) and ESA Gaia Helpdesk `GAIASD-1346`.
 >
 > Software that shows its work. Live verifier, MIT repo, CSV, and `CHANGELOG.md` in the first comment.
 
@@ -49,30 +49,42 @@
 
 ## 3. X / Twitter Thread (3 Crisp Tweets)
 
-1. `Gaia DR4 dropped Dec 2 with null K1 on astrometric orbits. I checked 346 short-period substellar rows (13,456 summary transits; 0/346 gold_sample) against 890/893 epoch RVs (24 flagged stars) + native DR4 covariance: 11/24 stay >=5σ sampled, 7/24 <3σ! [Attach Fig 1]`
-2. `Three fixes through v0.1.4: JS JSON.parse rounded 21/24 64-bit Gaia IDs (BigInt-safe text quoting!), DR3 prefixes hard-fail (need dr3_neighbourhood), and DuckDB Range SQL maps all 2,160 ESA Parquet shards: https://gaia-dr4-rv-vet.vercel.app`
-3. `Public erratum > silent edits. v0.1.4 adds 10-dp replay tests on all 24 cov fits, logs every catch from GPT 6.3 Astra Persistent (automated LLM audit; HD 9540 AAT 10.4 -> HD 17051), and credits Ajinkya Mulay: https://skydex.org/gaia-dr4-bdasoi-00278-00101-refuted`
+1. `Gaia DR4 dropped Dec 2 with null K1 on astrometric orbits. Audited 346 short-period rows vs 890/893 epoch RVs + native cov: 11/24 stay >=5σ sampled, 7/24 <3σ. HD 9540 & HIP 14614 refuted on HIRES/HARPS (493x & 239x below); HIP 4801 uncorroborated. [Fig 1]`
+2. `v0.1.5 engineering fixes: caught a bug dropping 252/2,160 length-7 ESA Parquet shards (now tested on all 1,788 regions in Py+Node!), BigInt-safe JSON.parse (21/24 IDs rounded), DR3 prefix rejection, wheel data & exact aliases: https://gaia-dr4-rv-vet.vercel.app`
+3. `Public erratum > silent edits. v0.1.5 logs the HD 9540 AAT 10.4 -> HD 17051 catch (GPT 6.3 Astra Persistent audit), credits @thehimalayanleo (HD 31560) & @RichardAtCT (TOI-1416), and flags HIP 14614's FWHMDRS confound: https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet`
 
 ---
 
 ## 4. Threads (Concise Single Post)
 
-> Built an open-source Gaia DR4 verifier (v0.1.4) after JS JSON.parse rounded 21/24 64-bit star IDs and DataLink timed out. It maps 2,160 ESA Parquet shards to DuckDB Range SQL, rejects Gaia DR3 prefixes, and checks 24 flagged orbits on 890/893 epoch RVs + DR4 covariance (11/24 ≥5σ sampled, 7/24 <3σ; HD 31560 corroborated by Mulay: HIRES K≤8.75 m/s, HARPS≤137.71 m/s). MIT + erratum log: https://gaia-dr4-rv-vet.vercel.app
+> Shipped gaia-dr4-rv-vet v0.1.5 (MIT): caught & fixed a bug skipping 252/2,160 length-7 ESA Gaia DR4 Parquet shards (tested across all 1,788 regions in Python + Node!), plus BigInt-safe JSON parsing and DR3 prefix rejection. Checks 24 flagged orbits on 890/893 epoch RVs + DR4 covariance (11/24 >=5σ sampled, 7/24 <3σ), adds HIRES/HARPS refutations for HD 9540 (493x below) & HIP 14614 (239x below; FWHMDRS caveat), credits Mulay & @RichardAtCT: https://gaia-dr4-rv-vet.vercel.app
 
 ---
 
-## 5. `r/DuckDB` / `r/dataengineering`
+## 5. `r/dataengineering` / `r/DuckDB` — HUMAN-WRITING CHECKLIST ONLY (DO NOT PASTE AI PROSE!)
 
-- **Title**: `Cracking ESA's 2,160-shard Gaia DR4 Parquet CDN layout for single-star DuckDB HTTP Range queries (plus catching IEEE-754 ID rounding)`
-- **Body**:
-  > When ESA released Gaia DR4 on Dec 2, DataLink timed out regularly, so I mapped the partition key across all **2,160 Parquet shards (`1,788` regions)** under `https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/`:
-  > - `region[0]` = hex HEALPix base pixel (`source_id >> 59`, `'0'..'B'`)
-  > - `region[1:]` = nested base-4 quadtree digits (`'0'..'3'`, `shift = 59 - 2 * (len(region) - 1)`)
-  >
-  > Shipping the tiny `1,788`-region lookup lets a static browser app generate exact **DuckDB `read_parquet([...]) WHERE source_id = ...` HTTP Range queries** for any single star — zero server, zero terabyte downloads.
-  >
-  > Two bonus bugs worth sharing with data engineers:
-  > 1. Raw JS `JSON.parse` on ESA TAP JSON silently rounded **21/24** 64-bit `source_id`s (`5038817840251308288` → `5038817840251308000`). Fix: quote bare 15+ digit integers outside string literals on `resp.text()` before `JSON.parse`, verified by Node regression tests against all 24 real IDs.
-  > 2. DR3 and DR4 `source_id`s look identical (`uint64`) but require `gaiadr4.dr3_neighbourhood` cross-matching, so `v0.1.4` hard-rejects `Gaia DR3 ` prefixes in Python, CLI, and JS.
-  >
-  > Scientific payload (890/893 epoch RVs covering the 24 flagged stars out of 346 / 13,456 summary transits; 11/24 stay `≥5σ` sampled under native DR4 covariance, 7/24 `<3σ`), MIT repo, and public erratum `CHANGELOG.md`: https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet · Live tool: https://gaia-dr4-rv-vet.vercel.app
+> **Subreddit rules warning (`r/dataengineering`):**
+> - **Rule 9 (No AI-generated content — PERMABAN risk!):** Write 100% of your title and body from scratch in your own voice. Do **not** paste drafted or polished LLM prose.
+> - **Rule 4 (Self-promotion cap):** At most **1 promotional post per month** — prefer technical postmortem framing over product pitch.
+> - **Rule 6 (No feedback asks):** Do **not** ask *"thoughts?"*, *"feedback?"*, or *"what do you think?"* — present concrete facts and trade-offs only.
+> - **Rule 11 (Mod queue):** First-time or link-heavy posts often hit manual mod queue; keep the link count minimal (`GitHub` + optionally `Vercel` at the end) and reply promptly in your own words.
+
+**Outline points to write in your own words:**
+- Opening problem: Dec 2 Gaia DR4 DataLink timeouts forced mapping ESA's `RvsEpochParametersSingle` Parquet CDN partition scheme (`2,160` shards / `1,788` regions).
+- Exact encoding you worked out: `region[0]` = hex `source_id >> 59`, remaining digits = base-4 quadtree prefix (`shift = 59 - 2 * (len - 1)`), enabling single-star DuckDB `read_parquet([...]) WHERE source_id = ...` HTTP Range queries.
+- Embarrassing bug you caught in `v0.1.5`: assuming max region length `6` silently raised `LookupError` on `252 / 2,160` length-7 shards — fixed with dynamic `maxLen` + synthetic test across all `1,788` keys in both Python and Node.
+- Two companion data bugs: raw JS `JSON.parse` silently rounding `21/24` 64-bit `uint64` IDs (fixed with `resp.text()` pre-quoting outside string literals), and `uint64` `Gaia DR3` vs `DR4` ID collisions (hard-rejecting `DR3` prefixes).
+- Packaging lesson: shipping `data/` at repo root broke `pip install dist/*.whl` outside repo root until moving a real copy under `src/gaia_dr4_rv_vet/data/` with `importlib.resources` and testing in a clean venv from `$RUNNER_TEMP`.
+- One plain link to the MIT repo + erratum `CHANGELOG.md` (no ask for upvotes/feedback/stars).
+
+---
+
+## 6. Target Maintainer Archetypes (for 15–25 Personalized 2-Sentence DMs / Replies)
+
+Write each message individually — mention a **specific public file, issue, or post** of theirs, plus one concrete fact from `gaia-dr4-rv-vet` (never copy-paste templates):
+
+1. **Gaia DR4 / `skydex.org` archival auditors** (e.g., independent contributors posting DR4 orbit refutations or exoplanet-host censuses on `macrogrants/skydex` or X/Bluesky) — cross-credit overlap (`HD 31560`, `TOI-1416`) and share the length-7 shard locator if they pull `RvsEpochParametersSingle`.
+2. **DuckDB / Python astronomy-data tooling maintainers** (maintainers of `astroquery`, `gaiadr3`/`gaiadr4` notebooks, DuckDB `httpfs` astronomy demos, or Parquet-CDN tutorials) — offer the `1,788`-region exact `RvsEpochParametersSingle` map (lengths `3..7`) and the JS `uint64` rounding test case as a minimal bug note.
+3. **Ground-based RV & exoplanet-vetting researchers** (authors posting DR4-era follow-up threads on `HD 31560`, `HD 9540`, `HIP 14614`, `HIP 4801`, or `TOI-1416` on arXiv/Bluesky/X) — flag the `HIP 14614` `HARPS-03` `FWHMDRS` confound + `HARPS-15` continuing rise, or ask nothing beyond sharing the clean VizieR CSVs.
+4. **Scientific data-engineering & reproducibility bloggers** (engineers writing about `uint64` IDs in JS, HTTP Range Parquet partitioning, or public erratum logs / scientific software audits) — share the `CHANGELOG.md` progression (`v0.1.0` → `v0.1.5`) as a concrete case study.
+5. **OpenAstronomy / GSoC 2027 mentors & package maintainers** (contributors actively triaging issues on `astropy`, `astroquery`, `lightkurve`, or `stingray`) — build rapport via real small bug-fix PRs first starting Jan 10, 2027 rather than cold-DMing about grants or GSoC.

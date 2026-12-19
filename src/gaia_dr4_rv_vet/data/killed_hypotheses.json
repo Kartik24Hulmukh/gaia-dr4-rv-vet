@@ -1,0 +1,62 @@
+[
+  {
+    "candidate": "HD 9540 'AAT 10.4 m/s' corroboration (v0.1.0–v0.1.1)",
+    "looked_like": "Independent ground-based RV corroboration for HD 9540",
+    "killed_by": "Misattributed in Jenkins et al. (2006MNRAS.372..163J, p. 171): the 10.4 m/s Butler et al. (2001) RMS belongs to HD 17051 (ι Hor), NOT HD 9540 (Table 2 only, log R'_HK = -4.49). Removed in v0.1.2."
+  },
+  {
+    "candidate": "Universal '≥6.2σ refuted' wording across all 24 DR4 orbits (v0.1.1)",
+    "looked_like": "Every one of 24 orbits unconditionally ruled out at ≥6.2σ",
+    "killed_by": "m2_lower is ESA's 16th percentile (1σ, not 3σ), and exact DR4 native correlated uncertainty (8D Thiele-Innes for non-circular OrbitalAlternative, 7D/5D Campbell otherwise) + ω↔ω+180° twin + r_p≥2R* lets 7/24 dip below Δχ²=9 (face-on TI shifts like 1454399316541848576 Δχ²≤-1.69, 1538570814298529664 ≤-5.28, 531542648596241792 ≤-1.44; and eccentric periastron hiding like 3804464717784239488 ≤-7.82, 679518806105902720 ≤2.38, 250437691903701760 ≤2.68, TOI-1416 ≤8.72) and 13/24 dip below Δχ²=25. Across sampled points, 11/24 remain ≥25 (optimizer upper bounds on true global min Δχ²)."
+  },
+  {
+    "candidate": "Korpezhe tan-...-AI plume corroboration",
+    "looked_like": "Second omitted EMIT methane plume",
+    "killed_by": "Withdrawn in v0.1.2: local50 = 178/10,031 (0.0177) with 0/3 pixel overlap. tan-...-C remains strictly a processing-review candidate (local50 = 57/10,080 = 0.0057)."
+  },
+  {
+    "candidate": "M33 ObsID 6376 (500 s, 6/6 cts)",
+    "looked_like": "Unreported fast X-ray transient (pf = 1.02e-4)",
+    "killed_by": "1 unique chip pixel (422, 920), 6 consecutive frames, all grade=6, monotonic decay 3,200 -> 734 eV (cosmic-ray afterglow)."
+  },
+  {
+    "candidate": "NGC 253 ObsID 20343 (500 s, 6/8 cts)",
+    "looked_like": "Unreported fast X-ray transient (pf = 1.52e-4)",
+    "killed_by": "1 unique chip pixel (295, 742), 6 consecutive frames, all grade=6, monotonic decay 2,332 -> 769 eV (cosmic-ray afterglow)."
+  },
+  {
+    "candidate": "Gaia-BHOI-072 ObsID 21154 (0 cts)",
+    "looked_like": "2019 X-ray turn-off after 14 cts in 2009",
+    "killed_by": "Target sits off-chip / in a detector gap (min_dist = 61.7 arcsec, quad60 = [0,0,0,0])."
+  },
+  {
+    "candidate": "Gaia DR4 flags bits 49, 54, 55",
+    "looked_like": "Pipeline bug signature (shared by Orbital outliers)",
+    "killed_by": "Baseline control: 99/346 (28.6%) overall vs 6/31 (19.4%) nominal and 5/24 (20.8%) 3-sigma outliers."
+  },
+  {
+    "candidate": "Magellan F-BIDR max DN = 251 spike",
+    "looked_like": "Near-saturated Venus radar scattering",
+    "killed_by": "4-byte VAX line-prefix integers were read as pixels; stripping them dropped max DN from 251 -> 99."
+  },
+  {
+    "candidate": "Korpezhe 7 faint omitted plumes (177-610 kg/h)",
+    "looked_like": "Catalog screening misses across 9/13 plumes",
+    "killed_by": "Real EMIT GeoTIFF pixels show 0 px > 3sigma (1.04-2.60sigma), genuinely buried beneath the 280.1 ppm*m noise floor."
+  },
+  {
+    "candidate": "Gaia-BH10 / BHOI-111 / BHOI-072 'first X-ray'",
+    "looked_like": "Novel dormant-BH X-ray detections",
+    "killed_by": "Concurrent Dec 2026 arXiv / blackholeatlas.org / skydex.org audits already report these links (reproduced & sharpened only)."
+  },
+  {
+    "candidate": "TOI-1260 / TOI-1533 / K2-284 'unannounced'",
+    "looked_like": "Unpublished outer giants around transit hosts",
+    "killed_by": "Concurrent Dec 2026 mutual-inclination preprints already cite Gaia-ASOI-00114 and Gaia-ASOI-00578."
+  },
+  {
+    "candidate": "M51 / 17-galaxy Chandra 'unflagged QPEs'",
+    "looked_like": "4.59B-trial blind flare sweep hits",
+    "killed_by": "11/14 survivors are known vi=9-10 variables; 2/14 are cosmic rays; 1/14 is a known variable missing ObsID 20343 linkage."
+  }
+]
