@@ -730,9 +730,10 @@ async function init() {
   // Lookup form
   $("#lookup-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    const q = $("#lookup-input").value.trim();
-    if (!q) return;
-    const low = q.toLowerCase();
+    const raw = $("#lookup-input").value.trim();
+    if (!raw) return;
+    const q = raw.replace(/^Gaia\s+DR[34]\s+/i, "");
+    const low = raw.toLowerCase();
     const found = state.census.find((r) => r.source_id === q || r.alias.toLowerCase().includes(low) || r.gaia_ec_id.toLowerCase() === low);
     if (found) {
       hideStatus();
@@ -742,7 +743,7 @@ async function init() {
       $("#shard-input").value = q;
       showStatus(`DR4 ${q} is outside the precomputed 346-orbit P<200 d substellar slice. Click "Query ESA TAP live" or use the Shard Locator below.`, false);
     } else {
-      showStatus(`No match for "${q}" in the 346-orbit local census. Enter a numeric Gaia DR4 source_id for live lookup or shard resolution.`, true);
+      showStatus(`No match for "${raw}" in the 346-orbit local census. Enter a numeric Gaia DR4 source_id for live lookup or shard resolution.`, true);
     }
   });
 

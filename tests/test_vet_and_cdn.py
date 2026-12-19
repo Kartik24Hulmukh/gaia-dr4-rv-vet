@@ -397,6 +397,110 @@ const { queryLiveESA, state } = ctx.__ex;
         self.assertEqual(proc.returncode, 0, f"Node TAP test failed:\n{proc.stdout}\n{proc.stderr}")
         self.assertIn("TAP_GUARDS_OK=20", proc.stdout)
 
+    def test_v013_post_tag_invariants_and_readme_anchors(self) -> None:
+        from decimal import Decimal, ROUND_HALF_UP
+
+        def r1_half_up(val: float) -> str:
+            return str(Decimal(str(val)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
+        # 1. Zenodo metadata & CITATION.cff version DOI coverage
+        zenodo_desc = json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["description"]
+        for req in ("7/24", "13/24", "11/24"):
+            self.assertIn(req, zenodo_desc)
+        self.assertNotIn("3/24 < 3 sigma", zenodo_desc)
+        self.assertNotIn("3/24 <3", zenodo_desc)
+
+        cff = (REPO / "CITATION.cff").read_text(encoding="utf-8")
+        for doi_suffix in ("25400847", "25400848", "25401483", "25410020", "25411049"):
+            self.assertIn(f"10.5281/zenodo.{doi_suffix}", cff)
+
+        # 2. README anchor-table numbers cannot drift from JSON datasets
+        cen = {r["source_id"]: r for r in self.census}
+        cov = {r["source_id"]: r for r in json.loads((DATA / "dr4_24_cov_stress.json").read_text(encoding="utf-8"))}
+        readme_rows = [ln for ln in (REPO / "README.md").read_text(encoding="utf-8").splitlines() if ln.startswith("| **")]
+        self.assertEqual(len(readme_rows), 7)
+        for ln in readme_rows:
+            cols = [c.strip() for c in ln.strip("|").split("|")]
+            m_sid = re.search(r"`(\d{15,20})`", cols[0])
+            self.assertIsNotNone(m_sid, f"Missing source_id in README row: {ln}")
+            sid = m_sid.group(1)
+            r, e, c = cen[sid], self.epochs[sid], cov[sid]
+            m_pt = re.search(r"`([\d.]+) / ([\d.]+) / ([\d.]+)σ`", cols[3])
+            self.assertIsNotNone(m_pt, f"Missing pt-est triple in README row: {ln}")
+            self.assertEqual(m_pt.group(1), r1_half_up(e["rej_sigma_fixw"]), f"fixw drift on {sid}")
+            self.assertEqual(m_pt.group(2), r1_half_up(e["rej_sigma_exact_t0w"]), f"exact_t0w drift on {sid}")
+            self.assertEqual(m_pt.group(3), r1_half_up(e["rej_sigma_free"]), f"free drift on {sid}")
+            m_dc = re.search(r"≤(-?[\d,]+\.?\d*)", cols[4])
+            self.assertIsNotNone(m_dc, f"Missing cov dchi2 in README row: {ln}")
+            parsed_dc = float(m_dc.group(1).replace(",", ""))
+            self.assertAlmostEqual(parsed_dc, c["min_dchi2_dm3_roche"], delta=0.6, msg=f"cov dchi2 drift on {sid}")
+            m_p = re.search(r"`([\d.]+)`", cols[2])
+            self.assertIsNotNone(m_p)
+            self.assertAlmostEqual(float(m_p.group(1)), r["period_d"], delta=0.01, msg=f"period drift on {sid}")
+
+        # 3. Invoke real #lookup-form submit listener with 'Gaia DR4 <source_id>' prefix
+        node_code = r"""
+const fs = require("fs");
+const vm = require("vm");
+const src = fs.readFileSync(process.argv[1], "utf8").replace(/\ninit\(\);\s*$/, "\n");
+const census = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const epochs = JSON.parse(fs.readFileSync(process.argv[3], "utf8"));
+const covList = JSON.parse(fs.readFileSync(process.argv[4], "utf8"));
+const rmap = JSON.parse(fs.readFileSync(process.argv[5], "utf8"));
+const handlers = {};
+const inputEl = { value: "Gaia DR4 5038817840251308288" };
+const shardInputEl = { value: "" };
+const statusEl = { textContent: "", classList: { toggle() {}, add() {}, remove() {} } };
+const noopEl = () => ({ textContent: "", value: "", addEventListener() {}, append() {}, replaceChildren() {}, setAttribute() {}, classList: { toggle() {}, add() {}, remove() {} }, style: {}, dataset: {} });
+const qmap = {
+  "#lookup-form": { addEventListener: (ev, fn) => { if (ev === "submit") handlers.submit = fn; } },
+  "#lookup-input": inputEl,
+  "#shard-input": shardInputEl,
+  "#status-msg": statusEl,
+};
+const ctx = {
+  console, Math, Number, String, Array, Object, BigInt, JSON, RegExp, Infinity, NaN, URL, Blob, Promise,
+  document: { querySelector: (s) => qmap[s] || noopEl(), querySelectorAll: () => [], createElement: noopEl, createElementNS: noopEl, createTextNode: () => ({}) },
+  window: { innerWidth: 1280, innerHeight: 800 },
+  fetch: (url) => {
+    let data = {};
+    if (url.includes("summary.json")) data = { n_flagged_nominal: 31, n_refuted_3sig: 24, n_tested_unique: 346, n_refuted_orbital_alt: 18, n_orbital_alt: 231, n_refuted_orbital: 6, n_orbital: 115, n_refuted_strict: 5, n_strict: 195, n_refuted_ec: 3, n_ec: 67 };
+    else if (url.includes("dr4_346_census.json")) data = census;
+    else if (url.includes("dr4_24_epochs.json")) data = epochs;
+    else if (url.includes("dr4_24_cov_stress.json")) data = covList;
+    else if (url.includes("killed_hypotheses.json")) data = [];
+    else if (url.includes("companion_findings.json")) data = [];
+    else if (url.includes("cdn_region_map.json")) data = rmap;
+    return Promise.resolve({ ok: true, json: async () => data, text: async () => "" });
+  },
+  setTimeout, navigator: {},
+};
+vm.runInNewContext(src + "\n;globalThis.__ex = { init, state };", ctx);
+(async () => {
+  await ctx.__ex.init();
+  ctx.__ex.state.selected = null;
+  handlers.submit({ preventDefault() {} });
+  if (!ctx.__ex.state.selected || ctx.__ex.state.selected.source_id !== "5038817840251308288") {
+    console.error("LOOKUP_PREFIX_FAILED", ctx.__ex.state.selected?.source_id, statusEl.textContent);
+    process.exit(1);
+  }
+  console.log("LOOKUP_PREFIX_OK");
+})();
+"""
+        proc = subprocess.run(
+            [
+                "node", "-e", node_code,
+                str(REPO / "web" / "app.js"),
+                str(DATA / "dr4_346_census.json"),
+                str(DATA / "dr4_24_epochs.json"),
+                str(DATA / "dr4_24_cov_stress.json"),
+                str(DATA / "cdn_region_map.json"),
+            ],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(proc.returncode, 0, f"Node lookup check failed:\n{proc.stdout}\n{proc.stderr}")
+        self.assertIn("LOOKUP_PREFIX_OK", proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
