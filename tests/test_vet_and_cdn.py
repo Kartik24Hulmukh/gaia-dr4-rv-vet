@@ -23,6 +23,7 @@ from gaia_dr4_rv_vet import (  # noqa: E402
     kepler_k1_ms,
     locate_region,
     min_abs_sin_i_3sigma,
+    normalize_dr4_source_id,
     roche_e_max,
     vet_orbit,
 )
@@ -181,8 +182,10 @@ vm.runInNewContext(stripped + "\n;globalThis.__ex = { parseJsonBigIntSafe, keple
 const { parseJsonBigIntSafe, keplerK1Ms, fitPhaseAndGammaForK, covSigmaFromDchi2, fmtNum } = ctx.__ex;
 // Single-step covariance sigma rounding matches Fig 1 & README (no double-rounding of 81.65/23.05)
 if (fmtNum(covSigmaFromDchi2(6666.61, 81.65), 1) !== "81.6") { console.error("HD9540_ROUND_FAIL"); process.exit(1); }
+if (fmtNum(covSigmaFromDchi2(7047.10, 83.95), 1) !== "83.9") { console.error("HD9540_V014_ROUND_FAIL"); process.exit(1); }
 if (fmtNum(covSigmaFromDchi2(531.25, 23.05), 1) !== "23.0") { console.error("HIP4801_ROUND_FAIL"); process.exit(1); }
 if (fmtNum(covSigmaFromDchi2(7407.34, 86.07), 1) !== "86.1") { console.error("HD31560_ROUND_FAIL"); process.exit(1); }
+if (fmtNum(covSigmaFromDchi2(7435.78, 86.23), 1) !== "86.2") { console.error("HD31560_V014_ROUND_FAIL"); process.exit(1); }
 if (fmtNum(covSigmaFromDchi2(-7.82, 0.0), 1) !== "0.0") { console.error("NEG_DCHI2_FAIL"); process.exit(1); }
 const rawRows = ids.map((id, i) => `[${id},"Orbital",1.5771152824688834,1.234567890123456e-5,"label ${id} ${i}",-1234567890123456789]`).join(",");
 const rawJson = `{"metadata":[{"name":"source_id"}],"data":[${rawRows}]}`;
@@ -270,7 +273,7 @@ console.log(JSON.stringify({ naiveCorrupt, safeCorrupt: safeBad.length, k1, fit3
         # Ensure inverted >= lower-bound claims on optimizer upper bounds are gone from active docs/UI
         for rel in ("README.md", "web/index.html", "web/app.js", "paper/rnaas_draft.md", "launch/ESA_NASA_TICKETS.md", "launch/SHOW_HN_LINKEDIN_X.md"):
             txt = (REPO / rel).read_text(encoding="utf-8")
-            for bad in ("≥125.0σ", "≥66.5σ", "≥86.1σ", "≥81.6σ", "everywhere inside d_M", "everywhere sampled"):
+            for bad in ("≥125.0σ", "≥66.5σ", "≥86.1σ", "≥81.6σ", "≥86.2σ", "≥83.9σ", "everywhere inside d_M", "everywhere sampled"):
                 self.assertNotIn(bad, txt, f"Found inverted bound wording '{bad}' in {rel}")
 
         # No stale hardcoded K1 / mass-ratio constants in executable code
@@ -304,18 +307,20 @@ console.log(JSON.stringify({ naiveCorrupt, safeCorrupt: safeBad.length, k1, fit3
                     )
 
         # Version sync check
-        self.assertEqual(__version__, "0.1.3")
-        self.assertEqual(self.summary["version"], "0.1.3")
-        self.assertIn('version = "0.1.3"', (REPO / "pyproject.toml").read_text(encoding="utf-8"))
-        self.assertEqual(json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["version"], "0.1.3")
-        self.assertIn("version: 0.1.3", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
+        self.assertEqual(__version__, "0.1.4")
+        self.assertEqual(self.summary["version"], "0.1.4")
+        self.assertEqual(self.summary["n_rv_total_346"], 13456)
+        self.assertEqual(self.summary["n_rv_total_346"], sum(r["n_rv"] for r in self.census))
+        self.assertIn('version = "0.1.4"', (REPO / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertEqual(json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["version"], "0.1.4")
+        self.assertIn("version: 0.1.4", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
         html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
         app_js = (REPO / "web" / "app.js").read_text(encoding="utf-8")
-        self.assertIn("./app.js?v=0.1.3", html)
-        self.assertIn("./styles.css?v=0.1.3", html)
-        self.assertIn("./data/dr4_31_flagged.csv?v=0.1.3", html)
-        self.assertIn('const DATA_VERSION = "0.1.3";', app_js)
-        for stale in ("?v=0.1.1", "?v=0.1.2"):
+        self.assertIn("./app.js?v=0.1.4", html)
+        self.assertIn("./styles.css?v=0.1.4", html)
+        self.assertIn("./data/dr4_31_flagged.csv?v=0.1.4", html)
+        self.assertIn('const DATA_VERSION = "0.1.4";', app_js)
+        for stale in ("?v=0.1.1", "?v=0.1.2", "?v=0.1.3"):
             self.assertNotIn(stale, html)
             self.assertNotIn(stale, app_js)
 
@@ -500,6 +505,345 @@ vm.runInNewContext(src + "\n;globalThis.__ex = { init, state };", ctx);
         )
         self.assertEqual(proc.returncode, 0, f"Node lookup check failed:\n{proc.stdout}\n{proc.stderr}")
         self.assertIn("LOOKUP_PREFIX_OK", proc.stdout)
+
+    def test_v014_best_u_std_forward_replay_all_24(self) -> None:
+        """Independently replay best_u_std (10 dp) in pure stdlib Python across all 24 stars."""
+        cov_list = json.loads((DATA / "dr4_24_cov_stress.json").read_text(encoding="utf-8"))
+        inputs = json.loads((REPO / "tests" / "fixtures" / "dr4_24_cov_inputs.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(cov_list), 24)
+        self.assertEqual(sum(1 for r in cov_list if r["min_dchi2_dm3_roche"] >= 25.0), 11)
+        self.assertEqual(sum(1 for r in cov_list if r["min_dchi2_dm3_roche"] < 25.0), 13)
+        self.assertEqual(sum(1 for r in cov_list if r["min_dchi2_dm3_roche"] < 9.0), 7)
+
+        au_m = 1.495978707e11
+        r_sun_m = 6.957e8
+        tp_offset = 2739.375
+
+        def unpack_col_major(corr: list[float], n: int) -> list[list[float]]:
+            m = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+            idx = 0
+            for j in range(n):
+                for i in range(j):
+                    m[i][j] = m[j][i] = corr[idx]
+                    idx += 1
+            return m
+
+        def solve_linear(a_in: list[list[float]], b_in: list[float]) -> list[float]:
+            n = len(b_in)
+            a = [row[:] + [b_in[i]] for i, row in enumerate(a_in)]
+            for col in range(n):
+                piv = max(range(col, n), key=lambda r: abs(a[r][col]))
+                a[col], a[piv] = a[piv], a[col]
+                d = a[col][col]
+                for j in range(col, n + 1):
+                    a[col][j] /= d
+                for r in range(n):
+                    if r != col:
+                        fac = a[r][col]
+                        for j in range(col, n + 1):
+                            a[r][j] -= fac * a[col][j]
+            return [a[i][n] for i in range(n)]
+
+        def abfg_to_campbell(a: float, b: float, f: float, g: float) -> tuple[float, float, float]:
+            u = 0.5 * (a * a + b * b + f * f + g * g)
+            v = a * g - b * f
+            a0 = math.sqrt(max(u + math.sqrt(max(u * u - v * v, 0.0)), 1e-30))
+            cosi = max(-1.0, min(1.0, v / (a0 * a0)))
+            inc_deg = math.degrees(math.acos(cosi))
+            wpo = math.atan2(b - f, a + g)
+            wmo = math.atan2(-(b + f), a - g)
+            w = (0.5 * (wpo + wmo)) % (2.0 * math.pi)
+            om = (0.5 * (wpo - wmo)) % (2.0 * math.pi)
+            if om >= math.pi:
+                w = (w + math.pi) % (2.0 * math.pi)
+            return a0, inc_deg, math.degrees(w)
+
+        def solve_m2_a_rsun(p_d: float, a0_mas: float, plx_mas: float, m1: float) -> tuple[float, float]:
+            p_yr = p_d / 365.25
+            a1_au = a0_mas / plx_mas
+            mf = (a1_au ** 3) / (p_yr ** 2)
+            m2 = max((mf * m1 * m1) ** (1.0 / 3.0), 1e-7)
+            for _ in range(30):
+                fv = m2 ** 3 - mf * (m1 + m2) ** 2
+                fp = 3.0 * m2 * m2 - 2.0 * mf * (m1 + m2)
+                step = fv / fp
+                m2 -= step
+                if abs(step) < 1e-13 * max(m2, 1e-6):
+                    break
+            a_au = ((m1 + m2) * p_yr * p_yr) ** (1.0 / 3.0)
+            return m2, a_au * au_m / r_sun_m
+
+        def solve_kepler_scalar(ma: float, e: float) -> float:
+            ea = ma
+            if e > 0.8:
+                ea = min(ma + 0.85 * e, math.pi) if ma < math.pi else max(ma - 0.85 * e, math.pi)
+            for _ in range(30):
+                step = (ea - e * math.sin(ea) - ma) / (1.0 - e * math.cos(ea))
+                ea -= step
+                if abs(step) < 1e-12:
+                    break
+            return ea
+
+        max_dchi2_err = 0.0
+        max_dm = 0.0
+        min_rp = float("inf")
+        substellar_crossers = set()
+
+        for rec in cov_list:
+            sid = rec["source_id"]
+            self.assertGreaterEqual(rec["best_omega_deg"], 0.0, sid)
+            self.assertLess(rec["best_omega_deg"], 360.0, sid)
+            o = inputs[sid]
+            m1 = float(o["m1"])
+            r_star = float(o["r_star_rsun"])
+            space = rec["cov_space"]
+            u_map = rec["best_u_std"]
+
+            if space == "TI_8D":
+                m_corr = unpack_col_major(o["correlations"], 17)
+                idx = [2, 5, 6, 7, 8, 9, 10, 11]
+                names = ["plx", "A", "B", "F", "G", "e", "P", "tp"]
+                mu = [o["parallax"], o["a_thiele_innes"], o["b_thiele_innes"], o["f_thiele_innes"], o["g_thiele_innes"], o["eccentricity"], o["period"], o["t_periastron"]]
+                sig = [o["parallax_error"], o["a_thiele_innes_error"], o["b_thiele_innes_error"], o["f_thiele_innes_error"], o["g_thiele_innes_error"], o["eccentricity_error"], o["period_error"], o["t_periastron_error"]]
+            elif space == "Campbell_5D_circ_free_phase":
+                m_corr = unpack_col_major(o["correlations"], 17)
+                idx = [2, 12, 15, 9, 10]
+                names = ["plx", "a0", "inc", "e", "P"]
+                mu = [o["parallax"], o["semi_major_axis"], o["inclination"], o["eccentricity"], o["period"]]
+                sig = [o["parallax_error"], o["semi_major_axis_error"], o["inclination_error"], o["eccentricity_error"], o["period_error"]]
+            elif space == "Campbell_5D_circ":
+                m_corr = unpack_col_major(o["correlations"], 12)
+                idx = [2, 5, 8, 10, 11]
+                names = ["plx", "a0", "inc", "P", "tp"]
+                mu = [o["parallax"], o["semi_major_axis"], o["inclination"], o["period"], o["t_periastron"]]
+                sig = [o["parallax_error"], o["semi_major_axis_error"], o["inclination_error"], o["period_error"], o["t_periastron_error"]]
+            else:
+                m_corr = unpack_col_major(o["correlations"], 12)
+                idx = [2, 5, 6, 8, 9, 10, 11]
+                names = ["plx", "a0", "w", "inc", "e", "P", "tp"]
+                mu = [o["parallax"], o["semi_major_axis"], o["arg_periastron"], o["inclination"], o["eccentricity"], o["period"], o["t_periastron"]]
+                sig = [o["parallax_error"], o["semi_major_axis_error"], o["arg_periastron_error"], o["inclination_error"], o["eccentricity_error"], o["period_error"], o["t_periastron_error"]]
+
+            u_vec = [float(u_map[k]) for k in names]
+            r_sub = [[m_corr[i][j] for j in idx] for i in idx]
+            sol = solve_linear(r_sub, u_vec)
+            dm_val = math.sqrt(sum(uv * sv for uv, sv in zip(u_vec, sol)))
+            max_dm = max(max_dm, dm_val)
+            self.assertLessEqual(dm_val, 3.0001, f"{sid}: d_M={dm_val}")
+
+            v = [mv + sv * uv for mv, sv, uv in zip(mu, sig, u_vec)]
+            if space == "TI_8D":
+                plx, a_ti, b_ti, f_ti, g_ti, e, p_d, tp = v
+                a0, inc_deg, w_deg = abfg_to_campbell(a_ti, b_ti, f_ti, g_ti)
+                free_phase = False
+            elif space == "Campbell_5D_circ_free_phase":
+                plx, a0, inc_deg, e, p_d = v
+                w_deg, tp = 0.0, 0.0
+                free_phase = True
+            elif space == "Campbell_5D_circ":
+                plx, a0, inc_deg, p_d, tp = v
+                e, w_deg = 0.0, 0.0
+                free_phase = False
+            else:
+                plx, a0, w_deg, inc_deg, e, p_d, tp = v
+                free_phase = False
+
+            m2, a_rs = solve_m2_a_rsun(p_d, a0, plx, m1)
+            if m2 >= 0.08:
+                substellar_crossers.add(sid)
+            rp_rs = a_rs * (1.0 - e) / r_star
+            min_rp = min(min_rp, rp_rs)
+            self.assertGreaterEqual(rp_rs, 1.9999, f"{sid}: r_p/R_*={rp_rs}")
+
+            k_ms = kepler_k1_ms(p_d, m1, m2, e, math.sin(math.radians(inc_deg)))
+            k_kms = k_ms / 1000.0
+            s1, s2 = math.sqrt(1.0 + e), math.sqrt(1.0 - e)
+
+            pts = [pt for pt in self.epochs[sid]["pts"] if pt[3] == 1]
+            t = [pt[0] for pt in pts]
+            y = [pt[1] for pt in pts]
+            w_wt = [1.0 / (pt[2] * pt[2]) for pt in pts]
+            w_sum = sum(w_wt)
+            yc = sum(wi * yi for wi, yi in zip(w_wt, y)) / w_sum
+            chi2_0 = sum(wi * (yi - yc) ** 2 for wi, yi in zip(w_wt, y))
+
+            if free_phase:
+                t_min = min(t)
+                om_list = (0.0,) if e < 1e-4 else (0.0, 60.0, 120.0, 180.0, 240.0, 300.0)
+                best_dc = float("inf")
+                for g in range(60):
+                    f0 = g / 60.0
+                    nus = []
+                    for ti in t:
+                        ma = (2.0 * math.pi * ((ti - t_min) / p_d - f0)) % (2.0 * math.pi)
+                        ea = solve_kepler_scalar(ma, e)
+                        nus.append(2.0 * math.atan2(s1 * math.sin(0.5 * ea), s2 * math.cos(0.5 * ea)))
+                    for om_d in om_list:
+                        om = math.radians(om_d)
+                        res = [yi - k_kms * (math.cos(nu + om) + e * math.cos(om)) for yi, nu in zip(y, nus)]
+                        gam = sum(wi * ri for wi, ri in zip(w_wt, res)) / w_sum
+                        dc = sum(wi * (ri - gam) ** 2 for wi, ri in zip(w_wt, res)) - chi2_0
+                        if dc < best_dc:
+                            best_dc = dc
+                dc_replay = best_dc
+            else:
+                nus = []
+                for ti in t:
+                    ma = (2.0 * math.pi * (ti - (tp + tp_offset)) / p_d) % (2.0 * math.pi)
+                    ea = solve_kepler_scalar(ma, e)
+                    nus.append(2.0 * math.atan2(s1 * math.sin(0.5 * ea), s2 * math.cos(0.5 * ea)))
+                best_dc = float("inf")
+                for tw in (0.0, 180.0):
+                    om = math.radians(w_deg + tw)
+                    res = [yi - k_kms * (math.cos(nu + om) + e * math.cos(om)) for yi, nu in zip(y, nus)]
+                    gam = sum(wi * ri for wi, ri in zip(w_wt, res)) / w_sum
+                    dc = sum(wi * (ri - gam) ** 2 for wi, ri in zip(w_wt, res)) - chi2_0
+                    if dc < best_dc:
+                        best_dc = dc
+                dc_replay = best_dc
+
+            err = abs(dc_replay - rec["min_dchi2_dm3_roche"])
+            max_dchi2_err = max(max_dchi2_err, err)
+            self.assertLess(err, 0.01, f"{sid}: replay={dc_replay:.4f} vs stored={rec['min_dchi2_dm3_roche']:.4f} (err={err:.4f})")
+
+        self.assertIn("679518806105902720", substellar_crossers)
+        self.assertIn("4281151936694232192", substellar_crossers)
+        self.assertEqual(len(substellar_crossers), 2)
+        self.assertLessEqual(max_dm, 3.0001)
+        self.assertGreaterEqual(min_rp, 1.9999)
+        self.assertLess(max_dchi2_err, 0.01)
+
+    def test_v014_dr3_rejection_and_dr4_normalization(self) -> None:
+        self.assertEqual(normalize_dr4_source_id("Gaia DR4 5038817840251308288"), "5038817840251308288")
+        self.assertEqual(normalize_dr4_source_id("  gaia   dr4   4879850208590379904  "), "4879850208590379904")
+        with self.assertRaisesRegex(ValueError, "dr3_neighbourhood"):
+            normalize_dr4_source_id("Gaia DR3 2421123474787861120")
+        with self.assertRaisesRegex(ValueError, "dr3_neighbourhood"):
+            locate_region("gaia dr3 2421123474787861120", self.rmap)
+        with self.assertRaises(ValueError):
+            normalize_dr4_source_id("18446744073709551616")  # uint64 max + 1
+        with self.assertRaises(ValueError):
+            normalize_dr4_source_id("not-a-number")
+        # CLI integration: DR4 succeeds, DR3 fails cleanly with exit code 2
+        self.assertEqual(cli_main(["shard", "Gaia DR4 5038817840251308288", "--sql"]), 0)
+        self.assertEqual(cli_main(["check", "Gaia DR4 5038817840251308288"]), 0)
+        self.assertEqual(cli_main(["shard", "Gaia DR3 2421123474787861120"]), 2)
+        self.assertEqual(cli_main(["check", "Gaia DR3 2421123474787861120"]), 2)
+        self.assertEqual(cli_main(["epochs", "Gaia DR3 2421123474787861120"]), 2)
+        # vet.py si <= 0 guard
+        with self.assertRaises(ValueError):
+            fit_free_phase_sinusoid([1.0, 2.0, 3.0, 4.0], [0.0, 0.1, 0.0, -0.1], [0.1, 0.0, 0.1, 0.1], 2.0)
+
+        # Node JS DR3 rejection + DR4 stripping + arg_periastron_deg live TAP passthrough
+        node_code = r"""
+const fs = require("fs");
+const vm = require("vm");
+const src = fs.readFileSync(process.argv[1], "utf8").replace(/\ninit\(\);\s*$/, "\n");
+const rmap = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const statusEl = { textContent: "", classList: { toggle() {}, add() {}, remove() {} } };
+const noopEl = () => ({ textContent: "", disabled: false, value: "", addEventListener() {}, append() {}, replaceChildren() {}, setAttribute() {}, classList: { toggle() {}, add() {}, remove() {} }, style: {}, dataset: {}, scrollIntoView() {} });
+const ctx = {
+  console, Math, Number, String, Array, Object, BigInt, JSON, RegExp, Infinity, NaN, URL, Blob, Promise, encodeURIComponent,
+  document: { querySelector: (s) => s === "#status-msg" ? statusEl : noopEl(), querySelectorAll: () => [], createElement: noopEl, createElementNS: noopEl, createTextNode: () => ({}) },
+  window: { innerWidth: 1280, innerHeight: 800 }, fetch: null, setTimeout, navigator: {},
+};
+vm.runInNewContext(src + "\n;globalThis.__ex = { normalizeDr4SourceId, locateRegion, queryLiveESA, state };", ctx);
+ctx.__ex.state.regionMap = rmap;
+const { normalizeDr4SourceId, locateRegion, queryLiveESA, state } = ctx.__ex;
+(async () => {
+  if (normalizeDr4SourceId("Gaia DR4 5038817840251308288").clean !== "5038817840251308288") process.exit(1);
+  const dr3 = locateRegion("Gaia DR3 2421123474787861120");
+  if (!dr3.error || !dr3.error.includes("dr3_neighbourhood")) { console.error("DR3_LOC_FAIL", dr3); process.exit(2); }
+  const over = normalizeDr4SourceId("18446744073709551616");
+  if (!over.error) { console.error("UINT64_FAIL", over); process.exit(3); }
+  let fetchCalled = false;
+  ctx.fetch = async () => { fetchCalled = true; throw new Error("should not fetch"); };
+  state.selected = null;
+  await queryLiveESA("Gaia DR3 2421123474787861120");
+  if (fetchCalled || state.selected !== null || !statusEl.textContent.includes("dr3_neighbourhood")) {
+    console.error("DR3_TAP_FAIL", fetchCalled, statusEl.textContent); process.exit(4);
+  }
+  const cols = ["source_id","solution_type","period","eccentricity","arg_periastron","inclination","inclination_error","rv_used","significance","m1","m2","m2_lower","rv_nb_transits","rv_amplitude_robust","rv_mean_of_errors_robust","rv_chisq_pvalue","rv_time_duration"];
+  const base = ["5038817840251308288","OrbitalAlternative",4.545631570513515,0.6615,7.26,96.83,5.60,3,5.01,0.908,0.057,0.0445,57,0.7827,0.1668,0.427,1912.0];
+  ctx.fetch = async () => ({ ok: true, status: 200, text: async () => `{"metadata":[${cols.map(c=>`{"name":"${c}"}`).join(",")}],"data":[[${base.map((v,i)=>i===0?String(v):(typeof v==="string"?`"${v}"`:String(v))).join(",")}]]}` });
+  await queryLiveESA("Gaia DR4 5038817840251308288");
+  if (!state.selected || state.selected.arg_periastron_deg !== 7.26 || state.selected.external_rv !== "" || !state.selected.source_note) {
+    console.error("TAP_ARGPERI_OR_NOTE_FAIL", state.selected); process.exit(5);
+  }
+  console.log("JS_DR3_DR4_OK");
+})();
+"""
+        proc = subprocess.run(["node", "-e", node_code, str(REPO / "web" / "app.js"), str(DATA / "cdn_region_map.json")], capture_output=True, text=True, check=False)
+        self.assertEqual(proc.returncode, 0, f"Node DR3/DR4 test failed:\nSTDOUT: {proc.stdout}\nSTDERR: {proc.stderr}")
+        self.assertIn("JS_DR3_DR4_OK", proc.stdout)
+
+    def test_v014_metadata_assets_hygiene_and_citations(self) -> None:
+        import struct
+
+        # .zenodo.json ORCID + banned phrases
+        zen = json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))
+        self.assertEqual(zen["creators"][0]["orcid"], "0009-0005-8991-2245")
+        self.assertIn("890/893", zen["description"])
+        self.assertIn("24 flagged stars", zen["description"])
+        for banned in ("3/24 < 3 sigma", "3/24 <3", "HIRES/HARPS K ≤ 8.75"):
+            self.assertNotIn(banned, zen["description"])
+
+        # Helpdesk URL fixed (no HTTP 404 /helpdesk)
+        tickets = (REPO / "launch" / "ESA_NASA_TICKETS.md").read_text(encoding="utf-8")
+        self.assertIn("https://www.cosmos.esa.int/web/gaia/gaia-helpdesk", tickets)
+        self.assertNotIn("https://www.cosmos.esa.int/web/gaia/helpdesk", tickets)
+        self.assertIn("EASD-3472", tickets)
+        self.assertIn("GAIASD-1346", tickets)
+
+        # No private ops / password leak in launch copy
+        launch = (REPO / "launch" / "SHOW_HN_LINKEDIN_X.md").read_text(encoding="utf-8")
+        for secret in ("Sherlock-V2-Pentest", "091670352", "Earthdata password", "Rotate NASA"):
+            self.assertNotIn(secret, launch)
+        self.assertIn("Tue Jan 5, 2027, 14:30 UTC (8:00 PM IST)", launch)
+
+        # OG/Twitter tags + real 1200x630 PNG header (stdlib struct)
+        html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
+        for tag in (
+            'rel="canonical" href="https://gaia-dr4-rv-vet.vercel.app/"',
+            'property="og:url" content="https://gaia-dr4-rv-vet.vercel.app/"',
+            'property="og:image" content="https://gaia-dr4-rv-vet.vercel.app/og-image.png"',
+            'property="og:image:width" content="1200"',
+            'property="og:image:height" content="630"',
+            'name="twitter:card" content="summary_large_image"',
+            'name="twitter:image" content="https://gaia-dr4-rv-vet.vercel.app/og-image.png"',
+        ):
+            self.assertIn(tag, html, f"Missing meta tag: {tag}")
+        png_bytes = (REPO / "web" / "og-image.png").read_bytes()
+        self.assertEqual(png_bytes[:8], b"\x89PNG\r\n\x1a\n")
+        w, h = struct.unpack(">II", png_bytes[16:24])
+        self.assertEqual((w, h), (1200, 630))
+
+        # CSV column epoch_rej_sigma_exact_t0w180
+        with (DATA / "dr4_31_flagged.csv").open(encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            self.assertIn("epoch_rej_sigma_exact_t0w180", reader.fieldnames or [])
+            rows = list(reader)
+        ref_rows = [r for r in rows if r["status"] == "refuted_3sig"]
+        self.assertEqual(len(ref_rows), 24)
+        for r in ref_rows:
+            self.assertTrue(r["epoch_rej_sigma_exact_t0w180"], r["source_id"])
+
+        # Primary citations in README & RNAAS draft
+        readme = (REPO / "README.md").read_text(encoding="utf-8")
+        draft = (REPO / "paper" / "rnaas_draft.md").read_text(encoding="utf-8")
+        for doc_name, txt in (("README.md", readme), ("paper/rnaas_draft.md", draft)):
+            self.assertIn("Ségransan", txt, doc_name)
+            self.assertIn("2612.06171", txt, doc_name)
+            self.assertIn("Sozzetti", txt, doc_name)
+            self.assertIn("2612.15775", txt, doc_name)
+            self.assertNotIn("HIRES/HARPS K ≤ 8.75", txt, doc_name)
+        self.assertIn("0009-0005-8991-2245", draft)
+        self.assertIn("## LLM Disclosure (AAS 9 Sep 2026 Policy)", draft)
+        ack_section = draft.split("## Acknowledgments")[1].split("## LLM Disclosure")[0]
+        self.assertNotIn("Astra", ack_section)
+        # Ensure zero HIRES/HARPS K <= 8.75 leak in launch/data
+        for rel in ("launch/SHOW_HN_LINKEDIN_X.md", "launch/ESA_NASA_TICKETS.md", "web/index.html", "data/dr4_346_census.json"):
+            self.assertNotIn("HIRES/HARPS K ≤ 8.75", (REPO / rel).read_text(encoding="utf-8"), rel)
 
 
 if __name__ == "__main__":

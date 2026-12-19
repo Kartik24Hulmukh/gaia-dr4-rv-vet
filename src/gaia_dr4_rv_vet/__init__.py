@@ -11,7 +11,7 @@ from .vet import (
     roche_e_max,
     vet_orbit,
 )
-from .cdn import locate_region, load_region_map
+from .cdn import locate_region, load_region_map, normalize_dr4_source_id
 
 __all__ = [
     "GM_SUN_M3_S2",
@@ -26,5 +26,6 @@ __all__ = [
     "fit_free_phase_sinusoid",
     "locate_region",
     "load_region_map",
+    "normalize_dr4_source_id",
 ]
-__version__ = "0.1.3"
+__version__ = "0.1.4"

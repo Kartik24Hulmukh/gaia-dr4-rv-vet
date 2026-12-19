@@ -5,15 +5,17 @@ type: software
 authors:
   - family-names: Hulmukh
     given-names: Kartik
+    orcid: "https://orcid.org/0009-0005-8991-2245"
+    affiliation: "Independent / Rajiv Gandhi Institute of Technology, Mumbai"
 repository-code: "https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet"
 url: "https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet"
 license: MIT
-version: 0.1.3
+version: 0.1.4
 doi: "10.5281/zenodo.25400847"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25400847"
-    description: "Concept DOI representing all versions of gaia-dr4-rv-vet (v0.1.0: 10.5281/zenodo.25400848; v0.1.1: 10.5281/zenodo.25401483; v0.1.2: 10.5281/zenodo.25410020; v0.1.3: 10.5281/zenodo.25411049)"
+    description: "Concept DOI representing all versions of gaia-dr4-rv-vet (v0.1.0: 10.5281/zenodo.25400848; v0.1.1: 10.5281/zenodo.25401483; v0.1.2: 10.5281/zenodo.25410020; v0.1.3: 10.5281/zenodo.25411049; v0.1.4: auto-minted upon GitHub release)"
   - type: doi
     value: "10.5281/zenodo.25400848"
     description: "Version DOI for v0.1.0"

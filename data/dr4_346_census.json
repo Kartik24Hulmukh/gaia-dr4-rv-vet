@@ -5,7 +5,7 @@
     "gaia_ec_id": "",
     "known_system": "",
     "spec_type": "K3/K4V",
-    "external_rv": "HIRES/HARPS K ≤ 8.75 m/s (corroborated: Ajinkya Mulay, skydex.org/gaia-dr4-bdasoi-00278-00101-refuted, commit 314d71c, Dec 10, 2026)",
+    "external_rv": "HIRES K ≤ 8.75 m/s (HARPS ≤ 137.71 m/s) (corroborated: Ajinkya Mulay, skydex.org/gaia-dr4-bdasoi-00278-00101-refuted, commit 314d71c, Dec 10, 2026)",
     "sol_type": "OrbitalAlternative",
     "period_d": 1.5771152824688834,
     "ecc": 0.231358,
@@ -55,12 +55,14 @@
     "epoch_ls_max_dchi2": 20.341,
     "epoch_ls_fap_1star": 0.1422,
     "epoch_region": "reg=8131",
-    "cov_min_dchi2_dm3_roche": 7407.34,
-    "cov_min_sigma_dm3_roche": 86.07,
+    "cov_min_dchi2_dm3_roche": 7435.78,
+    "cov_min_sigma_dm3_roche": 86.23,
     "cov_space": "TI_8D",
     "cov_best_dm": 3.0,
-    "cov_best_ecc": 0.03894,
+    "cov_best_ecc": 0.03532,
     "cov_e_max_2rstar": 0.7054,
+    "cov_e_max_2rstar_nom": 0.7054,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.781,
     "cov_roche_capped": false
   },
@@ -120,12 +122,14 @@
     "epoch_ls_max_dchi2": 23.1852,
     "epoch_ls_fap_1star": 0.0352,
     "epoch_region": "reg=823",
-    "cov_min_dchi2_dm3_roche": 6666.61,
-    "cov_min_sigma_dm3_roche": 81.65,
+    "cov_min_dchi2_dm3_roche": 7047.1,
+    "cov_min_sigma_dm3_roche": 83.95,
     "cov_space": "TI_8D",
-    "cov_best_dm": 3.0,
-    "cov_best_ecc": 0.85062,
+    "cov_best_dm": 2.999,
+    "cov_best_ecc": 0.85051,
     "cov_e_max_2rstar": 0.851,
+    "cov_e_max_2rstar_nom": 0.851,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.85,
     "cov_roche_capped": true
   },
@@ -191,6 +195,8 @@
     "cov_best_dm": 3.0,
     "cov_best_ecc": 0.92315,
     "cov_e_max_2rstar": 0.9493,
+    "cov_e_max_2rstar_nom": 0.9493,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 1.023,
     "cov_roche_capped": false
   },
@@ -256,6 +262,8 @@
     "cov_best_dm": 3.0,
     "cov_best_ecc": 6e-05,
     "cov_e_max_2rstar": 0.6357,
+    "cov_e_max_2rstar_nom": 0.6357,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 11.7,
     "cov_roche_capped": false
   },
@@ -315,12 +323,14 @@
     "epoch_ls_max_dchi2": 10.8238,
     "epoch_ls_fap_1star": 1.0,
     "epoch_region": "reg=92333",
-    "cov_min_dchi2_dm3_roche": 125.13,
-    "cov_min_sigma_dm3_roche": 11.19,
+    "cov_min_dchi2_dm3_roche": 127.13,
+    "cov_min_sigma_dm3_roche": 11.28,
     "cov_space": "TI_8D",
     "cov_best_dm": 3.0,
-    "cov_best_ecc": 0.00011,
+    "cov_best_ecc": 0.00012,
     "cov_e_max_2rstar": 0.8998,
+    "cov_e_max_2rstar_nom": 0.8998,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 1.02,
     "cov_roche_capped": false
   },
@@ -386,6 +396,8 @@
     "cov_best_dm": 3.0,
     "cov_best_ecc": 0.93483,
     "cov_e_max_2rstar": 0.9351,
+    "cov_e_max_2rstar_nom": 0.9351,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.922,
     "cov_roche_capped": true
   },
@@ -451,6 +463,8 @@
     "cov_best_dm": 3.0,
     "cov_best_ecc": 0.92493,
     "cov_e_max_2rstar": 0.925,
+    "cov_e_max_2rstar_nom": 0.925,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.81,
     "cov_roche_capped": true
   },
@@ -516,6 +530,8 @@
     "cov_best_dm": 3.0,
     "cov_best_ecc": 0.90544,
     "cov_e_max_2rstar": 0.9057,
+    "cov_e_max_2rstar_nom": 0.9057,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.889,
     "cov_roche_capped": true
   },
@@ -575,12 +591,14 @@
     "epoch_ls_max_dchi2": 14.2086,
     "epoch_ls_fap_1star": 1.0,
     "epoch_region": "reg=03222",
-    "cov_min_dchi2_dm3_roche": 51.81,
-    "cov_min_sigma_dm3_roche": 7.2,
+    "cov_min_dchi2_dm3_roche": 52.2,
+    "cov_min_sigma_dm3_roche": 7.23,
     "cov_space": "TI_8D",
-    "cov_best_dm": 2.999,
-    "cov_best_ecc": 0.90152,
+    "cov_best_dm": 3.0,
+    "cov_best_ecc": 0.90157,
     "cov_e_max_2rstar": 0.9009,
+    "cov_e_max_2rstar_nom": 0.9009,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.72,
     "cov_roche_capped": true
   },
@@ -640,12 +658,14 @@
     "epoch_ls_max_dchi2": 11.609,
     "epoch_ls_fap_1star": 1.0,
     "epoch_region": "reg=71231",
-    "cov_min_dchi2_dm3_roche": 23.18,
-    "cov_min_sigma_dm3_roche": 4.81,
+    "cov_min_dchi2_dm3_roche": 23.23,
+    "cov_min_sigma_dm3_roche": 4.82,
     "cov_space": "TI_8D",
     "cov_best_dm": 3.0,
-    "cov_best_ecc": 0.93331,
+    "cov_best_ecc": 0.93329,
     "cov_e_max_2rstar": 0.9331,
+    "cov_e_max_2rstar_nom": 0.9331,
+    "cov_crosses_substellar_0p08": true,
     "cov_r_star_rsun": 1.009,
     "cov_roche_capped": true
   },
@@ -711,6 +731,8 @@
     "cov_best_dm": 3.0,
     "cov_best_ecc": 0.93423,
     "cov_e_max_2rstar": 0.934,
+    "cov_e_max_2rstar_nom": 0.934,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.764,
     "cov_roche_capped": true
   },
@@ -776,6 +798,8 @@
     "cov_best_dm": 2.955,
     "cov_best_ecc": 0.46228,
     "cov_e_max_2rstar": 0.8985,
+    "cov_e_max_2rstar_nom": 0.8985,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.811,
     "cov_roche_capped": false
   },
@@ -841,6 +865,8 @@
     "cov_best_dm": 2.999,
     "cov_best_ecc": 0.87326,
     "cov_e_max_2rstar": 0.8739,
+    "cov_e_max_2rstar_nom": 0.8739,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.7,
     "cov_roche_capped": true
   },
@@ -906,6 +932,8 @@
     "cov_best_dm": 2.982,
     "cov_best_ecc": 0.63605,
     "cov_e_max_2rstar": 0.9059,
+    "cov_e_max_2rstar_nom": 0.9059,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.844,
     "cov_roche_capped": false
   },
@@ -971,6 +999,8 @@
     "cov_best_dm": 3.0,
     "cov_best_ecc": 0.39828,
     "cov_e_max_2rstar": 0.9787,
+    "cov_e_max_2rstar_nom": 0.9787,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.911,
     "cov_roche_capped": false
   },
@@ -1030,12 +1060,14 @@
     "epoch_ls_max_dchi2": 7.7116,
     "epoch_ls_fap_1star": 1.0,
     "epoch_region": "reg=A20010",
-    "cov_min_dchi2_dm3_roche": 86.3,
+    "cov_min_dchi2_dm3_roche": 86.32,
     "cov_min_sigma_dm3_roche": 9.29,
     "cov_space": "TI_8D",
     "cov_best_dm": 3.0,
-    "cov_best_ecc": 0.14794,
+    "cov_best_ecc": 0.14689,
     "cov_e_max_2rstar": 0.9451,
+    "cov_e_max_2rstar_nom": 0.9451,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.759,
     "cov_roche_capped": false
   },
@@ -1101,6 +1133,8 @@
     "cov_best_dm": 2.971,
     "cov_best_ecc": 0.89766,
     "cov_e_max_2rstar": 0.909,
+    "cov_e_max_2rstar_nom": 0.909,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.86,
     "cov_roche_capped": false
   },
@@ -1166,6 +1200,8 @@
     "cov_best_dm": 3.0,
     "cov_best_ecc": 0.06576,
     "cov_e_max_2rstar": 0.9275,
+    "cov_e_max_2rstar_nom": 0.9275,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.733,
     "cov_roche_capped": false
   },
@@ -1231,6 +1267,8 @@
     "cov_best_dm": 3.0,
     "cov_best_ecc": 0.45304,
     "cov_e_max_2rstar": 0.9781,
+    "cov_e_max_2rstar_nom": 0.9781,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.952,
     "cov_roche_capped": false
   },
@@ -1296,6 +1334,8 @@
     "cov_best_dm": 2.921,
     "cov_best_ecc": 0.96982,
     "cov_e_max_2rstar": 0.9698,
+    "cov_e_max_2rstar_nom": 0.9698,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.893,
     "cov_roche_capped": true
   },
@@ -1361,6 +1401,8 @@
     "cov_best_dm": 3.0,
     "cov_best_ecc": 0.93701,
     "cov_e_max_2rstar": 0.9366,
+    "cov_e_max_2rstar_nom": 0.9366,
+    "cov_crosses_substellar_0p08": true,
     "cov_r_star_rsun": 0.776,
     "cov_roche_capped": true
   },
@@ -1426,6 +1468,8 @@
     "cov_best_dm": 3.0,
     "cov_best_ecc": 0.00328,
     "cov_e_max_2rstar": 0.9373,
+    "cov_e_max_2rstar_nom": 0.9373,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.719,
     "cov_roche_capped": false
   },
@@ -1491,6 +1535,8 @@
     "cov_best_dm": 3.0,
     "cov_best_ecc": 0.0,
     "cov_e_max_2rstar": 0.9395,
+    "cov_e_max_2rstar_nom": 0.9395,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.839,
     "cov_roche_capped": false
   },
@@ -1554,8 +1600,10 @@
     "cov_min_sigma_dm3_roche": 3.42,
     "cov_space": "TI_8D",
     "cov_best_dm": 3.0,
-    "cov_best_ecc": 0.00016,
+    "cov_best_ecc": 0.00015,
     "cov_e_max_2rstar": 0.9518,
+    "cov_e_max_2rstar_nom": 0.9518,
+    "cov_crosses_substellar_0p08": false,
     "cov_r_star_rsun": 0.856,
     "cov_roche_capped": false
   },
@@ -1621,6 +1669,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -1686,6 +1736,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -1751,6 +1803,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -1816,6 +1870,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -1881,6 +1937,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -1946,6 +2004,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -2011,6 +2071,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -2076,6 +2138,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -2141,6 +2205,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -2206,6 +2272,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -2271,6 +2339,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -2336,6 +2406,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -2401,6 +2473,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -2466,6 +2540,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -2531,6 +2607,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -2596,6 +2674,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -2661,6 +2741,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -2726,6 +2808,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -2791,6 +2875,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -2856,6 +2942,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -2921,6 +3009,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -2986,6 +3076,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -3051,6 +3143,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -3116,6 +3210,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -3181,6 +3277,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -3246,6 +3344,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -3311,6 +3411,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -3376,6 +3478,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -3441,6 +3545,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -3506,6 +3612,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -3571,6 +3679,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -3636,6 +3746,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -3701,6 +3813,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -3766,6 +3880,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -3831,6 +3947,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -3896,6 +4014,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -3961,6 +4081,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -4026,6 +4148,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -4091,6 +4215,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -4156,6 +4282,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -4221,6 +4349,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -4286,6 +4416,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -4351,6 +4483,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -4416,6 +4550,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -4481,6 +4617,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -4546,6 +4684,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -4611,6 +4751,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -4676,6 +4818,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -4741,6 +4885,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -4806,6 +4952,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -4871,6 +5019,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -4936,6 +5086,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -5001,6 +5153,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -5066,6 +5220,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -5131,6 +5287,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -5196,6 +5354,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -5261,6 +5421,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -5326,6 +5488,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -5391,6 +5555,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -5456,6 +5622,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -5521,6 +5689,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -5586,6 +5756,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -5651,6 +5823,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -5716,6 +5890,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -5781,6 +5957,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -5846,6 +6024,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -5911,6 +6091,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -5976,6 +6158,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -6041,6 +6225,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -6106,6 +6292,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -6171,6 +6359,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -6236,6 +6426,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -6301,6 +6493,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -6366,6 +6560,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -6431,6 +6627,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -6496,6 +6694,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -6561,6 +6761,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -6626,6 +6828,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -6691,6 +6895,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -6756,6 +6962,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -6821,6 +7029,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -6886,6 +7096,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -6951,6 +7163,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -7016,6 +7230,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -7081,6 +7297,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -7146,6 +7364,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -7211,6 +7431,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -7276,6 +7498,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -7341,6 +7565,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -7406,6 +7632,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -7471,6 +7699,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -7536,6 +7766,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -7601,6 +7833,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -7666,6 +7900,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -7731,6 +7967,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -7796,6 +8034,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -7861,6 +8101,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -7926,6 +8168,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -7991,6 +8235,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -8056,6 +8302,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -8121,6 +8369,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -8186,6 +8436,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -8251,6 +8503,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -8316,6 +8570,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -8381,6 +8637,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -8446,6 +8704,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -8511,6 +8771,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -8576,6 +8838,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -8641,6 +8905,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -8706,6 +8972,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -8771,6 +9039,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -8836,6 +9106,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -8901,6 +9173,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -8966,6 +9240,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -9031,6 +9307,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -9096,6 +9374,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -9161,6 +9441,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -9226,6 +9508,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -9291,6 +9575,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -9356,6 +9642,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -9421,6 +9709,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -9486,6 +9776,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -9551,6 +9843,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -9616,6 +9910,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -9681,6 +9977,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -9746,6 +10044,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -9811,6 +10111,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -9876,6 +10178,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -9941,6 +10245,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -10006,6 +10312,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -10071,6 +10379,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -10136,6 +10446,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -10201,6 +10513,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -10266,6 +10580,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -10331,6 +10647,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -10396,6 +10714,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -10461,6 +10781,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -10526,6 +10848,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -10591,6 +10915,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -10656,6 +10982,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -10721,6 +11049,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -10786,6 +11116,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -10851,6 +11183,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -10916,6 +11250,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -10981,6 +11317,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -11046,6 +11384,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -11111,6 +11451,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -11176,6 +11518,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -11241,6 +11585,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -11306,6 +11652,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -11371,6 +11719,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -11436,6 +11786,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -11501,6 +11853,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -11566,6 +11920,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -11631,6 +11987,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -11696,6 +12054,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -11761,6 +12121,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -11826,6 +12188,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -11891,6 +12255,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -11956,6 +12322,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -12021,6 +12389,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -12086,6 +12456,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -12151,6 +12523,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -12216,6 +12590,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -12281,6 +12657,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -12346,6 +12724,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -12411,6 +12791,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -12476,6 +12858,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -12541,6 +12925,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -12606,6 +12992,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -12671,6 +13059,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -12736,6 +13126,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -12801,6 +13193,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -12866,6 +13260,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -12931,6 +13327,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -12996,6 +13394,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -13061,6 +13461,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -13126,6 +13528,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -13191,6 +13595,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -13256,6 +13662,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -13321,6 +13729,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -13386,6 +13796,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -13451,6 +13863,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -13516,6 +13930,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -13581,6 +13997,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -13646,6 +14064,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -13711,6 +14131,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -13776,6 +14198,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -13841,6 +14265,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -13906,6 +14332,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -13971,6 +14399,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -14036,6 +14466,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -14101,6 +14533,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -14166,6 +14600,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -14231,6 +14667,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -14296,6 +14734,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -14361,6 +14801,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -14426,6 +14868,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -14491,6 +14935,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -14556,6 +15002,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -14621,6 +15069,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -14686,6 +15136,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -14751,6 +15203,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -14816,6 +15270,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -14881,6 +15337,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -14946,6 +15404,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -15011,6 +15471,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -15076,6 +15538,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -15141,6 +15605,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -15206,6 +15672,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -15271,6 +15739,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -15336,6 +15806,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -15401,6 +15873,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -15466,6 +15940,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -15531,6 +16007,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -15596,6 +16074,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -15661,6 +16141,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -15726,6 +16208,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -15791,6 +16275,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -15856,6 +16342,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -15921,6 +16409,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -15986,6 +16476,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -16051,6 +16543,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -16116,6 +16610,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -16181,6 +16677,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -16246,6 +16744,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -16311,6 +16811,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -16376,6 +16878,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -16441,6 +16945,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -16506,6 +17012,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -16571,6 +17079,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -16636,6 +17146,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -16701,6 +17213,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -16766,6 +17280,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -16831,6 +17347,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -16896,6 +17414,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -16961,6 +17481,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -17026,6 +17548,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -17091,6 +17615,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -17156,6 +17682,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -17221,6 +17749,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -17286,6 +17816,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -17351,6 +17883,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -17416,6 +17950,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -17481,6 +18017,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -17546,6 +18084,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -17611,6 +18151,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -17676,6 +18218,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -17741,6 +18285,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -17806,6 +18352,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -17871,6 +18419,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -17936,6 +18486,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -18001,6 +18553,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -18066,6 +18620,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -18131,6 +18687,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -18196,6 +18754,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -18261,6 +18821,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -18326,6 +18888,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -18391,6 +18955,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -18456,6 +19022,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -18521,6 +19089,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -18586,6 +19156,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -18651,6 +19223,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -18716,6 +19290,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -18781,6 +19357,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -18846,6 +19424,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -18911,6 +19491,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -18976,6 +19558,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -19041,6 +19625,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -19106,6 +19692,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -19171,6 +19759,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -19236,6 +19826,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -19301,6 +19893,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -19366,6 +19960,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -19431,6 +20027,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -19496,6 +20094,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -19561,6 +20161,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -19626,6 +20228,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -19691,6 +20295,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -19756,6 +20362,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -19821,6 +20429,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -19886,6 +20496,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -19951,6 +20563,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -20016,6 +20630,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -20081,6 +20697,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -20146,6 +20764,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -20211,6 +20831,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -20276,6 +20898,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -20341,6 +20965,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -20406,6 +21032,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -20471,6 +21099,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -20536,6 +21166,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -20601,6 +21233,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -20666,6 +21300,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -20731,6 +21367,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -20796,6 +21434,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -20861,6 +21501,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -20926,6 +21568,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -20991,6 +21635,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -21056,6 +21702,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -21121,6 +21769,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -21186,6 +21836,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -21251,6 +21903,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -21316,6 +21970,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -21381,6 +22037,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -21446,6 +22104,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -21511,6 +22171,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -21576,6 +22238,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -21641,6 +22305,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -21706,6 +22372,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -21771,6 +22439,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -21836,6 +22506,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -21901,6 +22573,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -21966,6 +22640,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -22031,6 +22707,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -22096,6 +22774,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -22161,6 +22841,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -22226,6 +22908,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -22291,6 +22975,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -22356,6 +23042,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -22421,6 +23109,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   },
@@ -22486,6 +23176,8 @@
     "cov_best_dm": null,
     "cov_best_ecc": null,
     "cov_e_max_2rstar": null,
+    "cov_e_max_2rstar_nom": null,
+    "cov_crosses_substellar_0p08": null,
     "cov_r_star_rsun": null,
     "cov_roche_capped": null
   }

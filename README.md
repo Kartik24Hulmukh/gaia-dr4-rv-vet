@@ -12,40 +12,42 @@
 
 ## Why this exists
 
-In **Gaia DR4** (released **December 2, 2026**), purely astrometric `Orbital` (`3,411,353` rows) and `OrbitalAlternative` (`132,616` rows) solutions carry **null `semi_amplitude_primary`** across the entire `nss_two_body_orbit` table. At short orbital periods (`P < 200 d`), brown-dwarf-mass companions (`M₂ ~ 20–80 M_Jup`) require multi-km/s primary radial-velocity (RV) motion potentially detectable by Gaia's Radial Velocity Spectrometer (RVS).
+In **Gaia DR4** (released **December 2, 2026**; Gaia Collaboration, Brown et al. 2026, `arXiv:2612.06191`), purely astrometric `Orbital` (`3,411,353` rows) and `OrbitalAlternative` (`132,616` rows) solutions carry **null `semi_amplitude_primary`** across the entire `nss_two_body_orbit` table. At short orbital periods (`P < 200 d`), brown-dwarf-mass companions (`M₂ ~ 20–80 M_Jup`) require multi-km/s primary radial-velocity (RV) motion potentially detectable by Gaia's Radial Velocity Spectrometer (RVS).
 
-**Headline finding (`v0.1.3`):** *24 catalog solutions exhibit strong discrepancies with Gaia epoch radial velocities under adopted point-estimate orbital parameters; robustness under correlated orbital uncertainty varies.*
+**Headline finding (`v0.1.4`):** *24 catalog solutions exhibit strong discrepancies with Gaia epoch radial velocities under adopted point-estimate orbital parameters; robustness under correlated orbital uncertainty varies.*
 
-Running a 4-condition consistency veto against `gaiadr4.all_source_rvs` across **346 unique** `P < 200 d`, `M₂ < 0.08 M_sun`, `n_rv ≥ 15` orbits (keeping highest-significance `Orbital%` solution per `source_id`) flags:
+Running a 4-condition consistency veto against `gaiadr4.all_source_rvs` across **346 unique** `P < 200 d`, `M₂ < 0.08 M_sun`, `n_rv ≥ 15` orbits (`13,456` RVS summary transits total, keeping highest-significance `Orbital%` solution per `source_id`) flags:
 
 - **31 / 346 (9.0%)** under `m2_lower` masses — **note:** `m2_lower` is ESA's **16th percentile (1σ, not 3σ)** per `gaiadr4.nss_masses` (`7/115` `Orbital`, `24/231` `OrbitalAlternative`; `5/67` `gaia_exoplanet_candidates`; `7/195` `k1_a0 strict_sample`).
-- **24 / 346 (6.9%)** surviving a worst-case **`i ± 3σ_i` inclination floor** (`6/115` `Orbital`, `18/231` `OrbitalAlternative`; `3/67` `gaia_exoplanet_candidates`; `5/195` `k1_a0 strict_sample`; **`0 / 346` enter `gold_sample`**).
+- **24 / 346 (6.9%)** surviving a worst-case **`i ± 3σ_i` inclination floor** (`6/115` `Orbital`, `18/231` `OrbitalAlternative`; `3/67` `gaia_exoplanet_candidates`; `5/195` `k1_a0 strict_sample`). **`0 / 346` enter `gold_sample`** due to **double structural non-overlap**: `gold_sample` requires `300 ≤ P < 3000 d` **and** `OrbitalAlternative`-only (`1,760` rows in `nss_two_body_orbit`, `P = 300.37–2990.55 d`, plus `40` in `_supp`; Ségransan et al. 2026, `arXiv:2612.06171`).
 - **All `24 / 24` carry `rv_used = 3`** (per ESA DR4 datamodel §25.10.12: `bit0` = RV available, `bit1` = used to correct perspective acceleration `μ_r`).
-- **Statistical-dependence note:** RV-summary selection (`all_source_rvs`) and epoch-RV inspection (`RvsEpochParametersSingle`) reuse the same underlying Gaia RVS measurements.
-- **Point-estimate eccentric Keplerian checks** on **890 / 893 valid real `RvsEpochParametersSingle` epoch RVs** (`max_phase_gap = 0.09–0.30`; 4×-oversampled Lomb–Scargle peak `HD 9540` at **`P = 2.8460513533 d`**, **`K = 161.67 m/s`**, **`Δχ² = 23.1852`**, **`χ²_red = 1.0229`**, approximate analytic `FAP = 0.0352` / 24-star `0.5768`; MC check `0.0497` / `0.5527`):
-  - **Exact DR4 `(T₀, ω)` / `(T₀, ω+180°)`:** `24/24 ≥ 8.00σ` (`20–21/24 ≥ 11σ`)
+- **Statistical-dependence note:** RV-summary selection (`all_source_rvs`, `13,456` transits across `346`) and epoch-RV inspection (`RvsEpochParametersSingle`, `890/893` valid transits covering **only the 24 flagged stars**) reuse the same underlying Gaia RVS measurements.
+- **Point-estimate eccentric Keplerian checks** on **890 / 893 valid real `RvsEpochParametersSingle` epoch RVs (24 flagged stars only; `0` SB2)** (`max_phase_gap = 0.09–0.30`; 4×-oversampled Lomb–Scargle peak `HD 9540` at **`P = 2.8460513533 d`**, **`K = 161.67 m/s`**, **`Δχ² = 23.1852`**, **`χ²_red = 1.0229`**, approximate analytic `FAP = 0.0352` / 24-star `0.5768`; MC check `0.0497` / `0.5527`):
+  - **Exact DR4 `(T₀, ω)`:** `9.18–184.23σ` (`21/24 ≥ 11σ`)
+  - **Exact DR4 `(T₀, ω+180°)`:** `8.00–184.86σ` (`20/24 ≥ 11σ`)
   - **Published DR4 `arg_periastron`, floating `T₀`:** `24/24 ≥ 6.22σ` (`16/24 ≥ 11σ`)
   - **Unconstrained free-`(T₀, ω)`:** `23/24 ≥ 5.65σ` (`14/24 ≥ 11σ`; `1630671234001136128`, `e = 0.766`, drops to `2.86σ`)
-- **Correlated-covariance + Roche-cap (`r_p ≥ 2 R_*`) stress test (`data/dr4_24_cov_stress.json`):** Unpacking DR4's exact column-major upper-triangle `correlations` vector in **native correlation-scaled coordinates** (`TI_8D` = `[ϖ, A, B, F, G, e, P, t_p]` for the 17 non-circular `OrbitalAlternative` rows; `Campbell_5D_circ_free_phase` for circular `6703413844099729408`; `Campbell_7D` / `Campbell_5D_circ` for `Orbital`), checking both `ω` and `ω+180°`, and enforcing `r_p ≥ 2 R_*` (DR3 `radius_flame` for 22/24; CMD estimates for `HIP 4801` `11.7 R_sun` and `250437691903701760` `0.70 R_sun`) inside `d_M ≤ 3.0` (reported values are **optimizer upper bounds** on the true global `min Δχ²`, with `best_u_std` saved for audit):
-  - **`11 / 24`** remain **`Δχ² ≥ 25` (`≥5.0σ`)** across all sampled points inside `d_M ≤ 3.0` (`HD 31560`: **`Δχ² ≤ 7,407`, `86.1σ`**; `HD 9540`: **`≤ 6,667`, `81.6σ`**; `HIP 4801`: **`≤ 531.3`, `23.0σ`**; `HIP 14614`: **`≤ 255.5`, `16.0σ`**).
-  - **`13 / 24`** dip below `Δχ² = 25` (`<5.0σ`), including **`7 / 24` below `Δχ² = 9` (`<3.0σ`)** via **face-on native Thiele–Innes shifts** (`1454399316541848576`: **`Δχ² ≤ -1.69`**, `i=1.9°`, `d_M=2.40–2.96`; `1538570814298529664`: **`≤ -5.28`**, `i=5.0°`; `531542648596241792`: **`≤ -1.44`**, `i=2.4°`) or **sparse eccentric periastron hiding** (`3804464717784239488`: **`≤ -7.82`** at `e=0.970`, `r_p=2.00 R_*`, `ω+180°`; `679518806105902720`: **`≤ 2.38`**; `250437691903701760`: **`≤ 2.68`**; `TOI-1416`: **`≤ 8.72`**, `2.95σ`). *(All 24 `min Δχ²` values are optimizer upper bounds; full nonlinear MCMC could dip lower — e.g., linearized Campbell previously hit `4,422` on `HD 9540`, `3.14` on `210975940407741312`, and `9.18` on `527390549088293760`.)*
+- **Correlated-covariance + Roche-cap (`r_p ≥ 2 R_*`) stress test (`data/dr4_24_cov_stress.json`):** Unpacking DR4's exact column-major upper-triangle `correlations` vector in **native correlation-scaled coordinates** (`TI_8D` = `[ϖ, A, B, F, G, e, P, t_p]` for the 17 non-circular `OrbitalAlternative` rows; `Campbell_5D_circ_free_phase` for circular `6703413844099729408`; `Campbell_7D` / `Campbell_5D_circ` for `Orbital`), checking both `ω` and `ω+180°`, and enforcing `r_p ≥ 2 R_*` (DR3 `radius_flame` for 22/24; CMD estimates for `HIP 4801` `11.7 R_sun` and `250437691903701760` `0.70 R_sun`) inside `d_M ≤ 3.0` (reported values are **optimizer upper bounds** on the true global `min Δχ²`, with `best_u_std` saved at **10 decimal places** and forward-replay verified across all 24 stars):
+  - **`11 / 24`** remain **`Δχ² ≥ 25` (`≥5.0σ`)** across all sampled points inside `d_M ≤ 3.0` (`HD 31560`: **`Δχ² ≤ 7,436`, `86.2σ`**; `HD 9540`: **`≤ 7,047`, `83.9σ`**; `HIP 4801`: **`≤ 531.3`, `23.0σ`**; `HIP 14614`: **`≤ 255.5`, `16.0σ`**).
+  - **`13 / 24`** dip below `Δχ² = 25` (`<5.0σ`), including **`7 / 24` below `Δχ² = 9` (`<3.0σ`)** via **face-on native Thiele–Innes shifts** (`1454399316541848576`: **`Δχ² ≤ -1.69`**, `i=1.9°`, `d_M=2.955`; `1538570814298529664`: **`≤ -5.28`**, `i=5.0°`; `531542648596241792`: **`≤ -1.44`**, `i=2.4°`) or **sparse eccentric periastron hiding** (`3804464717784239488`: **`≤ -7.82`** at `e=0.970`, `r_p=2.00 R_*`, `ω+180°`; `679518806105902720`: **`≤ 2.38`**; `250437691903701760`: **`≤ 2.68`**; `TOI-1416`: **`≤ 8.72`**, `2.95σ`). Note: `e_max_2rstar_nom` is computed at nominal `(a, M₂)`, and two orbits cross the `0.08 M_sun` substellar boundary inside `d_M ≤ 3.0` (`679518806105902720`: `0.08579 M_sun`; `4281151936694232192`: `0.08694 M_sun`). *(All 24 `min Δχ²` values are optimizer upper bounds; full nonlinear MCMC could dip lower.)*
+- **External `TOI-1416` confirmation:** Sozzetti et al. (2026, `arXiv:2612.15775`, p. 14) independently identify `TOI-1416` (`1491634483976350720`) as spurious. Our independent check against `205` published RVs from Deeg et al. (2023, `A&A 677, A12`) recovers an injected `2,389.43 m/s` signal `72/72` times vs. real `|K_MLE| = 2.60–3.16 m/s` (`m₂ < 0.050 M_Jup`, `3σ`).
 - **22 / 24 (91.7%)** were already RV-constant (`p > 0.05`) in **Gaia DR3** (`0 / 24` DR3 `nss_two_body_orbit` hits; exceptions `1630671234001136128` `p=0.0047` and `HIP 15255` `p=0.0277`).
 
-*(See [`CHANGELOG.md`](CHANGELOG.md) for the `v0.1.1` self-audit erratum, `v0.1.2` fixes crediting **GPT 6.3 Astra Persistent**'s Dec 19, 2026 independent adversarial audit, and `v0.1.3` native DR4 `TI_8D` covariance follow-up.)*
+*(See [`CHANGELOG.md`](CHANGELOG.md) for the `v0.1.1` self-audit erratum, `v0.1.2` fixes crediting **GPT 6.3 Astra Persistent**'s Dec 19, 2026 automated LLM adversarial audit, `v0.1.3` native DR4 `TI_8D` covariance follow-up, and `v0.1.4` DR3/DR4 prefix safety, 10-dp replay verification, OG card, and primary citations.)*
 
 ### Anchor stars
 
 | Star (`DR4 source_id`) | Solution (`e`, `ω`) | `P` (d) | Pt-est `fixω / ex / free` | Native Cov `min Δχ²` (`≤` opt bound) | Independent Context |
 | --- | --- | ---: | --- | --- | --- |
-| **HD 31560 / HIP 22907** (`4879850208590379904`, `strict`) | `OrbitalAlt` (`0.231`, `67.0°`) | `1.58` | `183.1 / 184.2 / 176.5σ` | **`≤7,407` (`86.1σ`)** | DR3 `p=0.132`; HIRES/HARPS `K ≤ 8.75 m/s` (Mulay, Dec 10, 2026) |
-| **HD 9540 / HIP 7235** (`5038817840251308288`) | `OrbitalAlt` (`0.662`, `7.3°`) | `4.55` | `103.5 / 174.9 / 100.0σ` | **`≤6,667` (`81.6σ`)** | DR3 `p=0.606` *(AAT `10.4 m/s` removed in `v0.1.2`; belongs to `HD 17051`)* |
+| **HD 31560 / HIP 22907** (`4879850208590379904`, `strict`) | `OrbitalAlt` (`0.231`, `67.0°`) | `1.58` | `183.1 / 184.2 / 176.5σ` | **`≤7,436` (`86.2σ`)** | DR3 `p=0.132`; HIRES `K ≤ 8.75 m/s` / HARPS `≤ 137.71 m/s` (Mulay, Dec 10, 2026) |
+| **HD 9540 / HIP 7235** (`5038817840251308288`) | `OrbitalAlt` (`0.662`, `7.3°`) | `4.55` | `103.5 / 174.9 / 100.0σ` | **`≤7,047` (`83.9σ`)** | DR3 `p=0.606` *(AAT `10.4 m/s` removed in `v0.1.2`; belongs to `HD 17051`)* |
 | **HIP 4801** (`2359289449102200192`, `K2/K3III`) | `Orbital` (`0.361`, `280.5°`) | `51.32` | `33.2 / 40.8 / 31.2σ` | **`≤531.3` (`23.0σ`)** | DR3 `p=0.602`, `RUWE=0.966` (`R_* ≈ 11.7 R_sun`) |
 | **HIP 14614** (`31251045334952960`) | `Orbital` (`0.235`, `128.0°`) | `29.22` | `39.1 / 44.0 / 36.6σ` | **`≤255.5` (`16.0σ`)** | DR3 `p=0.201`, `RUWE=0.789` |
-| **TOI-1416 / HIP 70705** (`1491634483976350720`, `EC`) | `Orbital` (`0.359`, `325.5°`) | `12.50` | `18.6 / 19.4 / 17.2σ` | **`≤8.72` (`2.95σ`)** | HARPS-N `1.07 d` super-Earth `K=2.52 m/s` (Deeg+23; NASA EA) |
+| **TOI-1416 / HIP 70705** (`1491634483976350720`, `EC`) | `Orbital` (`0.359`, `325.5°`) | `12.50` | `18.6 / 19.4 / 17.2σ` | **`≤8.72` (`2.95σ`)** | Spurious (Sozzetti+26 p. 14); Deeg+23 `205` RVs: `|K_MLE|=2.60–3.16 m/s` |
 | **DR4 `3804464717784239488`** (periastron-hiding showcase) | `OrbitalAlt` (`0.411`, `32.8°`) | `52.44` | `9.5 / 21.5 / 8.1σ` | **`≤-7.82` (`<1σ`)** | `e=0.970`, `r_p=2.00 R_*`, `ω+180°` twin |
-| **DR4 `1454399316541848576`** (TI face-on showcase) | `OrbitalAlt` (`0.372`, `198.9°`) | `7.55` | `14.3 / 18.4 / 12.5σ` | **`≤-1.69` (`<1σ`)** | `i=1.9°`, `r_p=10.5 R_*`, `d_M=2.96` in native `TI_8D` |
+| **DR4 `1454399316541848576`** (TI face-on showcase) | `OrbitalAlt` (`0.372`, `198.9°`) | `7.55` | `14.3 / 18.4 / 12.5σ` | **`≤-1.69` (`<1σ`)** | `i=1.9°`, `r_p=10.5 R_*`, `d_M=2.955` in native `TI_8D` |
 
-*(As of December 19, 2026: **0 hits** on ESA's `dr4-known-issues` page for this catalog-wide check.)*
+*(As of December 19, 2026: **0 hits** on ESA's `dr4-known-issues` page for this catalog-wide check; ESA Helpdesk ticket `GAIASD-1346` submitted.)*
 
 ## Cracking ESA's Parquet CDN Sharding (No DataLink Timeouts!)
 
@@ -54,7 +56,7 @@ Across all `2,160` shards (`1,788` regions) under `https://cdn.gea.esac.esa.int/
 - `region[0]`: hex HEALPix base pixel `'0'..'B'` (`source_id >> 59`)
 - `region[1:]`: nested base-4 quadtree digits `'0'..'3'` (`shift = 59 - 2 * (len(region) - 1)`)
 
-This repository ships the full `1,788`-region lookup (`data/cdn_region_map.json`) so you can stream **any single star's epoch RVs via DuckDB HTTP Range requests** without downloading terabytes.
+This repository ships the full `1,788`-region lookup (`data/cdn_region_map.json`) so you can stream **any single star's epoch RVs via DuckDB HTTP Range requests** without downloading terabytes. `normalize_dr4_source_id()` (Python, CLI, and JS) strips leading `Gaia DR4 ` prefixes and **explicitly rejects `Gaia DR3 ` IDs**, because cross-matching requires `gaiadr4.dr3_neighbourhood`.
 
 ## Quickstart
 
@@ -62,13 +64,13 @@ This repository ships the full `1,788`-region lookup (`data/cdn_region_map.json`
 git clone https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet.git
 cd gaia-dr4-rv-vet
 
-# Run deterministic regression tests (Python unittest + Node 24-ID round-trip)
+# Run deterministic regression tests (Python unittest + 24-star 10-dp replay + Node checks)
 python -m unittest discover -s tests -v
 
 # Check the 346/31/24 summary, a single star, or generate DuckDB SQL
 PYTHONPATH=src python -m gaia_dr4_rv_vet.cli audit
 PYTHONPATH=src python -m gaia_dr4_rv_vet.cli check "HD 31560"
-PYTHONPATH=src python -m gaia_dr4_rv_vet.cli shard 4879850208590379904 --sql
+PYTHONPATH=src python -m gaia_dr4_rv_vet.cli shard "Gaia DR4 4879850208590379904" --sql
 
 # Optional: stream live epoch RVs straight from ESA's Parquet CDN
 pip install duckdb
@@ -86,6 +88,7 @@ Every flashy lead or prior error that failed audit is documented in `data/killed
 
 - **`HD 9540` AAT `10.4 m/s` corroboration** (`v0.1.0–v0.1.1`) → misattributed from `2006MNRAS.372..163J` p. 171 (`10.4 m/s` belongs to `HD 17051 / ι Hor`). Removed in `v0.1.2`.
 - **Universal `"≥6.2σ refuted"` wording** (`v0.1.1`) → `m2_lower` is 16th percentile (`1σ`), and native DR4 correlated covariance (`TI_8D` / `Campbell_7D` / `5D`) lets `7/24` drop `<3σ` (`13/24 < 5σ`) via face-on TI shifts or sparse eccentric periastron hiding.
+- **`v0.1.3` `best_u_std` test-coverage wording** → corrected in `v0.1.4`: `v0.1.3` only checked key presence + scalar `best_dm <= 3.005`; `v0.1.4` saves 10-dp `best_u_std` and executes a full 24-star forward-replay test.
 - **`Korpezhe tan-...-AI` corroboration** → withdrawn in `v0.1.2` (`local50 = 178/10,031 = 0.0177`, `0/3` pixel overlap).
 - **2 Chandra `500 s` "fast X-ray transients"** (`M33`, `NGC 253`) → 1-pixel, 6-consecutive-frame, `grade=6` monotonic-decay cosmic-ray afterglows.
 - **`Gaia-BHOI-072` "2019 X-ray turn-off"** → target sat off-chip (`min_dist = 61.7″`).
@@ -95,19 +98,23 @@ Every flashy lead or prior error that failed audit is documented in `data/killed
 
 ## Companion Audits (`docs/assets/`)
 
-- **`Gaia-14 AB b`**: NASA Exoplanet Archive `pscomppars` stores the photocentre semi-major axis (`0.0336 AU`; photocentre `0.03408 AU`) instead of the relative orbit (`M_A` alone `0.987 M_sun` = **`2.37308 AU`**, `M_A + M_p` = **`2.38853 AU`**, 3-mass = **`2.62861 AU`**). Public HTML `science.nasa.gov/exoplanet-catalog/gaia-14-ab-b/` states `"is 0.0336 AU from its star"`; `1,744 K` appears on `pscomppars`, not the public HTML page.
-- **`Korpezhe EMIT × Tanager-1` (`Δt = 5.17 min`) — PROCESSING-REVIEW CANDIDATE ONLY**: see [`docs/assets/fig2_korpezhe_emit_real_pixels.png`](docs/assets/fig2_korpezhe_emit_real_pixels.png) — `tan-...-C` (`681.86 ± 128.35 kg/h`, `Q/U = 79.6 g/m`, `C = 47°/165 m`) vs matched `tan-...-B` (`1,112.88 ± 191.62 kg/h`, `B = 73°/163 m`). Local 50-px null: `local50 = 57/10,080 = 0.0057` (global `747/1,744,755 = 4.28×10⁻⁴` descriptive only). `AI` withdrawn (`local50 = 178/10,031 = 0.0177`, `0/3` pixel overlap).
+- **`Gaia-14 AB b` (NASA ticket `EASD-3472`)**: NASA Exoplanet Archive `pscomppars` stores the photocentre semi-major axis (`0.0336 AU`; photocentre `0.03408 AU`) instead of the relative orbit (`M_A` alone `0.987 M_sun` = **`2.37308 AU`**, `M_A + M_p` = **`2.38853 AU`**, 3-mass = **`2.62861 AU`**). Public HTML `science.nasa.gov/exoplanet-catalog/gaia-14-ab-b/` states `"is 0.0336 AU from its star"`; `1,744 K` appears on `pscomppars`, not the public HTML page.
+- **Quarantined non-Gaia companion note — `Korpezhe EMIT × Tanager-1` (`Δt = 5.17 min`)**: see [`docs/assets/fig2_korpezhe_emit_real_pixels.png`](docs/assets/fig2_korpezhe_emit_real_pixels.png) (quarantine banner stamped). Processing-review candidate only (not an official omission): `tan-...-C` (`681.86 ± 128.35 kg/h`, `local50 = 57/10,080 = 0.0057`); `AI` withdrawn.
 - **`NGC 253` `2CXO J004734.2-251703`**: `ObsID 20343` (`19`-bin `χ²=234.90 → p=9.46×10⁻⁴⁰`, `p_binom=3.94×10⁻²³`, `p_fwer=1.81×10⁻¹³`) unlinked from all 4 `CSC 2.2` stacks (`vi_intra = 2`).
 
 ## Acknowledgments, Prior-Art Credit & LLM Disclosure
 
 This work has made use of data from the European Space Agency (ESA) mission Gaia (`https://www.cosmos.esa.int/gaia`), processed by the Gaia Data Processing and Analysis Consortium (DPAC, `https://www.cosmos.esa.int/web/gaia/dpac/consortium`). Funding for the DPAC has been provided by national institutions, in particular the institutions participating in the Gaia Multilateral Agreement.
 
-- **Prior-art credit**: Ajinkya Mulay (`@thehimalayanleo`, [`skydex.org/gaia-dr4-bdasoi-00278-00101-refuted`](https://skydex.org/gaia-dr4-bdasoi-00278-00101-refuted), Dec 10, 2026, `commit 314d71c`) independently refuted `HD 31560` / `GJ 2037` (`Gaia-BDASOI-00278`) using ground-based HIRES/HARPS RVs (`K ≤ 8.75 m/s` HIRES, `≤ 137.71 m/s` HARPS).
-- **Independent adversarial audit (`v0.1.2`)**: GPT 6.3 Astra Persistent (Dec 19, 2026) identified the misattributed `HD 9540` AAT `10.4 m/s`, IEEE-754 JS `source_id` rounding, correlated-covariance periastron hiding, `m2_lower` 16th-percentile definition, dual-solution provenance, `K₁` constant mismatch, `period_d` rounding, LS FAP approximation, `EMIT` `AI` withdrawal, and `Gaia-14 AB b` `M_A` alone scale.
+- **Prior-art & literature credit**:
+  - Ajinkya Mulay (`@thehimalayanleo`, `macrogrants/skydex`, [`skydex.org/gaia-dr4-bdasoi-00278-00101-refuted`](https://skydex.org/gaia-dr4-bdasoi-00278-00101-refuted), Dec 10, 2026, `commit 314d71c`) independently refuted `HD 31560` / `GJ 2037` (`Gaia-BDASOI-00278`) using ground-based RVs (`HIRES K ≤ 8.75 m/s`, `HARPS ≤ 137.71 m/s`).
+  - Gaia Collaboration, Ségransan et al. (2026, `arXiv:2612.06171`) — `gold_sample` definition (`300 ≤ P < 3000 d`, `OrbitalAlternative`-only) and `Gaia-14 AB b` discovery paper.
+  - Gaia Collaboration, Sozzetti et al. (2026, `arXiv:2612.15775`, p. 14) — Gaia DR4 Exoplanet Candidate Catalogue (independently flagging `TOI-1416` as spurious).
+  - Deeg et al. (2023, *A&A* 677, A12) — `205` published RVs for `TOI-1416`.
+- **Automated LLM adversarial audit (`v0.1.2`, not a human reviewer)**: GPT 6.3 Astra Persistent (Dec 19, 2026) identified the misattributed `HD 9540` AAT `10.4 m/s`, IEEE-754 JS `source_id` rounding, correlated-covariance periastron hiding, `m2_lower` 16th-percentile definition, dual-solution provenance, `K₁` constant mismatch, `period_d` rounding, LS FAP approximation, `EMIT` `AI` withdrawal, and `Gaia-14 AB b` `M_A` alone scale.
 
-**LLM Disclosure**: Generative AI coding and writing assistants were used under direct author supervision solely for script drafting, UI scaffolding, plotting boilerplate, and copy-editing. All astronomical retrieval, Keplerian calculations, DuckDB Parquet queries, statistical tests, and figure inspections were executed deterministically on official ESA and NASA files, and the author assumes full responsibility for all contents.
+**LLM Disclosure**: Generative AI coding and writing assistants were used under direct author supervision solely for script drafting, UI scaffolding, plotting boilerplate, copy-editing, and the automated LLM adversarial audit credited above. All astronomical retrieval, Keplerian calculations, DuckDB Parquet SQL generation, forward-replay regression tests, and figure inspections were executed deterministically on official ESA and NASA files, and the author assumes full responsibility for all contents.
 
 ## License
 
-[MIT](LICENSE) · Author: [Kartik Hulmukh](https://kartik24hulmukh.github.io/) (*"Software that shows its work."*) · Concept DOI: [`10.5281/zenodo.25400847`](https://doi.org/10.5281/zenodo.25400847)
+[MIT](LICENSE) · Author: [Kartik Hulmukh](https://kartik24hulmukh.github.io/) (ORCID: [`0009-0005-8991-2245`](https://orcid.org/0009-0005-8991-2245)) · *"Software that shows its work."* · Concept DOI: [`10.5281/zenodo.25400847`](https://doi.org/10.5281/zenodo.25400847)

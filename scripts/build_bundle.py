@@ -28,7 +28,7 @@ DOCS_ASSETS = REPO / "docs" / "assets"
 
 ALIASES = {
     "5038817840251308288": {"name": "HD 9540 / HIP 7235", "spec": "K0V", "external": None, "dist_pc": 19.3, "g_mag": 6.80},
-    "4879850208590379904": {"name": "HD 31560 / HIP 22907 / GJ 2037", "spec": "K3/K4V", "external": "HIRES/HARPS K ≤ 8.75 m/s (corroborated: Ajinkya Mulay, skydex.org/gaia-dr4-bdasoi-00278-00101-refuted, commit 314d71c, Dec 10, 2026)", "dist_pc": 18.2, "g_mag": 7.80},
+    "4879850208590379904": {"name": "HD 31560 / HIP 22907 / GJ 2037", "spec": "K3/K4V", "external": "HIRES K ≤ 8.75 m/s (HARPS ≤ 137.71 m/s) (corroborated: Ajinkya Mulay, skydex.org/gaia-dr4-bdasoi-00278-00101-refuted, commit 314d71c, Dec 10, 2026)", "dist_pc": 18.2, "g_mag": 7.80},
     "31251045334952960": {"name": "HIP 14614", "spec": "G8V", "external": None, "dist_pc": 39.9, "g_mag": 7.71},
     "2359289449102200192": {"name": "HIP 4801", "spec": "K2/K3III", "external": None, "dist_pc": 93.6, "g_mag": 6.15},
     "1491634483976350720": {"name": "TOI-1416 / HIP 70705", "spec": "K0V", "external": "HARPS-N 1.07 d super-Earth K=2.52 m/s (Deeg+23; NASA EA)", "dist_pc": 55.1, "g_mag": 9.68},
@@ -177,6 +177,8 @@ def main() -> None:
             "cov_best_dm": cm.get("best_dm"),
             "cov_best_ecc": cm.get("best_ecc"),
             "cov_e_max_2rstar": cm.get("e_max_2rstar"),
+            "cov_e_max_2rstar_nom": cm.get("e_max_2rstar_nom", cm.get("e_max_2rstar")),
+            "cov_crosses_substellar_0p08": cm.get("crosses_substellar_0p08"),
             "cov_r_star_rsun": cm.get("r_star_rsun"),
             "cov_roche_capped": cm.get("roche_capped"),
         })
@@ -192,9 +194,9 @@ def main() -> None:
             if ep["obs_time_rv"] is None or ep["radial_velocity"] is None or ep["radial_velocity_error"] is None:
                 continue
             pts.append([
-                round(float(ep["obs_time_rv"]), 6),
-                round(float(ep["radial_velocity"]), 5),
-                round(float(ep["radial_velocity_error"]), 5),
+                float(ep["obs_time_rv"]),
+                float(ep["radial_velocity"]),
+                float(ep["radial_velocity_error"]),
                 1 if ep["rv_validity_flag"] is True else 0,
             ])
         pts.sort(key=lambda p: p[0])
@@ -295,7 +297,7 @@ def main() -> None:
 
     summary = {
         "generated_at": "2026-12-19",
-        "version": "0.1.3",
+        "version": "0.1.4",
         "gaia_dr4_release": "2026-12-02",
         "gm_sun_m3_s2": GM_SUN_M3_S2,
         "gm_jup_m3_s2": GM_JUP_M3_S2,
@@ -320,6 +322,7 @@ def main() -> None:
         "n_face_on_floored": sum(1 for r in census if r["min_sin_i_3sig"] == 0.0),
         "n_bits_all": sum(1 for r in census if r["bits_49_54_55"]),
         "n_bits_refuted": sum(1 for r in census if r["status"] == "refuted_3sig" and r["bits_49_54_55"]),
+        "n_rv_total_346": sum(r["n_rv"] for r in census),
         "n_epoch_valid": kf_raw["summary"]["tot_valid"],
         "n_epoch_total": kf_raw["summary"]["tot_epochs"],
         "n_rv_used_3": kf_raw["summary"]["rv_used_3_count"],
@@ -368,8 +371,9 @@ def main() -> None:
         "arg_periastron_deg", "inc_deg", "inc_err_deg", "m1_msun", "m2_mjup", "m2_lo_mjup",
         "sig", "rv_used", "n_rv", "rv_amp_ms", "rv_p", "two_k1_3sig_ms", "snr_3sig",
         "k1_strict", "k1_gold", "dr3_rv_p", "epoch_k_fit_kep_ms", "epoch_sig_k_kep_ms",
-        "epoch_rej_sigma_fixw", "epoch_rej_sigma_exact_t0w", "epoch_rej_sigma_free",
-        "epoch_rej_sigma_sin", "cov_space", "cov_r_star_rsun", "cov_e_max_2rstar",
+        "epoch_rej_sigma_fixw", "epoch_rej_sigma_exact_t0w", "epoch_rej_sigma_exact_t0w180",
+        "epoch_rej_sigma_free", "epoch_rej_sigma_sin", "cov_space", "cov_r_star_rsun",
+        "cov_e_max_2rstar", "cov_e_max_2rstar_nom", "cov_crosses_substellar_0p08",
         "cov_min_dchi2_dm3_roche", "cov_min_sigma_dm3_roche", "cov_best_dm", "cov_best_ecc",
         "epoch_ls_max_dchi2", "epoch_max_gap", "epoch_region",
     ]
@@ -381,14 +385,14 @@ def main() -> None:
                 if r["status"] in ("refuted_3sig", "nominal_only"):
                     w.writerow({k: r.get(k, "") for k in cols})
 
-    # Copy publication figures into docs/assets/
-    for src_name, dst_name in [
-        ("rnaas_dr4_smoking_gun_fig1.png", "fig1_gaia_dr4_refuted_orbits.png"),
-        ("korpezhe_emit_exact_snr_fig.png", "fig2_korpezhe_emit_real_pixels.png"),
-    ]:
-        sp = SRC / src_name
-        if sp.exists():
-            shutil.copy2(sp, DOCS_ASSETS / dst_name)
+    # Copy publication figure 1 into docs/assets/ (do not overwrite stamped quarantine banner on fig2)
+    fig1_src = SRC / "rnaas_dr4_smoking_gun_fig1.png"
+    if fig1_src.exists():
+        shutil.copy2(fig1_src, DOCS_ASSETS / "fig1_gaia_dr4_refuted_orbits.png")
+    fig2_src = SRC / "korpezhe_emit_exact_snr_fig.png"
+    fig2_dst = DOCS_ASSETS / "fig2_korpezhe_emit_real_pixels.png"
+    if fig2_src.exists() and not fig2_dst.exists():
+        shutil.copy2(fig2_src, fig2_dst)
 
     print("Exported bundle successfully:")
     for p in sorted(WEB_DATA.glob("*")):

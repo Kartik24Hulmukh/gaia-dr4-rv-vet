@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
-from .cdn import locate_region
+from .cdn import locate_region, normalize_dr4_source_id
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+_ID_LIKE_RE = re.compile(r"^(?:Gaia\s+DR[34]\s+|[0-9]+$)", re.IGNORECASE)
 
 
 def _load_json(name: str):
@@ -22,18 +24,28 @@ def cmd_audit(_args: argparse.Namespace) -> int:
 
 
 def cmd_check(args: argparse.Namespace) -> int:
-    sid = str(args.source_id).strip()
+    raw = str(args.source_id).strip()
     census = _load_json("dr4_346_census.json")
-    match = next((r for r in census if r["source_id"] == sid or (r["alias"] and sid.lower() in r["alias"].lower())), None)
+    if _ID_LIKE_RE.match(raw):
+        sid = normalize_dr4_source_id(raw)
+        match = next((r for r in census if r["source_id"] == sid), None)
+        if match:
+            print(json.dumps(match, indent=2))
+            return 0
+        print(json.dumps({"source_id": sid, "in_precomputed_346_census": False, "cdn_location": locate_region(sid)}, indent=2))
+        return 0
+    match = next((r for r in census if r["alias"] and raw.lower() in r["alias"].lower()), None)
     if match:
         print(json.dumps(match, indent=2))
         return 0
+    sid = normalize_dr4_source_id(raw)
     print(json.dumps({"source_id": sid, "in_precomputed_346_census": False, "cdn_location": locate_region(sid)}, indent=2))
     return 0
 
 
 def cmd_shard(args: argparse.Namespace) -> int:
-    info = locate_region(args.source_id)
+    sid = normalize_dr4_source_id(args.source_id)
+    info = locate_region(sid)
     if args.sql:
         print(info["duckdb_sql"])
     else:
@@ -42,7 +54,8 @@ def cmd_shard(args: argparse.Namespace) -> int:
 
 
 def cmd_epochs(args: argparse.Namespace) -> int:
-    info = locate_region(args.source_id)
+    sid = normalize_dr4_source_id(args.source_id)
+    info = locate_region(sid)
     try:
         import duckdb
     except ImportError:
@@ -54,11 +67,11 @@ def cmd_epochs(args: argparse.Namespace) -> int:
     con.execute("SET http_timeout=60000;")
     cur = con.execute(
         f"SELECT source_id, obs_time_rv, radial_velocity, radial_velocity_error, rv_validity_flag, rv_assumed_sb2 "
-        f"FROM read_parquet({info['urls']}) WHERE source_id = {int(args.source_id)}"
+        f"FROM read_parquet({info['urls']}) WHERE source_id = {int(sid)}"
     )
     cols = [d[0] for d in cur.description]
     rows = [dict(zip(cols, r)) for r in cur.fetchall()]
-    print(json.dumps({"source_id": str(args.source_id), "region": info["region"], "n_rows": len(rows), "epochs": rows}, indent=2, default=str))
+    print(json.dumps({"source_id": sid, "region": info["region"], "n_rows": len(rows), "epochs": rows}, indent=2, default=str))
     return 0
 
 
@@ -74,7 +87,11 @@ def main(argv: list[str] | None = None) -> int:
     p_ep = sub.add_parser("epochs", help="Stream live epoch RVs from ESA CDN via DuckDB")
     p_ep.add_argument("source_id")
     args = ap.parse_args(argv)
-    return {"audit": cmd_audit, "check": cmd_check, "shard": cmd_shard, "epochs": cmd_epochs}[args.cmd](args)
+    try:
+        return {"audit": cmd_audit, "check": cmd_check, "shard": cmd_shard, "epochs": cmd_epochs}[args.cmd](args)
+    except (ValueError, LookupError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

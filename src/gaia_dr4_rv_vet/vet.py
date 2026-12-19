@@ -178,13 +178,11 @@ def fit_free_phase_sinusoid(t: list[float], y_kms: list[float], sy_kms: list[flo
     # Build 3x3 normal matrix Xt W X and RHS Xt W y
     m = [[0.0] * 3 for _ in range(3)]
     rhs = [0.0] * 3
-    wsum = 0.0
-    wy = 0.0
     for ti, yi, si in zip(t, y_kms, sy_kms):
+        if si <= 0.0:
+            raise ValueError(f"Epoch RV uncertainties must be strictly positive (got {si})")
         wt = 1.0 / (si * si)
         row = (1.0, math.cos(w_ang * ti), math.sin(w_ang * ti))
-        wsum += wt
-        wy += wt * yi
         for i in range(3):
             rhs[i] += wt * row[i] * yi
             for j in range(3):

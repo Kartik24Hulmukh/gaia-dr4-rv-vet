@@ -10,10 +10,39 @@ Format:
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 CDN_BASE = "https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/"
 DEFAULT_MAP_PATH = Path(__file__).resolve().parents[2] / "data" / "cdn_region_map.json"
+UINT64_MAX = (1 << 64) - 1
+_DR3_PREFIX_RE = re.compile(r"^Gaia\s+DR3\s+", re.IGNORECASE)
+_DR4_PREFIX_RE = re.compile(r"^Gaia\s+DR4\s+", re.IGNORECASE)
+_UINT64_DIGITS_RE = re.compile(r"^[0-9]{1,20}$")
+
+
+def normalize_dr4_source_id(raw: str | int) -> str:
+    """Validate and normalize a Gaia DR4 source_id string.
+
+    Strips a leading ``Gaia DR4 `` prefix (case-insensitive), explicitly rejects
+    ``Gaia DR3 `` inputs (DR3->DR4 IDs require ``gaiadr4.dr3_neighbourhood``
+    cross-matching), and enforces an unsigned 64-bit integer representation.
+    """
+    if isinstance(raw, bool):
+        raise ValueError(f"Invalid Gaia DR4 source_id: {raw!r}")
+    s = str(raw).strip()
+    if _DR3_PREFIX_RE.match(s):
+        raise ValueError(
+            "Gaia DR3 source_id rejected: DR3 and DR4 source_ids are not interchangeable. "
+            "Cross-match via gaiadr4.dr3_neighbourhood first, then pass the Gaia DR4 source_id."
+        )
+    s = _DR4_PREFIX_RE.sub("", s, count=1).strip()
+    if not _UINT64_DIGITS_RE.fullmatch(s):
+        raise ValueError(f"Invalid Gaia DR4 source_id (expected 1-20 ASCII digits): {raw!r}")
+    val = int(s)
+    if val > UINT64_MAX:
+        raise ValueError(f"Gaia DR4 source_id exceeds uint64 max ({UINT64_MAX}): {s}")
+    return str(val)
 
 
 def load_region_map(path: Path | None = None) -> dict[str, list[str]]:
@@ -23,7 +52,8 @@ def load_region_map(path: Path | None = None) -> dict[str, list[str]]:
 
 def locate_region(source_id: int | str, region_map: dict[str, list[str]] | None = None) -> dict:
     """Return exact CDN region key, shard URLs, and copy-paste DuckDB SQL for any Gaia DR4 source_id."""
-    sid = int(source_id)
+    sid_str = normalize_dr4_source_id(source_id)
+    sid = int(sid_str)
     if sid < 0 or sid >= (12 << 59):
         raise ValueError(f"source_id out of Gaia HEALPix range [0, 12*2^59): {sid}")
     rmap = region_map if region_map is not None else load_region_map()
