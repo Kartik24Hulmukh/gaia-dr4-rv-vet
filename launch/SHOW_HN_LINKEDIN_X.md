@@ -12,7 +12,7 @@
 - **Title**: `Show HN: Gaia DR4 RV Veto – check if an astrometric orbit contradicts its own RVs`
 - **URL**: `https://gaia-dr4-rv-vet.vercel.app`
 - **First comment (paste within 60 s of posting)**:
-  > Hi HN — I'm Kartik, a Computer Engineering student in Mumbai. Two weeks ago ESA dropped Gaia DR4, and DataLink kept timing out under post-release load. Worse, raw `JSON.parse` in JavaScript silently rounds **21 out of 24** real 64-bit Gaia `source_id`s (`5038817840251308288` → `5038817840251308000`).
+  > Hi HN — I'm Kartik, a Computer Engineering student in Mumbai. On December 2 ESA dropped Gaia DR4, and DataLink kept timing out under post-release load. Worse, raw `JSON.parse` in JavaScript silently rounds **21 out of 24** real 64-bit Gaia `source_id`s (`5038817840251308288` → `5038817840251308000`).
   >
   > So I built a zero-signup client-side verifier + Python CLI (`gaia-dr4-rv-vet`, MIT) around four small data-engineering pieces:
   > - **ESA CDN Parquet shard locator across all 2,160 shards** (`1,788` regions): `region[0]` is hex base HEALPix pixel `sid >> 59`, and the rest are base-4 quadtree digits — giving copy-paste **DuckDB HTTP Range SQL** to stream one star without downloading terabytes.
@@ -50,14 +50,14 @@
 ## 3. X / Twitter Thread (3 Crisp Tweets)
 
 1. `Gaia DR4 dropped Dec 2 with null K1 on astrometric orbits. I checked 346 short-period substellar rows (13,456 summary transits; 0/346 gold_sample) against 890/893 epoch RVs (24 flagged stars) + native DR4 covariance: 11/24 stay >=5σ sampled, 7/24 <3σ! [Attach Fig 1]`
-2. `Three engineering bugs we squashed through v0.1.4: raw JS JSON.parse silently rounded 21/24 64-bit Gaia source_ids (BigInt-safe text quoting!), DR3 prefixes now hard-fail (need dr3_neighbourhood), and DuckDB HTTP Range SQL maps all 2,160 ESA CDN Parquet shards: https://gaia-dr4-rv-vet.vercel.app`
-3. `Public erratum > silent edits. v0.1.4 adds 10-dp forward-replay tests for all 24 cov fits, logs every catch from GPT 6.3 Astra Persistent (automated LLM audit, incl. removing misattributed HD 9540 AAT 10.4 m/s -> HD 17051), and credits Ajinkya Mulay (skydex.org/gaia-dr4-bdasoi-00278-00101-refuted).`
+2. `Three fixes through v0.1.4: JS JSON.parse rounded 21/24 64-bit Gaia IDs (BigInt-safe text quoting!), DR3 prefixes hard-fail (need dr3_neighbourhood), and DuckDB Range SQL maps all 2,160 ESA Parquet shards: https://gaia-dr4-rv-vet.vercel.app`
+3. `Public erratum > silent edits. v0.1.4 adds 10-dp replay tests on all 24 cov fits, logs every catch from GPT 6.3 Astra Persistent (automated LLM audit; HD 9540 AAT 10.4 -> HD 17051), and credits Ajinkya Mulay: https://skydex.org/gaia-dr4-bdasoi-00278-00101-refuted`
 
 ---
 
 ## 4. Threads (Concise Single Post)
 
-> Built an open-source Gaia DR4 orbit checker (`v0.1.4`) because raw JS `JSON.parse` silently corrupted 21/24 of my 64-bit star IDs and DataLink kept timing out. Now it maps all 2,160 ESA Parquet shards to copy-paste DuckDB HTTP Range SQL, blocks mismatched `Gaia DR3` prefixes, and tests 24 flagged orbits on 890/893 epoch RVs + native DR4 correlated covariance (`11/24 ≥5σ` sampled, `7/24 <3σ`; `HD 31560` corroborated by Ajinkya Mulay's `HIRES K ≤ 8.75 m/s` / `HARPS ≤ 137.71 m/s`). Full erratum log + MIT code: https://gaia-dr4-rv-vet.vercel.app
+> Built an open-source Gaia DR4 verifier (v0.1.4) after JS JSON.parse rounded 21/24 64-bit star IDs and DataLink timed out. It maps 2,160 ESA Parquet shards to DuckDB Range SQL, rejects Gaia DR3 prefixes, and checks 24 flagged orbits on 890/893 epoch RVs + DR4 covariance (11/24 ≥5σ sampled, 7/24 <3σ; HD 31560 corroborated by Mulay: HIRES K≤8.75 m/s, HARPS≤137.71 m/s). MIT + erratum log: https://gaia-dr4-rv-vet.vercel.app
 
 ---
 

@@ -16,7 +16,7 @@ from pathlib import Path
 CDN_BASE = "https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/"
 DEFAULT_MAP_PATH = Path(__file__).resolve().parents[2] / "data" / "cdn_region_map.json"
 UINT64_MAX = (1 << 64) - 1
-_DR3_PREFIX_RE = re.compile(r"^Gaia\s+DR3\s+", re.IGNORECASE)
+_DR3_PREFIX_RE = re.compile(r"^(?:Gaia\s*)?DR3(?:\s|:|$)", re.IGNORECASE)
 _DR4_PREFIX_RE = re.compile(r"^Gaia\s+DR4\s+", re.IGNORECASE)
 _UINT64_DIGITS_RE = re.compile(r"^[0-9]{1,20}$")
 

@@ -10,7 +10,7 @@ from pathlib import Path
 from .cdn import locate_region, normalize_dr4_source_id
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
-_ID_LIKE_RE = re.compile(r"^(?:Gaia\s+DR[34]\s+|[0-9]+$)", re.IGNORECASE)
+_ID_LIKE_RE = re.compile(r"^(?:(?:Gaia\s*)?DR[34](?:\s|:|$)|[0-9]+$)", re.IGNORECASE)
 
 
 def _load_json(name: str):

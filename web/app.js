@@ -93,7 +93,7 @@ function hideStatus() {
 
 function normalizeDr4SourceId(sidStr) {
   const raw = String(sidStr).trim();
-  if (/^Gaia\s+DR3\s+/i.test(raw)) {
+  if (/^(?:Gaia\s*)?DR3(?:\s|:|$)/i.test(raw)) {
     return {
       error: "Gaia DR3 source_id rejected: DR3 and DR4 source_ids are not interchangeable. Cross-match via gaiadr4.dr3_neighbourhood first, then enter the Gaia DR4 source_id.",
     };
@@ -405,7 +405,7 @@ function selectStar(rec, updateShard = true) {
   if (rec.k1_strict) notes.push("Passes k1_a0 strict_sample=true.");
   if (rec.source_note) notes.push(`Live ESA DR4 TAP record: ${rec.source_note}`);
   if (rec.external_rv) notes.push(`Independent ground check: ${rec.external_rv}.`);
-  if (covRec) notes.push(`Native space=${covRec.cov_space || "DR4"}; R_*=${fmtNum(covRec.r_star_rsun, 2)} R_sun (${covRec.r_star_src}); best d_M=${fmtNum(covRec.best_dm, 2)} at e=${fmtNum(covRec.best_ecc, 3)}, i=${fmtNum(covRec.best_inc_deg, 1)}°${covRec.best_twin_deg ? " (ω+180° twin)" : ""}${covRec.best_m2_msun >= 0.08 ? ` [crosses 0.08 M_sun boundary: M₂=${fmtNum(covRec.best_m2_msun, 5)} M_sun]` : ""}; rv_used=${rec.rv_used}. Optimization yields upper bounds on true global min Δχ².`);
+  if (covRec) notes.push(`Native space=${covRec.cov_space || "DR4"}; R_*=${fmtNum(covRec.r_star_rsun, 2)} R_sun (${covRec.r_star_src}); best d_M=${fmtNum(covRec.best_dm, 2)} at e=${fmtNum(covRec.best_ecc, 3)}, i=${fmtNum(covRec.best_inc_deg, 1)}°${covRec.best_twin_deg ? " (ω+180° twin)" : ""}${(covRec.crosses_substellar_0p08 || covRec.best_m2_msun >= 0.08) ? ` [crosses 0.08 M_sun boundary: M₂=${fmtNum(covRec.best_m2_msun, 5)} M_sun]` : ""}; rv_used=${rec.rv_used}. Optimization yields upper bounds on true global min Δχ².`);
   if (rec.bits_49_54_55) notes.push("Carries flags bits 49,54,55 (shared by 28.6% of baseline — not diagnostic).");
   notes.push("Caveat: m2_lower is 16th percentile (1σ, not 3σ); RV-summary selection and epoch-RV checks share underlying Gaia RVS data.");
   $("#ext-note").textContent = notes.join(" ") || "No additional external RV note cached for this source.";
@@ -773,25 +773,33 @@ async function init() {
     e.preventDefault();
     const raw = $("#lookup-input").value.trim();
     if (!raw) return;
-    if (/^Gaia\s+DR3\s+/i.test(raw)) {
+    if (/^(?:Gaia\s*)?DR3(?:\s|:|$)/i.test(raw)) {
       showStatus(normalizeDr4SourceId(raw).error, true);
       return;
     }
-    const q = raw.replace(/^Gaia\s+DR4\s+/i, "").trim();
-    const low = raw.toLowerCase();
-    const found = state.census.find((r) => r.source_id === q || r.alias.toLowerCase().includes(low) || r.gaia_ec_id.toLowerCase() === low);
-    if (found) {
-      hideStatus();
-      selectStar(found);
-    } else if (/^\d{1,20}$/.test(q)) {
+    const idLike = /^(?:Gaia\s+DR4\s+|\d+$)/i.test(raw);
+    if (idLike) {
       const norm = normalizeDr4SourceId(raw);
       if (norm.error) {
         showStatus(norm.error, true);
         return;
       }
+      const foundById = state.census.find((r) => r.source_id === norm.clean);
+      if (foundById) {
+        hideStatus();
+        selectStar(foundById);
+        return;
+      }
       renderShardLocator(norm.clean);
       $("#shard-input").value = norm.clean;
       showStatus(`DR4 ${norm.clean} is outside the precomputed 346-orbit P<200 d substellar slice. Click "Query ESA TAP live" or use the Shard Locator below.`, false);
+      return;
+    }
+    const low = raw.toLowerCase();
+    const found = state.census.find((r) => r.alias.toLowerCase().includes(low) || r.gaia_ec_id.toLowerCase() === low);
+    if (found) {
+      hideStatus();
+      selectStar(found);
     } else {
       showStatus(`No match for "${raw}" in the 346-orbit local census. Enter a numeric Gaia DR4 source_id for live lookup or shard resolution.`, true);
     }

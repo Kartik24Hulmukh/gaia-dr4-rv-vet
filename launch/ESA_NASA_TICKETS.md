@@ -75,13 +75,13 @@ Status tracker for curator submissions. **Submitted items** (`EASD-3472`, `GAIAS
 - **Body**:
   > Hello Exoplanet Archive team,
   >
-  > While running a Kepler III consistency scan on `pscomppars`, I noticed `K2-285 b, c, d, e` (`Pallé et al. 2019`, Table 3) carry uncoupled `a/R*` values (`10.43`, `22.51`, `32.20`, `49.43`) that imply mutually inconsistent stellar densities and masses across the same `0.830 M_sun` K-dwarf:
-  > - `K2-285 b` (`P = 3.471745 d`, `a/R* = 10.43`): `rho_* = 1.78 g/cm^3`, `M_imp = 0.616 M_sun`
-  > - `K2-285 c` (`P = 7.138048 d`, `a/R* = 22.51`): `rho_* = 4.24 g/cm^3`, `M_imp = 1.465 M_sun`
-  > - `K2-285 d` (`P = 10.45582 d`, `a/R* = 32.20`): `rho_* = 5.78 g/cm^3`, `M_imp = 1.995 M_sun`
-  > - `K2-285 e` (`P = 14.76289 d`, `a/R* = 49.43`): `rho_* = 10.48 g/cm^3`, `M_imp = 3.594 M_sun`
+  > While running a Kepler III consistency scan on `pscomppars`, I noticed `K2-285 b, c, d, e` (`Pallé et al. 2019`, Table 3) carry uncoupled `a/R*` values (`10.43`, `22.51`, `32.20`, `49.43`; `pscomppars` `a = 0.03817, 0.08240, 0.11780, 0.18041 AU`) that imply mutually inconsistent stellar densities and masses across the same `0.830 M_sun`, `0.787 R_sun` K-dwarf:
+  > - `K2-285 b` (`P = 3.471745 d`, `a/R* = 10.43`, `a = 0.03817 AU`): `rho_* = 1.78 g/cm^3`, `M_imp(a) = 0.616 M_sun`
+  > - `K2-285 c` (`P = 7.138048 d`, `a/R* = 22.51`, `a = 0.08240 AU`): `rho_* = 4.24 g/cm^3`, `M_imp(a) = 1.465 M_sun`
+  > - `K2-285 d` (`P = 10.45582 d`, `a/R* = 32.20`, `a = 0.11780 AU`): `rho_* = 5.78 g/cm^3`, `M_imp(a) = 1.995 M_sun`
+  > - `K2-285 e` (`P = 14.76289 d`, `a/R* = 49.43`, `a = 0.18041 AU`): `rho_* = 10.48 g/cm^3`, `M_imp(a) = 3.594 M_sun` (`3.624 M_sun` directly from `rho_*` and `R_* = 0.787 R_sun`)
   >
-  > That is a `5.84x` spread in `M_imp` (`0.616 -> 3.594 M_sun`), whereas a single `rho_* = 1.782 g/cm^3` circular refit matches all four planets cleanly. Could you confirm whether a note or joint-fit cross-reference is warranted?
+  > That is a `5.84x` spread in `M_imp(a)` (`0.616 -> 3.594 M_sun`), whereas a single `rho_* = 1.782 g/cm^3` circular refit matches all four planets cleanly. Could you confirm whether a note or joint-fit cross-reference is warranted?
   >
   > Best regards,
   > Kartik Hulmukh

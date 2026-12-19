@@ -709,15 +709,28 @@ vm.runInNewContext(src + "\n;globalThis.__ex = { init, state };", ctx);
         self.assertIn("679518806105902720", substellar_crossers)
         self.assertIn("4281151936694232192", substellar_crossers)
         self.assertEqual(len(substellar_crossers), 2)
+        for rec in cov_list:
+            self.assertEqual(rec["e_max_2rstar_nom"], rec["e_max_2rstar"], rec["source_id"])
+            self.assertEqual(rec["crosses_substellar_0p08"], rec["source_id"] in substellar_crossers, rec["source_id"])
         self.assertLessEqual(max_dm, 3.0001)
         self.assertGreaterEqual(min_rp, 1.9999)
         self.assertLess(max_dchi2_err, 0.01)
 
     def test_v014_dr3_rejection_and_dr4_normalization(self) -> None:
         self.assertEqual(normalize_dr4_source_id("Gaia DR4 5038817840251308288"), "5038817840251308288")
-        self.assertEqual(normalize_dr4_source_id("  gaia   dr4   4879850208590379904  "), "4879850208590379904")
-        with self.assertRaisesRegex(ValueError, "dr3_neighbourhood"):
-            normalize_dr4_source_id("Gaia DR3 2421123474787861120")
+        self.assertEqual(normalize_dr4_source_id("  gaia   dr4   04879850208590379904  "), "4879850208590379904")
+        for dr3_variant in (
+            "Gaia DR3 2421123474787861120",
+            "  Gaia\tDR3  2421123474787861120",
+            "GaiaDR3 2421123474787861120",
+            "Gaia DR3: 2421123474787861120",
+            "DR3 2421123474787861120",
+            "Gaia DR3",
+        ):
+            with self.assertRaisesRegex(ValueError, "dr3_neighbourhood", msg=dr3_variant):
+                normalize_dr4_source_id(dr3_variant)
+            self.assertEqual(cli_main(["check", dr3_variant]), 2, dr3_variant)
+            self.assertEqual(cli_main(["shard", dr3_variant]), 2, dr3_variant)
         with self.assertRaisesRegex(ValueError, "dr3_neighbourhood"):
             locate_region("gaia dr3 2421123474787861120", self.rmap)
         with self.assertRaises(ValueError):
@@ -726,34 +739,65 @@ vm.runInNewContext(src + "\n;globalThis.__ex = { init, state };", ctx);
             normalize_dr4_source_id("not-a-number")
         # CLI integration: DR4 succeeds, DR3 fails cleanly with exit code 2
         self.assertEqual(cli_main(["shard", "Gaia DR4 5038817840251308288", "--sql"]), 0)
-        self.assertEqual(cli_main(["check", "Gaia DR4 5038817840251308288"]), 0)
-        self.assertEqual(cli_main(["shard", "Gaia DR3 2421123474787861120"]), 2)
-        self.assertEqual(cli_main(["check", "Gaia DR3 2421123474787861120"]), 2)
+        self.assertEqual(cli_main(["check", "Gaia DR4 05038817840251308288"]), 0)
         self.assertEqual(cli_main(["epochs", "Gaia DR3 2421123474787861120"]), 2)
         # vet.py si <= 0 guard
         with self.assertRaises(ValueError):
             fit_free_phase_sinusoid([1.0, 2.0, 3.0, 4.0], [0.0, 0.1, 0.0, -0.1], [0.1, 0.0, 0.1, 0.1], 2.0)
 
-        # Node JS DR3 rejection + DR4 stripping + arg_periastron_deg live TAP passthrough
+        # Node JS DR3 variants + leading-zero lookup + DR4 stripping + arg_periastron_deg live TAP + substellar note
         node_code = r"""
 const fs = require("fs");
 const vm = require("vm");
 const src = fs.readFileSync(process.argv[1], "utf8").replace(/\ninit\(\);\s*$/, "\n");
 const rmap = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const census = JSON.parse(fs.readFileSync(process.argv[3], "utf8"));
+const epochs = JSON.parse(fs.readFileSync(process.argv[4], "utf8"));
+const covList = JSON.parse(fs.readFileSync(process.argv[5], "utf8"));
+const handlers = {};
+const inputEl = { value: "" };
+const shardInputEl = { value: "" };
 const statusEl = { textContent: "", classList: { toggle() {}, add() {}, remove() {} } };
+const extNoteEl = { textContent: "" };
 const noopEl = () => ({ textContent: "", disabled: false, value: "", addEventListener() {}, append() {}, replaceChildren() {}, setAttribute() {}, classList: { toggle() {}, add() {}, remove() {} }, style: {}, dataset: {}, scrollIntoView() {} });
+const qmap = {
+  "#lookup-form": { addEventListener: (ev, fn) => { if (ev === "submit") handlers.submit = fn; } },
+  "#lookup-input": inputEl,
+  "#shard-input": shardInputEl,
+  "#status-msg": statusEl,
+  "#ext-note": extNoteEl,
+};
 const ctx = {
   console, Math, Number, String, Array, Object, BigInt, JSON, RegExp, Infinity, NaN, URL, Blob, Promise, encodeURIComponent,
-  document: { querySelector: (s) => s === "#status-msg" ? statusEl : noopEl(), querySelectorAll: () => [], createElement: noopEl, createElementNS: noopEl, createTextNode: () => ({}) },
-  window: { innerWidth: 1280, innerHeight: 800 }, fetch: null, setTimeout, navigator: {},
+  document: { querySelector: (s) => qmap[s] || noopEl(), querySelectorAll: () => [], createElement: noopEl, createElementNS: noopEl, createTextNode: () => ({}) },
+  window: { innerWidth: 1280, innerHeight: 800 },
+  fetch: (url) => Promise.resolve({ ok: true, json: async () => url.includes("summary") ? {} : url.includes("census") ? census : url.includes("epochs") ? epochs : url.includes("cov") ? covList : url.includes("cdn") ? rmap : [] }),
+  setTimeout, navigator: {},
 };
-vm.runInNewContext(src + "\n;globalThis.__ex = { normalizeDr4SourceId, locateRegion, queryLiveESA, state };", ctx);
-ctx.__ex.state.regionMap = rmap;
-const { normalizeDr4SourceId, locateRegion, queryLiveESA, state } = ctx.__ex;
+vm.runInNewContext(src + "\n;globalThis.__ex = { init, normalizeDr4SourceId, locateRegion, queryLiveESA, selectStar, state };", ctx);
+const { init, normalizeDr4SourceId, locateRegion, queryLiveESA, selectStar, state } = ctx.__ex;
 (async () => {
-  if (normalizeDr4SourceId("Gaia DR4 5038817840251308288").clean !== "5038817840251308288") process.exit(1);
-  const dr3 = locateRegion("Gaia DR3 2421123474787861120");
-  if (!dr3.error || !dr3.error.includes("dr3_neighbourhood")) { console.error("DR3_LOC_FAIL", dr3); process.exit(2); }
+  await init();
+  if (normalizeDr4SourceId("Gaia DR4 05038817840251308288").clean !== "5038817840251308288") process.exit(1);
+  for (const v of ["Gaia DR3 2421123474787861120", "GaiaDR3 2421123474787861120", "Gaia DR3: 2421123474787861120", "DR3 2421123474787861120", "Gaia DR3"]) {
+    const dr3 = locateRegion(v);
+    if (!dr3.error || !dr3.error.includes("dr3_neighbourhood")) { console.error("DR3_LOC_FAIL", v, dr3); process.exit(2); }
+    state.selected = null; statusEl.textContent = ""; inputEl.value = v;
+    handlers.submit({ preventDefault() {} });
+    if (state.selected !== null || !statusEl.textContent.includes("dr3_neighbourhood")) {
+      console.error("DR3_LOOKUP_FAIL", v, statusEl.textContent); process.exit(2);
+    }
+  }
+  for (const lz of ["05038817840251308288", "Gaia DR4 05038817840251308288"]) {
+    state.selected = null; statusEl.textContent = ""; inputEl.value = lz;
+    handlers.submit({ preventDefault() {} });
+    if (!state.selected || state.selected.source_id !== "5038817840251308288") {
+      console.error("LEADING_ZERO_LOOKUP_FAIL", lz, state.selected?.source_id, statusEl.textContent); process.exit(6);
+    }
+  }
+  const crosser = census.find((r) => r.source_id === "679518806105902720");
+  selectStar(crosser);
+  if (!extNoteEl.textContent.includes("0.08 M_sun boundary")) { console.error("CROSSER_NOTE_FAIL", extNoteEl.textContent); process.exit(7); }
   const over = normalizeDr4SourceId("18446744073709551616");
   if (!over.error) { console.error("UINT64_FAIL", over); process.exit(3); }
   let fetchCalled = false;
@@ -773,7 +817,17 @@ const { normalizeDr4SourceId, locateRegion, queryLiveESA, state } = ctx.__ex;
   console.log("JS_DR3_DR4_OK");
 })();
 """
-        proc = subprocess.run(["node", "-e", node_code, str(REPO / "web" / "app.js"), str(DATA / "cdn_region_map.json")], capture_output=True, text=True, check=False)
+        proc = subprocess.run(
+            [
+                "node", "-e", node_code,
+                str(REPO / "web" / "app.js"),
+                str(DATA / "cdn_region_map.json"),
+                str(DATA / "dr4_346_census.json"),
+                str(DATA / "dr4_24_epochs.json"),
+                str(DATA / "dr4_24_cov_stress.json"),
+            ],
+            capture_output=True, text=True, check=False,
+        )
         self.assertEqual(proc.returncode, 0, f"Node DR3/DR4 test failed:\nSTDOUT: {proc.stdout}\nSTDERR: {proc.stderr}")
         self.assertIn("JS_DR3_DR4_OK", proc.stdout)
 
@@ -795,11 +849,20 @@ const { normalizeDr4SourceId, locateRegion, queryLiveESA, state } = ctx.__ex;
         self.assertIn("EASD-3472", tickets)
         self.assertIn("GAIASD-1346", tickets)
 
-        # No private ops / password leak in launch copy
+        # No private ops / password leak in launch copy + Jan 5 date accuracy + X/Threads char limits
         launch = (REPO / "launch" / "SHOW_HN_LINKEDIN_X.md").read_text(encoding="utf-8")
-        for secret in ("Sherlock-V2-Pentest", "091670352", "Earthdata password", "Rotate NASA"):
+        for secret in ("Sherlock-V2-Pentest", "091670352", "Earthdata password", "Rotate NASA", "Two weeks ago"):
             self.assertNotIn(secret, launch)
         self.assertIn("Tue Jan 5, 2027, 14:30 UTC (8:00 PM IST)", launch)
+        sec3 = launch.split("## 3. X / Twitter Thread")[1].split("## 4. Threads")[0]
+        tweets = [ln.strip()[4:-1] for ln in sec3.splitlines() if ln.strip().startswith(("1. `", "2. `", "3. `"))]
+        self.assertEqual(len(tweets), 3)
+        for idx, tw in enumerate(tweets, 1):
+            self.assertLessEqual(len(tw), 280, f"Tweet {idx} exceeds 280 chars ({len(tw)}): {tw}")
+        sec4 = launch.split("## 4. Threads")[1].split("## 5.")[0]
+        threads_body = "\n".join(ln.lstrip("> ").rstrip() for ln in sec4.splitlines() if ln.strip().startswith(">"))
+        self.assertTrue(threads_body)
+        self.assertLessEqual(len(threads_body), 500, f"Threads post exceeds 500 chars ({len(threads_body)})")
 
         # OG/Twitter tags + real 1200x630 PNG header (stdlib struct)
         html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
