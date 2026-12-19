@@ -556,12 +556,12 @@ function downloadFile(name, content, type) {
 async function init() {
   try {
     const [summary, census, epochs, killed, companions, regionMap] = await Promise.all([
-      fetch("./data/summary.json").then((r) => r.json()),
-      fetch("./data/dr4_346_census.json").then((r) => r.json()),
-      fetch("./data/dr4_24_epochs.json").then((r) => r.json()),
-      fetch("./data/killed_hypotheses.json").then((r) => r.json()),
-      fetch("./data/companion_findings.json").then((r) => r.json()),
-      fetch("./data/cdn_region_map.json").then((r) => r.json()),
+      fetch("./data/summary.json?v=0.1.1").then((r) => r.json()),
+      fetch("./data/dr4_346_census.json?v=0.1.1").then((r) => r.json()),
+      fetch("./data/dr4_24_epochs.json?v=0.1.1").then((r) => r.json()),
+      fetch("./data/killed_hypotheses.json?v=0.1.1").then((r) => r.json()),
+      fetch("./data/companion_findings.json?v=0.1.1").then((r) => r.json()),
+      fetch("./data/cdn_region_map.json?v=0.1.1").then((r) => r.json()),
     ]);
     Object.assign(state, { summary, census, epochs, killed, companions, regionMap });
   } catch (err) {
@@ -650,7 +650,7 @@ async function init() {
     });
   });
   $("#export-csv-btn").addEventListener("click", () => {
-    const resp = fetch("./data/dr4_31_flagged.csv").then((r) => r.text()).then((t) => downloadFile("gaia_dr4_31_flagged.csv", t, "text/csv"));
+    const resp = fetch("./data/dr4_31_flagged.csv?v=0.1.1").then((r) => r.text()).then((t) => downloadFile("gaia_dr4_31_flagged.csv", t, "text/csv"));
     return resp;
   });
 
