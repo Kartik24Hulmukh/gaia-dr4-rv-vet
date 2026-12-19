@@ -4,6 +4,20 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, asdict
 
+# Exact IAU 2015 nominal physical constants
+GM_SUN_M3_S2 = 1.3271244e20
+GM_JUP_M3_S2 = 1.2668653e17
+AU_M = 1.495978707e11
+R_SUN_M = 6.957e8
+SEC_PER_JULIAN_YEAR = 365.25 * 86400.0
+M_SUN_OVER_M_JUP = GM_SUN_M3_S2 / GM_JUP_M3_S2  # 1047.5655146858525
+# K1 prefactor for (P / 365.25 d)^(-1/3) * (m2 / M_Jup) * |sin i| * ((m1 + m2) / M_sun)^(-2/3) / sqrt(1 - e^2)
+K1_PREFACTOR_MS = (
+    ((2.0 * math.pi / SEC_PER_JULIAN_YEAR) ** (1.0 / 3.0))
+    * GM_JUP_M3_S2
+    / (GM_SUN_M3_S2 ** (2.0 / 3.0))
+)  # 28.432474... m/s
+
 
 def kepler_k1_ms(
     period_d: float,
@@ -12,18 +26,34 @@ def kepler_k1_ms(
     ecc: float = 0.0,
     sin_i: float = 1.0,
 ) -> float:
-    """Primary Keplerian RV semi-amplitude K1 (m/s)."""
+    """Primary Keplerian RV semi-amplitude K1 (m/s) from exact IAU 2015 GM_sun / GM_jup."""
     if period_d <= 0.0 or (m1_msun + m2_msun) <= 0.0:
         raise ValueError("period_d and total mass must be positive")
-    m2_mjup = m2_msun * 1047.56
+    m2_mjup = m2_msun * M_SUN_OVER_M_JUP
     e_fac = math.sqrt(max(1.0 - ecc * ecc, 1e-6))
     return (
-        28.4144
+        K1_PREFACTOR_MS
         * (period_d / 365.25) ** (-1.0 / 3.0)
         * (m2_mjup * abs(sin_i))
         * ((m1_msun + m2_msun) ** (-2.0 / 3.0))
         / e_fac
     )
+
+
+def roche_e_max(
+    period_d: float,
+    m1_msun: float,
+    m2_msun: float,
+    r_star_rsun: float,
+    min_rp_rstar: float = 2.0,
+) -> float:
+    """Maximum physical eccentricity enforcing periastron r_p = a*(1-e) >= min_rp_rstar * R_*."""
+    if period_d <= 0.0 or (m1_msun + m2_msun) <= 0.0 or r_star_rsun <= 0.0:
+        raise ValueError("period_d, total mass, and r_star_rsun must be positive")
+    p_s = period_d * 86400.0
+    a_m = ((GM_SUN_M3_S2 * (m1_msun + m2_msun) * p_s * p_s) / (4.0 * math.pi * math.pi)) ** (1.0 / 3.0)
+    a_rsun = a_m / R_SUN_M
+    return max(0.0, 1.0 - (min_rp_rstar * r_star_rsun) / a_rsun)
 
 
 def solve_kepler(mean_anomaly_rad: float, ecc: float, iters: int = 20) -> float:

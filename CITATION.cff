@@ -8,15 +8,18 @@ authors:
 repository-code: "https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet"
 url: "https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet"
 license: MIT
-version: 0.1.1
+version: 0.1.2
 doi: "10.5281/zenodo.25400847"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25400847"
-    description: "Concept DOI representing all versions of gaia-dr4-rv-vet (v0.1.0: 10.5281/zenodo.25400848)"
+    description: "Concept DOI representing all versions of gaia-dr4-rv-vet (v0.1.0: 10.5281/zenodo.25400848; v0.1.1: 10.5281/zenodo.25401483)"
   - type: doi
     value: "10.5281/zenodo.25400848"
     description: "Version DOI for v0.1.0"
+  - type: doi
+    value: "10.5281/zenodo.25401483"
+    description: "Version DOI for v0.1.1"
 date-released: "2026-12-19"
 keywords:
   - Gaia DR4

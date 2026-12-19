@@ -6,17 +6,28 @@ import json
 import math
 import re
 import shutil
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "src"))
+from gaia_dr4_rv_vet.vet import (  # noqa: E402
+    GM_JUP_M3_S2,
+    GM_SUN_M3_S2,
+    K1_PREFACTOR_MS,
+    M_SUN_OVER_M_JUP,
+    kepler_k1_ms,
+    min_abs_sin_i_3sigma,
+)
+
 SRC = REPO.parent / "raw_hunt_data"
 DATA = REPO / "data"
 WEB_DATA = REPO / "web" / "data"
 DOCS_ASSETS = REPO / "docs" / "assets"
 
 ALIASES = {
-    "5038817840251308288": {"name": "HD 9540 / HIP 7235", "spec": "K0V", "external": "AAT 10.4 m/s RMS (Butler+01; Jenkins+06)", "dist_pc": 19.3, "g_mag": 6.80},
-    "4879850208590379904": {"name": "HD 31560 / HIP 22907 / GJ 2037", "spec": "K3/K4V", "external": "HIRES/HARPS K ≤ 8.75 m/s (corroborated: Ajinkya Mulay, skydex.org/gaia-dr4-bdasoi-00278-00101-refuted, Dec 2026)", "dist_pc": 18.2, "g_mag": 7.80},
+    "5038817840251308288": {"name": "HD 9540 / HIP 7235", "spec": "K0V", "external": None, "dist_pc": 19.3, "g_mag": 6.80},
+    "4879850208590379904": {"name": "HD 31560 / HIP 22907 / GJ 2037", "spec": "K3/K4V", "external": "HIRES/HARPS K ≤ 8.75 m/s (corroborated: Ajinkya Mulay, skydex.org/gaia-dr4-bdasoi-00278-00101-refuted, commit 314d71c, Dec 10, 2026)", "dist_pc": 18.2, "g_mag": 7.80},
     "31251045334952960": {"name": "HIP 14614", "spec": "G8V", "external": None, "dist_pc": 39.9, "g_mag": 7.71},
     "2359289449102200192": {"name": "HIP 4801", "spec": "K2/K3III", "external": None, "dist_pc": 93.6, "g_mag": 6.15},
     "1491634483976350720": {"name": "TOI-1416 / HIP 70705", "spec": "K0V", "external": "HARPS-N 1.07 d super-Earth K=2.52 m/s (Deeg+23; NASA EA)", "dist_pc": 55.1, "g_mag": 9.68},
@@ -26,21 +37,11 @@ ALIASES = {
 
 
 def k1_ms(p_d: float, m1: float, m2: float, e: float, sin_i: float) -> float:
-    return (
-        28.4144
-        * (p_d / 365.25) ** (-1.0 / 3.0)
-        * (m2 * 1047.56 * abs(sin_i))
-        * ((m1 + m2) ** (-2.0 / 3.0))
-        / math.sqrt(max(1.0 - e * e, 1e-6))
-    )
+    return kepler_k1_ms(p_d, m1, m2, e, sin_i)
 
 
 def min_sin_i_3sig(inc_deg: float, inc_err_deg: float) -> float:
-    lo = inc_deg - 3.0 * inc_err_deg
-    hi = inc_deg + 3.0 * inc_err_deg
-    if lo <= 0.0 or hi >= 180.0:
-        return 0.0
-    return min(abs(math.sin(math.radians(lo))), abs(math.sin(math.radians(hi))))
+    return min_abs_sin_i_3sigma(inc_deg, inc_err_deg)
 
 
 def main() -> None:
@@ -52,33 +53,45 @@ def main() -> None:
     h1n = json.loads((SRC / "hunt1n_31_dr4_3sigma_inc_stress_test.json").read_text(encoding="utf-8"))
     h1u = json.loads((SRC / "hunt1u_dr3_ground_and_mirrors.json").read_text(encoding="utf-8"))
     h1v = json.loads((SRC / "hunt1v_grvs_and_vizier_cfa.json").read_text(encoding="utf-8"))
+    h1ab = json.loads((SRC / "hunt1ab_dr4_24_full_cov_best_sig.json").read_text(encoding="utf-8"))
     ep_raw = json.loads((SRC / "hunt1z_all24_real_dr4_epoch_rvs.json").read_text(encoding="utf-8"))
     kf_raw = json.loads((SRC / "hunt1z_epoch_rv_kepler_fits.json").read_text(encoding="utf-8"))
-    emit_raw = json.loads((SRC / "korpezhe_emit_exact_snr.json").read_text(encoding="utf-8"))
+    cov_raw = json.loads((SRC / "v012_cov_stress_test_24.json").read_text(encoding="utf-8"))
 
     by31 = {str(r["sid"]): r for r in h1n["results"]}
     surv24_set = {str(r["sid"]) for r in h1n["results"] if r["survives_3sig_inc"]}
     dr3_map = {str(r["sid"]): r for r in h1u["dr3_vs_dr4_24"]}
     grvs_map = {str(r["source_id"]): float(r["external_apparent_grvs"]) for r in h1v["grvs_24"] if r.get("external_apparent_grvs")}
     fit_map = {str(r["sid"]): r for r in kf_raw["fits"]}
+    cov_map = {str(r["source_id"]): r for r in cov_raw}
+    best_orbits = h1ab["orbits"]
+    best_masses = h1ab["masses"]
+
+    # Sanity-check highest-significance Orbital% provenance for the 24 stars
+    for sid, orb in best_orbits.items():
+        if sid in fit_map:
+            assert orb["solution_type"] == fit_map[sid]["sol"], f"Solution mismatch for {sid}: {orb['solution_type']} vs {fit_map[sid]['sol']}"
 
     # 1. Compact 346 census
     census = []
     for row in raw346:
         sid = str(row["source_id"])
-        p_d = float(row["period"])
-        e = float(row["eccentricity"]) if row.get("eccentricity") else 0.0
-        inc = float(row["inclination"]) if row.get("inclination") else 90.0
-        i_err = float(row["inclination_error"]) if row.get("inclination_error") else 0.0
-        m1 = float(row["m1"])
-        m2 = float(row["m2"])
-        m2_lo = float(row["m2_lower"])
+        orb_override = best_orbits.get(sid)
+        m_override = best_masses.get(sid)
+        sol_type = orb_override["solution_type"] if orb_override else row["solution_type"]
+        p_d = float(orb_override["period"]) if orb_override else float(row["period"])
+        e = float(orb_override["eccentricity"]) if (orb_override and orb_override.get("eccentricity") is not None) else (float(row["eccentricity"]) if row.get("eccentricity") else 0.0)
+        inc = float(orb_override["inclination"]) if (orb_override and orb_override.get("inclination") is not None) else (float(row["inclination"]) if row.get("inclination") else 90.0)
+        i_err = float(orb_override["inclination_error"]) if (orb_override and orb_override.get("inclination_error") is not None) else (float(row["inclination_error"]) if row.get("inclination_error") else 0.0)
+        m1 = float(m_override["m1"]) if m_override else float(row["m1"])
+        m2 = float(m_override["m2"]) if m_override else float(row["m2"])
+        m2_lo = float(m_override["m2_lower"]) if m_override else float(row["m2_lower"])
         n_rv = int(row["rv_nb_transits"])
         rv_amp = float(row["rv_amplitude_robust"]) * 1000.0
         rv_err = float(row["rv_mean_of_errors_robust"]) * 1000.0
         rv_p = float(row["rv_chisq_pvalue"]) if row.get("rv_chisq_pvalue") else 0.0
         rv_dur = float(row["rv_time_duration"]) if row.get("rv_time_duration") else 0.0
-        sig = float(row["significance"]) if row.get("significance") else 0.0
+        sig = float(orb_override["significance"]) if (orb_override and orb_override.get("significance") is not None) else (float(row["significance"]) if row.get("significance") else 0.0)
         fv = int(row["flags"]) if row.get("flags") else 0
         sini_3s = min_sin_i_3sig(inc, i_err)
         k1_nom = k1_ms(p_d, m1, m2_lo, e, math.sin(math.radians(inc)))
@@ -97,6 +110,7 @@ def main() -> None:
             cat = "rv_variable"
         al = ALIASES.get(sid, {})
         fm = fit_map.get(sid, {})
+        cm = cov_map.get(sid, {})
         dr3 = dr3_map.get(sid, {})
         census.append({
             "source_id": sid,
@@ -105,25 +119,25 @@ def main() -> None:
             "known_system": row.get("known_system") or "",
             "spec_type": al.get("spec") or "",
             "external_rv": al.get("external") or "",
-            "sol_type": row["solution_type"],
-            "period_d": round(p_d, 4),
-            "ecc": round(e, 3),
-            "inc_deg": round(inc, 1),
-            "inc_err_deg": round(i_err, 1),
-            "min_sin_i_3sig": round(sini_3s, 3),
-            "m1_msun": round(m1, 3),
-            "m2_mjup": round(m2 * 1047.56, 2),
-            "m2_lo_mjup": round(m2_lo * 1047.56, 2),
-            "sig": round(sig, 2),
+            "sol_type": sol_type,
+            "period_d": p_d,  # Full precision; round only in display strings
+            "ecc": round(e, 6),
+            "inc_deg": round(inc, 4),
+            "inc_err_deg": round(i_err, 4),
+            "min_sin_i_3sig": round(sini_3s, 4),
+            "m1_msun": round(m1, 5),
+            "m2_mjup": round(m2 * M_SUN_OVER_M_JUP, 3),
+            "m2_lo_mjup": round(m2_lo * M_SUN_OVER_M_JUP, 3),
+            "sig": round(sig, 4),
             "n_rv": n_rv,
-            "rv_dur_d": round(rv_dur, 1),
-            "rv_amp_ms": round(rv_amp, 1),
-            "rv_err_ms": round(rv_err, 1),
-            "rv_p": round(rv_p, 4),
-            "two_k1_nom_ms": round(2.0 * k1_nom, 1),
-            "two_k1_3sig_ms": round(2.0 * k1_3s, 1),
-            "snr_nom": round(snr_nom, 1),
-            "snr_3sig": round(snr_3s, 1),
+            "rv_dur_d": round(rv_dur, 3),
+            "rv_amp_ms": round(rv_amp, 2),
+            "rv_err_ms": round(rv_err, 2),
+            "rv_p": round(rv_p, 6),
+            "two_k1_nom_ms": round(2.0 * k1_nom, 2),
+            "two_k1_3sig_ms": round(2.0 * k1_3s, 2),
+            "snr_nom": round(snr_nom, 2),
+            "snr_3sig": round(snr_3s, 2),
             "in_ec": bool(row.get("gaia_candidate_id")),
             "k1_strict": row.get("strict_sample") == "true",
             "k1_gold": row.get("gold_sample") == "true",
@@ -154,11 +168,18 @@ def main() -> None:
             "epoch_ls_max_dchi2": fm.get("ls_max_dchi2"),
             "epoch_ls_fap_1star": fm.get("ls_fap_1star"),
             "epoch_region": ep_raw["stars"][sid]["region_tag"] if sid in ep_raw["stars"] else None,
+            "cov_min_dchi2_dm3_roche": cm.get("min_dchi2_dm3_roche"),
+            "cov_min_sigma_dm3_roche": cm.get("min_sigma_dm3_roche"),
+            "cov_best_dm": cm.get("best_dm"),
+            "cov_best_ecc": cm.get("best_ecc"),
+            "cov_e_max_2rstar": cm.get("e_max_2rstar"),
+            "cov_r_star_rsun": cm.get("r_star_rsun"),
+            "cov_roche_capped": cm.get("roche_capped"),
         })
 
     census.sort(key=lambda r: (0 if r["status"] == "refuted_3sig" else 1 if r["status"] == "nominal_only" else 2, -(r["epoch_rej_sigma"] or r["snr_3sig"] or 0)))
 
-    # 2. Slimmed real epoch RV arrays for ALL 24 refuted stars (only plotting columns!)
+    # 2. Slimmed real epoch RV arrays for ALL 24 flagged stars (only plotting columns!)
     epochs_slim = {}
     for sid, rec in ep_raw["stars"].items():
         fm = fit_map[sid]
@@ -167,15 +188,15 @@ def main() -> None:
             if ep["obs_time_rv"] is None or ep["radial_velocity"] is None or ep["radial_velocity_error"] is None:
                 continue
             pts.append([
-                round(float(ep["obs_time_rv"]), 4),
-                round(float(ep["radial_velocity"]), 4),
-                round(float(ep["radial_velocity_error"]), 4),
+                round(float(ep["obs_time_rv"]), 6),
+                round(float(ep["radial_velocity"]), 5),
+                round(float(ep["radial_velocity_error"]), 5),
                 1 if ep["rv_validity_flag"] is True else 0,
             ])
         pts.sort(key=lambda p: p[0])
         epochs_slim[sid] = {
             "region": rec["region_tag"],
-            "period_d": fm["P_d"],
+            "period_d": fm["P_d"],  # Full precision
             "ecc": fm["ecc"],
             "arg_periastron_deg": fm["arg_periastron_deg"],
             "arg_periastron_err_deg": fm["arg_periastron_err_deg"],
@@ -201,7 +222,9 @@ def main() -> None:
             "n_total": fm["n_tot"],
             "ls_max_dchi2": fm["ls_max_dchi2"],
             "ls_best_p_d": fm["ls_best_P_d"],
+            "ls_best_k_ms": fm["ls_best_K_ms"],
             "ls_fap_1star": fm["ls_fap_1star"],
+            "chi2_red_const": fm["chi2_red_const"],
             "pts": pts,  # [obs_time_rv_bjd_offset, rv_kms, err_kms, valid_flag]
         }
 
@@ -216,8 +239,11 @@ def main() -> None:
         if m:
             region_map.setdefault(m.group(1), []).append(p)
 
-    # 4. Killed hypotheses ledger ("Inconclusive evidence stays inconclusive.")
+    # 4. Killed / corrected hypotheses ledger ("Inconclusive evidence stays inconclusive.")
     killed = [
+        {"candidate": "HD 9540 'AAT 10.4 m/s' corroboration (v0.1.0–v0.1.1)", "looked_like": "Independent ground-based RV corroboration for HD 9540", "killed_by": "Misattributed in Jenkins et al. (2006MNRAS.372..163J, p. 171): the 10.4 m/s Butler et al. (2001) RMS belongs to HD 17051 (ι Hor), NOT HD 9540 (Table 2 only, log R'_HK = -4.49). Removed in v0.1.2."},
+        {"candidate": "Universal '≥6.2σ refuted' wording across all 24 DR4 orbits (v0.1.1)", "looked_like": "Every one of 24 orbits unconditionally ruled out at ≥6.2σ", "killed_by": "m2_lower is ESA's 16th percentile (1σ, not 3σ), and full DR4 correlated orbital uncertainty + ω↔ω+180° twin + r_p≥2R* allows 3/24 (3804464717784239488 Δχ²=-7.79, 210975940407741312 Δχ²=3.14, 679518806105902720 Δχ²=4.10) below Δχ²=9 and 13/24 below Δχ²=25 via sparse eccentric periastron hiding. Only 11/24 remain ≥5σ everywhere inside d_M≤3.0."},
+        {"candidate": "Korpezhe tan-...-AI plume corroboration", "looked_like": "Second omitted EMIT methane plume", "killed_by": "Withdrawn in v0.1.2: local50 = 178/10,031 (0.0177) with 0/3 pixel overlap. tan-...-C remains strictly a processing-review candidate (local50 = 57/10,080 = 0.0057)."},
         {"candidate": "M33 ObsID 6376 (500 s, 6/6 cts)", "looked_like": "Unreported fast X-ray transient (pf = 1.02e-4)", "killed_by": "1 unique chip pixel (422, 920), 6 consecutive frames, all grade=6, monotonic decay 3,200 -> 734 eV (cosmic-ray afterglow)."},
         {"candidate": "NGC 253 ObsID 20343 (500 s, 6/8 cts)", "looked_like": "Unreported fast X-ray transient (pf = 1.52e-4)", "killed_by": "1 unique chip pixel (295, 742), 6 consecutive frames, all grade=6, monotonic decay 2,332 -> 769 eV (cosmic-ray afterglow)."},
         {"candidate": "Gaia-BHOI-072 ObsID 21154 (0 cts)", "looked_like": "2019 X-ray turn-off after 14 cts in 2009", "killed_by": "Target sits off-chip / in a detector gap (min_dist = 61.7 arcsec, quad60 = [0,0,0,0])."},
@@ -229,25 +255,25 @@ def main() -> None:
         {"candidate": "M51 / 17-galaxy Chandra 'unflagged QPEs'", "looked_like": "4.59B-trial blind flare sweep hits", "killed_by": "11/14 survivors are known vi=9-10 variables; 2/14 are cosmic rays; 1/14 is a known variable missing ObsID 20343 linkage."},
     ]
 
-    # 5. Companion verified findings
+    # 5. Companion findings (honestly scoped in v0.1.2)
     companions = [
         {
             "id": "gaia-14-ab-b",
             "title": "Gaia-14 AB b Orbit-Scale Catalog Error",
             "archive": "NASA Exoplanet Archive (pscomppars)",
-            "metric": "0.0336 AU / 1,744 K vs. 2.629 AU / 197 K",
-            "summary": "Photocentre semi-major axis recorded as relative orbit (3-mass Kepler III M_A=0.987, M_B=0.335, M_p=0.0194 M_sun -> 2.629 AU; 1,547 K delta in equilibrium temperature), unique among 17 astrometric planets checked.",
+            "metric": "0.0336 AU (photocentre 0.03408 AU) vs. 2.62861 AU (3-mass)",
+            "summary": "Photocentre semi-major axis recorded as relative orbit: M_A alone (0.987 M_sun) = 2.37308 AU, M_A + M_p (1.0064 M_sun) = 2.38853 AU, 3-mass (M_A + M_B + M_p = 1.3414 M_sun) = 2.62861 AU; photocentre = 0.03408 AU. Public HTML page science.nasa.gov/exoplanet-catalog/gaia-14-ab-b/ states 'is 0.0336 AU from its star', while derived 1,744 K appears in pscomppars (not the public HTML page).",
             "tag": "STRONG EVIDENCE",
             "next_step": "NASA Exoplanet Archive Helpdesk ticket",
         },
         {
             "id": "korpezhe-emit",
-            "title": "Korpezhe EMIT x Tanager-1 Omitted Plume",
+            "title": "Korpezhe EMIT × Tanager-1 Processing-Review Candidate",
             "archive": "NASA EMIT L2B CH4ENH/UNCERT (5.17 min gap)",
-            "metric": "tan-...-C: 681.9 kg/h · 5.89σ · 10 px (7×7) / 12 conn. > 3σ",
-            "summary": "Real methane plume co-located 5.17 min after Tanager-1 (951 m crosswind from B across a -1.53σ valley), omitted from PLM v002. Empirical scene-wide null across 1,744,755 valid 7×7 windows (dx=0.31, dy=0.30 autocorr, SNR_MAD=0.685): p_emp = 4.28×10⁻⁴ (9-trial p = 3.85×10⁻³; replacing v0.1.0's invalid i.i.d. binomial). Q/U = 79.6 g/m; 7 fainter plumes sit below the 280.1 ppm·m floor.",
-            "tag": "STRONG EVIDENCE",
-            "next_step": "LP DAAC / Earthdata Forum report",
+            "metric": "tan-...-C: 681.86 ± 128.35 kg/h · local50 = 57/10,080 (0.0057)",
+            "summary": "Processing-review candidate only (NOT confirmed miss): tan-...-C (681.86 ± 128.35 kg/h, Q/U = 79.6 g/m, C = 47°/165 m) vs matched tan-...-B (1,112.88 ± 191.62 kg/h, B = 73°/163 m). Local 50-px null: 57/10,080 = 0.0057 (global 747/1,744,755 = 4.28×10⁻⁴ descriptive only). Prior AI plume corroboration is withdrawn (local50 = 178/10,031 = 0.0177, 0/3 pixel overlap).",
+            "tag": "REVIEW CANDIDATE",
+            "next_step": "LP DAAC / Earthdata Forum review inquiry",
         },
         {
             "id": "ngc253-csc22",
@@ -260,9 +286,19 @@ def main() -> None:
         },
     ]
 
+    # Exact LS4x peak record
+    ls_peak = max(kf_raw["fits"], key=lambda r: r["ls_max_dchi2"])
+
     summary = {
         "generated_at": "2026-12-19",
+        "version": "0.1.2",
         "gaia_dr4_release": "2026-12-02",
+        "gm_sun_m3_s2": GM_SUN_M3_S2,
+        "gm_jup_m3_s2": GM_JUP_M3_S2,
+        "m_sun_over_m_jup": round(M_SUN_OVER_M_JUP, 6),
+        "k1_prefactor_ms": round(K1_PREFACTOR_MS, 6),
+        "m2_lower_definition": "16th percentile (1σ, not 3σ) per gaiadr4.nss_masses",
+        "statistical_dependence_note": "RV-summary selection and epoch-RV confirmation reuse the same underlying Gaia RVS measurements (statistically dependent).",
         "n_orbital_total_no_k1": 3411353,
         "n_orbital_alt_total_no_k1": 132616,
         "n_tested_unique": len(census),
@@ -289,8 +325,17 @@ def main() -> None:
         "n_free_ge_11sig": kf_raw["summary"]["rej_free_ge_11sig"],
         "n_exact_ge_11sig": kf_raw["summary"]["rej_exact_ge_11sig"],
         "n_exact180_ge_11sig": kf_raw["summary"]["rej_exact180_ge_11sig"],
-        "max_ls_dchi2_4x": kf_raw["summary"]["max_ls_dchi2_4x"],
+        "n_cov_dm3_roche_lt9": sum(1 for r in cov_raw if r["min_dchi2_dm3_roche"] < 9.0),
+        "n_cov_dm3_roche_lt25": sum(1 for r in cov_raw if r["min_dchi2_dm3_roche"] < 25.0),
+        "n_cov_dm3_roche_ge25": sum(1 for r in cov_raw if r["min_dchi2_dm3_roche"] >= 25.0),
+        "max_ls_dchi2_4x": ls_peak["ls_max_dchi2"],
+        "ls_peak_sid": ls_peak["sid"],
+        "ls_peak_p_d": ls_peak["ls_best_P_d"],
+        "ls_peak_k_ms": ls_peak["ls_best_K_ms"],
+        "ls_peak_chi2_red_const": ls_peak["chi2_red_const"],
+        "ls_fap_1star_analytic_approx": ls_peak["ls_fap_1star"],
         "ls_fap_24star": kf_raw["summary"]["ls_fap_24star"],
+        "ls_fap_note": "Analytic exponential/Baluev approximation (HD 9540 MC check: single-star 0.0497 / 24-star family 0.5527).",
         "n_dr3_flat": sum(1 for r in h1u["dr3_vs_dr4_24"] if r["dr3_rv_p"] is not None and r["dr3_rv_p"] > 0.05),
         "n_dr3_nss": len(h1u["dr3_nss_hits"]),
         "cdn_regions": len(region_map),
@@ -307,12 +352,22 @@ def main() -> None:
     dump("summary.json", summary)
     dump("dr4_346_census.json", census)
     dump("dr4_24_epochs.json", epochs_slim)
+    dump("dr4_24_cov_stress.json", cov_raw)
     dump("killed_hypotheses.json", killed)
     dump("companion_findings.json", companions)
     dump("cdn_region_map.json", region_map)
 
     # Also emit machine-readable CSV of the 31 nominal / 24 3-sigma rows
-    cols = ["source_id", "alias", "gaia_ec_id", "sol_type", "status", "period_d", "ecc", "arg_periastron_deg", "inc_deg", "inc_err_deg", "m1_msun", "m2_mjup", "m2_lo_mjup", "sig", "rv_used", "n_rv", "rv_amp_ms", "rv_p", "two_k1_3sig_ms", "snr_3sig", "k1_strict", "k1_gold", "dr3_rv_p", "epoch_k_fit_kep_ms", "epoch_sig_k_kep_ms", "epoch_rej_sigma_fixw", "epoch_rej_sigma_exact_t0w", "epoch_rej_sigma_free", "epoch_rej_sigma_sin", "epoch_ls_max_dchi2", "epoch_max_gap", "epoch_region"]
+    cols = [
+        "source_id", "alias", "gaia_ec_id", "sol_type", "status", "period_d", "ecc",
+        "arg_periastron_deg", "inc_deg", "inc_err_deg", "m1_msun", "m2_mjup", "m2_lo_mjup",
+        "sig", "rv_used", "n_rv", "rv_amp_ms", "rv_p", "two_k1_3sig_ms", "snr_3sig",
+        "k1_strict", "k1_gold", "dr3_rv_p", "epoch_k_fit_kep_ms", "epoch_sig_k_kep_ms",
+        "epoch_rej_sigma_fixw", "epoch_rej_sigma_exact_t0w", "epoch_rej_sigma_free",
+        "epoch_rej_sigma_sin", "cov_r_star_rsun", "cov_e_max_2rstar",
+        "cov_min_dchi2_dm3_roche", "cov_min_sigma_dm3_roche", "cov_best_dm", "cov_best_ecc",
+        "epoch_ls_max_dchi2", "epoch_max_gap", "epoch_region",
+    ]
     for dst in (DATA / "dr4_31_flagged.csv", WEB_DATA / "dr4_31_flagged.csv"):
         with dst.open("w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=cols)

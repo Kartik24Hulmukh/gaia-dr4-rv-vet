@@ -1,7 +1,7 @@
 {
   "title": "gaia-dr4-rv-vet: Deterministic RV Self-Consistency Veto & ESA CDN Parquet Locator for Gaia DR4",
-  "version": "0.1.1",
-  "description": "Reproducible audit of 346 short-period (P < 200 d) substellar (M2 < 0.08 Msun) Gaia DR4 astrometric orbits against all_source_rvs summaries and 890 real RvsEpochParametersSingle epoch radial velocities streamed from ESA's Parquet CDN via DuckDB. v0.1.1 adds 3-tier eccentric Keplerian fits using real DR4 arg_periastron/t_periastron/rv_used, 4x-oversampled Lomb-Scargle, empirical EMIT spatial-null p-values, and updated skydex.org prior-art link.",
+  "version": "0.1.2",
+  "description": "Reproducible audit of 346 short-period (P < 200 d) substellar (M2 < 0.08 Msun) Gaia DR4 astrometric orbits against all_source_rvs summaries and 890 real RvsEpochParametersSingle epoch radial velocities streamed from ESA's Parquet CDN via DuckDB. v0.1.2 applies every verified catch from GPT 6.3 Astra Persistent's Dec 19, 2026 independent adversarial audit: removes misattributed HD 9540 AAT 10.4 m/s (HD 17051 / iota Hor), fixes IEEE-754 64-bit source_id parsing in web/app.js, adds a 24-star correlated-covariance + Roche-cap (r_p >= 2 R_*) stress test (11/24 >= 5 sigma, 3/24 < 3 sigma via periastron hiding), fixes dual-solution provenance (300151143781106304, 3436111623648911360), derives K1 from exact IAU 2015 GM_sun/GM_jup, stores full-precision period_d, and downgrades Korpezhe tan-...-C to a processing-review candidate (AI withdrawn).",
   "upload_type": "software",
   "access_right": "open",
   "license": "MIT",

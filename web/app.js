@@ -2,19 +2,32 @@
 
 const CDN_BASE = "https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/";
 const ESA_TAP = "https://gea.esac.esa.int/tap-server/tap/sync";
+const DATA_VERSION = "0.1.2";
+
+// Exact IAU 2015 nominal physical constants
+const GM_SUN_M3_S2 = 1.3271244e20;
+const GM_JUP_M3_S2 = 1.2668653e17;
+const SEC_PER_JULIAN_YEAR = 365.25 * 86400;
+const M_SUN_OVER_M_JUP = GM_SUN_M3_S2 / GM_JUP_M3_S2;
+const K1_PREFACTOR_MS =
+  Math.pow((2 * Math.PI) / SEC_PER_JULIAN_YEAR, 1 / 3) *
+  GM_JUP_M3_S2 /
+  Math.pow(GM_SUN_M3_S2, 2 / 3);
+
 const ANCHORS = [
-  "4879850208590379904", // HD 31560 (#1 fixed-omega & free-omega)
+  "4879850208590379904", // HD 31560 (#1 pt-est & cov-robust)
   "5038817840251308288", // HD 9540 (#2, e=0.662)
-  "1491634483976350720", // TOI-1416
+  "1491634483976350720", // TOI-1416 (EC; 3.3σ cov-sensitive)
   "31251045334952960",   // HIP 14614
-  "2359289449102200192", // HIP 4801
-  "1630671234001136128", // High-e phase-gap audit showcase (e=0.766)
+  "2359289449102200192", // HIP 4801 (giant)
+  "3804464717784239488", // Sparse periastron hiding (Δχ²=-7.79 cov)
 ];
 
 const state = {
   summary: null,
   census: [],
   epochs: {},
+  covStress: {},
   killed: [],
   companions: [],
   regionMap: {},
@@ -26,6 +39,15 @@ const state = {
   sortKey: "epoch_rej_sigma",
   sortDir: -1,
 };
+
+function parseJsonBigIntSafe(rawText) {
+  // Quote bare JSON integers with >= 15 digits outside string literals so IEEE-754 cannot corrupt 64-bit Gaia source_ids.
+  const quoted = String(rawText).replace(
+    /"(?:\\.|[^"\\])*"|(?<=[:\[,\s])(-?\d{15,})(?=[,\]\s}])/g,
+    (match, intToken) => (intToken !== undefined ? `"${intToken}"` : match)
+  );
+  return JSON.parse(quoted);
+}
 
 const $ = (sel) => document.querySelector(sel);
 const el = (tag, attrs = {}, children = []) => {
@@ -98,9 +120,61 @@ function locateRegion(sidStr) {
 }
 
 function keplerK1Ms(periodD, m1, m2, ecc, sinI) {
-  const m2Jup = m2 * 1047.56;
+  const m2Jup = m2 * M_SUN_OVER_M_JUP;
   const eFac = Math.sqrt(Math.max(1 - ecc * ecc, 1e-6));
-  return 28.4144 * Math.pow(periodD / 365.25, -1 / 3) * (m2Jup * Math.abs(sinI)) * Math.pow(m1 + m2, -2 / 3) / eFac;
+  return K1_PREFACTOR_MS * Math.pow(periodD / 365.25, -1 / 3) * (m2Jup * Math.abs(sinI)) * Math.pow(m1 + m2, -2 / 3) / eFac;
+}
+
+function fitPhaseAndGammaForK(pts, periodD, ecc, omegaDeg, kMs) {
+  // Fit best phase offset f0 in [0, 1) and weighted intercept gamma (km/s) for a fixed Keplerian curve amplitude K (m/s).
+  const valid = pts.filter((p) => p[3] === 1 && p[2] > 0);
+  if (!valid.length || !(periodD > 0)) return { f0: 0, gammaKms: 0 };
+  const t0 = valid[0][0];
+  const e = Math.max(0, Math.min(ecc || 0, 0.999));
+  const om = ((omegaDeg || 0) * Math.PI) / 180;
+  const cosOm = Math.cos(om);
+  const s1 = Math.sqrt(1 + e);
+  const s2 = Math.sqrt(1 - e);
+  const kKms = kMs / 1000;
+  let wSum = 0;
+  const wArr = new Array(valid.length);
+  const tRel = new Array(valid.length);
+  const yArr = new Array(valid.length);
+  for (let i = 0; i < valid.length; i++) {
+    const w = 1 / (valid[i][2] * valid[i][2]);
+    wArr[i] = w;
+    wSum += w;
+    tRel[i] = (valid[i][0] - t0) / periodD;
+    yArr[i] = valid[i][1];
+  }
+  let bestChi2 = Infinity;
+  let bestF0 = 0;
+  let bestGamma = 0;
+  const nGrid = 400;
+  for (let g = 0; g < nGrid; g++) {
+    const f0 = g / nGrid;
+    let gam = 0;
+    const res = new Array(valid.length);
+    for (let i = 0; i < valid.length; i++) {
+      const E = solveKepler(2 * Math.PI * (tRel[i] - f0), e);
+      const nu = 2 * Math.atan2(s1 * Math.sin(0.5 * E), s2 * Math.cos(0.5 * E));
+      const r = yArr[i] - kKms * (Math.cos(nu + om) + e * cosOm);
+      res[i] = r;
+      gam += wArr[i] * r;
+    }
+    gam /= wSum;
+    let chi2 = 0;
+    for (let i = 0; i < valid.length; i++) {
+      const d = res[i] - gam;
+      chi2 += wArr[i] * d * d;
+    }
+    if (chi2 < bestChi2) {
+      bestChi2 = chi2;
+      bestF0 = f0;
+      bestGamma = gam;
+    }
+  }
+  return { f0: bestF0, gammaKms: bestGamma };
 }
 
 function solveKepler(meanAnomaly, ecc) {
@@ -132,7 +206,7 @@ function minSinI3Sig(inc, err) {
 }
 
 function verdictMeta(status) {
-  if (status === "refuted_3sig") return { cls: "badge-refuted", label: "REFUTED (3σ)" };
+  if (status === "refuted_3sig") return { cls: "badge-refuted", label: "DISCREPANT (3σ i)" };
   if (status === "nominal_only") return { cls: "badge-nominal", label: "NOMINAL FLAG" };
   if (status === "face_on_unconstrained") return { cls: "badge-neutral", label: "FACE-ON (sin i → 0)" };
   if (status === "rv_variable") return { cls: "badge-ok", label: "RV VARIABLE (CONSISTENT)" };
@@ -172,7 +246,14 @@ function renderPhasePlot(rec) {
   const kCurve = state.useNominalCurve ? rec.two_k1_nom_ms / 2 : rec.two_k1_3sig_ms / 2;
   const eccCurve = ep ? (ep.ecc || 0) : (rec.ecc || 0);
   const omCurve = ep ? (ep.arg_periastron_deg || 0) : (rec.arg_periastron_deg || 0);
-  const f0Curve = ep ? (ep.fixw_best_f0 || 0) : 0;
+  let f0Curve = ep ? (ep.fixw_best_f0 || 0) : 0;
+  let gammaCurve = ep ? (ep.fixw_gamma_kms !== undefined ? ep.fixw_gamma_kms : ep.gamma_kms) : 0;
+  // Nominal-curve toggle refits its own phase & intercept instead of reusing the 3σ floor fit
+  if (ep && ep.pts.length > 0 && state.useNominalCurve) {
+    const refit = fitPhaseAndGammaForK(ep.pts, ep.period_d, eccCurve, omCurve, kCurve);
+    f0Curve = refit.f0;
+    gammaCurve = refit.gammaKms;
+  }
   const curveVals = [];
   for (let i = 0; i <= 200; i++) {
     const ph = i / 200;
@@ -205,7 +286,7 @@ function renderPhasePlot(rec) {
   if (ep && ep.pts.length > 0) {
     const t0 = ep.pts[0][0];
     const P = ep.period_d;
-    const gamma = ep.fixw_gamma_kms !== undefined ? ep.fixw_gamma_kms : ep.gamma_kms;
+    const gamma = gammaCurve;
     ep.pts.forEach(([t, rv, err, valid]) => {
       const ph = (((t - t0) / P) % 1 + 1) % 1;
       const dy = (rv - gamma) * 1000;
@@ -244,22 +325,36 @@ function selectStar(rec, updateShard = true) {
   $("#plot-title").textContent = rec.alias ? `${rec.alias}${rec.spec_type ? " (" + rec.spec_type + ")" : ""}` : `Gaia DR4 ${rec.source_id}`;
   $("#plot-subtitle").textContent = `DR4 ${rec.source_id} · ${rec.sol_type} · P = ${fmtNum(rec.period_d, 2)} d · e = ${fmtNum(rec.ecc, 3)}`;
   const badge = $("#verdict-badge");
-  badge.className = `badge ${vm.cls}`;
-  badge.textContent = rec.epoch_rej_sigma ? `REFUTED ${fmtNum(rec.epoch_rej_sigma, 1)}σ` : vm.label;
+  const covRec = state.covStress[rec.source_id];
+  if (covRec) {
+    if (covRec.min_dchi2_dm3_roche < 9) {
+      badge.className = "badge badge-nominal";
+      badge.textContent = `COV-HIDABLE (Δχ²=${fmtNum(covRec.min_dchi2_dm3_roche, 1)})`;
+    } else if (covRec.min_dchi2_dm3_roche < 25) {
+      badge.className = "badge badge-nominal";
+      badge.textContent = `COV-SENSITIVE (${fmtNum(covRec.min_sigma_dm3_roche, 1)}σ cov)`;
+    } else {
+      badge.className = "badge badge-refuted";
+      badge.textContent = `DISCREPANT ≥${fmtNum(covRec.min_sigma_dm3_roche, 1)}σ (cov)`;
+    }
+  } else {
+    badge.className = `badge ${vm.cls}`;
+    badge.textContent = rec.epoch_rej_sigma ? `PT-EST ${fmtNum(rec.epoch_rej_sigma, 1)}σ` : vm.label;
+  }
 
-  $("#toggle-curve-btn").textContent = state.useNominalCurve ? "Show 3σ floor curve" : "Show nominal curve";
+  $("#toggle-curve-btn").textContent = state.useNominalCurve ? "Show 3σ i floor curve" : "Show nominal (refit phase)";
   renderPhasePlot(rec);
 
   // KV receipt
   const kvs = [
-    ["Predicted 2K₁,₃σ", `${fmtNum(rec.two_k1_3sig_ms, 0)} m/s`],
+    ["Predicted 2K₁,₃σᵢ", `${fmtNum(rec.two_k1_3sig_ms, 0)} m/s`],
     ["Observed rv_amp_rob", `${fmtNum(rec.rv_amp_ms, 0)} m/s`],
-    ["M₂ [lower, nom]", `[${fmtNum(rec.m2_lo_mjup, 1)}, ${fmtNum(rec.m2_mjup, 1)}] M_J`],
+    ["M₂ [16th pct, nom]", `[${fmtNum(rec.m2_lo_mjup, 1)}, ${fmtNum(rec.m2_mjup, 1)}] M_J`],
     ["Inclination i ± σ_i", `${fmtNum(rec.inc_deg, 1)}° ± ${fmtNum(rec.inc_err_deg, 1)}°`],
     ["DR4 RVS p_const / n", `${fmtNum(rec.rv_p, 3)} / ${rec.n_rv}`],
     ["DR3 p_const / RUWE", rec.dr3_rv_p !== null && rec.dr3_rv_p !== undefined ? `${fmtNum(rec.dr3_rv_p, 3)} / ${fmtNum(rec.dr3_ruwe, 2)}` : "not queried"],
-    ["Keplerian K_fit / rv_used", rec.epoch_k_fit_kep_ms !== null && rec.epoch_k_fit_kep_ms !== undefined ? `${fmtNum(rec.epoch_k_fit_kep_ms, 0)}±${fmtNum(rec.epoch_sig_k_kep_ms, 0)} m/s · rv_used=${rec.rv_used}` : "stream via DuckDB"],
-    ["3-tier σ (fixω / ex / free)", rec.epoch_rej_sigma_fixw !== null && rec.epoch_rej_sigma_fixw !== undefined ? `${fmtNum(rec.epoch_rej_sigma_fixw, 1)} / ${fmtNum(rec.epoch_rej_sigma_exact_t0w, 1)} / ${fmtNum(rec.epoch_rej_sigma_free, 1)}σ` : "—"],
+    ["Pt-est σ (fixω / ex / free)", rec.epoch_rej_sigma_fixw !== null && rec.epoch_rej_sigma_fixw !== undefined ? `${fmtNum(rec.epoch_rej_sigma_fixw, 1)} / ${fmtNum(rec.epoch_rej_sigma_exact_t0w, 1)} / ${fmtNum(rec.epoch_rej_sigma_free, 1)}σ` : "—"],
+    ["Cov min Δχ² (d_M≤3, 2R_*)", covRec ? `${fmtNum(covRec.min_dchi2_dm3_roche, 1)} (${fmtNum(covRec.min_sigma_dm3_roche, 1)}σ) · e≤${fmtNum(covRec.e_max_2rstar, 3)}` : "not in 24-star stress test"],
   ];
   const kvGrid = $("#kv-grid");
   kvGrid.replaceChildren(...kvs.map(([k, v]) => el("div", { class: "kv-item" }, [el("div", { class: "kv-k", text: k }), el("div", { class: "kv-v", text: v })])));
@@ -281,7 +376,9 @@ function selectStar(rec, updateShard = true) {
   if (rec.in_ec) notes.push(`In gaia_exoplanet_candidates (${rec.gaia_ec_id}).`);
   if (rec.k1_strict) notes.push("Passes k1_a0 strict_sample=true.");
   if (rec.external_rv) notes.push(`Independent ground check: ${rec.external_rv}.`);
+  if (covRec) notes.push(`R_*=${fmtNum(covRec.r_star_rsun, 2)} R_sun (${covRec.r_star_src}); best d_M=${fmtNum(covRec.best_dm, 2)} at e=${fmtNum(covRec.best_ecc, 3)}${covRec.best_twin_deg ? " (ω+180° twin)" : ""}; rv_used=${rec.rv_used}.`);
   if (rec.bits_49_54_55) notes.push("Carries flags bits 49,54,55 (shared by 28.6% of baseline — not diagnostic).");
+  notes.push("Caveat: m2_lower is 16th percentile (1σ, not 3σ); RV-summary selection and epoch-RV checks share underlying Gaia RVS data.");
   $("#ext-note").textContent = notes.join(" ") || "No additional external RV note cached for this source.";
 
   // Highlight active anchor chip and table row
@@ -362,7 +459,7 @@ function renderScatter() {
       r.alias || `DR4 ${r.source_id}`,
       `${r.sol_type} · P=${fmtNum(r.period_d, 1)}d · M2=${fmtNum(r.m2_mjup, 1)} MJ`,
       `2K1,3σ=${fmtNum(r.two_k1_3sig_ms, 0)} vs ${fmtNum(r.rv_amp_ms, 0)} m/s`,
-      r.epoch_rej_sigma ? `Epoch RV rejected at ${r.epoch_rej_sigma}σ` : `p_const=${r.rv_p}`,
+      r.epoch_rej_sigma ? `Pt-est ${r.epoch_rej_sigma}σ · Cov ≥${r.cov_min_sigma_dm3_roche ?? "?"}σ` : `p_const=${r.rv_p}`,
     ]));
     dot.addEventListener("mouseleave", hideTip);
     dot.addEventListener("click", () => {
@@ -449,7 +546,7 @@ function renderTable() {
       el("td", { class: "num", text: fmtNum(r.m2_mjup, 1) }),
       el("td", { class: "num", text: fmtNum(r.two_k1_3sig_ms, 0) }),
       el("td", { class: "num", text: fmtNum(r.rv_amp_ms, 0) }),
-      el("td", { class: "num", style: r.epoch_rej_sigma ? "color:#fca5a5;font-weight:600" : "", text: r.epoch_rej_sigma ? `${fmtNum(r.epoch_rej_sigma, 1)}σ` : `~${fmtNum(r.snr_nom, 0)}σ` }),
+      el("td", { class: "num", style: r.epoch_rej_sigma ? (r.cov_min_dchi2_dm3_roche !== null && r.cov_min_dchi2_dm3_roche < 9 ? "color:#fde047;font-weight:600" : "color:#fca5a5;font-weight:600") : "", text: r.epoch_rej_sigma ? `${fmtNum(r.epoch_rej_sigma, 1)} / ${r.cov_min_sigma_dm3_roche !== null && r.cov_min_sigma_dm3_roche !== undefined ? fmtNum(r.cov_min_sigma_dm3_roche, 1) : "—"}σ` : `~${fmtNum(r.snr_nom, 0)}σ` }),
       el("td", { class: "num", text: r.dr3_rv_p !== null && r.dr3_rv_p !== undefined ? fmtNum(r.dr3_rv_p, 3) : "—" }),
       el("td", {}, [el("div", { style: "display:flex;gap:0.28rem;flex-wrap:wrap" }, tags)]),
     ]);
@@ -492,7 +589,8 @@ async function queryLiveESA(rawId) {
     const url = `${ESA_TAP}?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=${encodeURIComponent(adql)}`;
     const resp = await fetch(url);
     if (!resp.ok) throw new Error(`ESA TAP returned HTTP ${resp.status}`);
-    const j = await resp.json();
+    const rawText = await resp.text();
+    const j = parseJsonBigIntSafe(rawText);
     if (!j.data || !j.data.length) {
       showStatus(`No Orbital/OrbitalAlternative + nss_masses + all_source_rvs row found for DR4 ${clean}. Use the Shard Locator below to inspect raw epoch RVs directly.`, true);
       renderShardLocator(clean);
@@ -501,13 +599,36 @@ async function queryLiveESA(rawId) {
     }
     const cols = j.metadata.map((m) => m.name);
     const row = Object.fromEntries(cols.map((c, i) => [c, j.data[0][i]]));
-    const pD = Number(row.period), ecc = Number(row.eccentricity || 0), inc = Number(row.inclination || 90), iErr = Number(row.inclination_error || 0);
-    if (row.m2_lower === null || row.m2_lower === undefined || row.m2_lower === "") {
-      throw new Error("m2_lower is null in gaiadr4.nss_masses; conservative lower-mass veto requires non-null m2_lower.");
+    const requireFinite = (name, allowZero = true, allowNegative = false) => {
+      const v = row[name];
+      if (v === null || v === undefined || v === "") {
+        throw new Error(`Required ESA TAP field '${name}' is missing/null.`);
+      }
+      const n = Number(v);
+      if (!Number.isFinite(n)) throw new Error(`Required ESA TAP field '${name}' is non-finite.`);
+      if (!allowNegative && n < 0) throw new Error(`Required ESA TAP field '${name}' must be non-negative.`);
+      if (!allowZero && n === 0) throw new Error(`Required ESA TAP field '${name}' must be non-zero.`);
+      return n;
+    };
+    const pD = requireFinite("period", false, false);
+    const m1 = requireFinite("m1", false, false);
+    const m2 = requireFinite("m2", false, false);
+    const m2Lo = requireFinite("m2_lower", false, false);
+    const nRv = requireFinite("rv_nb_transits", true, false);
+    const rvAmp = requireFinite("rv_amplitude_robust", true, false) * 1000;
+    const rvErr = requireFinite("rv_mean_of_errors_robust", true, false) * 1000;
+    const rvP = requireFinite("rv_chisq_pvalue", true, false);
+    const rvDur = requireFinite("rv_time_duration", true, false);
+    const ecc = row.eccentricity === null || row.eccentricity === undefined || row.eccentricity === "" ? 0 : Number(row.eccentricity);
+    const inc = row.inclination === null || row.inclination === undefined || row.inclination === "" ? 90 : Number(row.inclination);
+    const iErr = row.inclination_error === null || row.inclination_error === undefined || row.inclination_error === "" ? 0 : Number(row.inclination_error);
+    if (!Number.isFinite(ecc) || !Number.isFinite(inc) || !Number.isFinite(iErr)) {
+      throw new Error("Optional orbital elements (eccentricity/inclination/inclination_error) contain non-finite values.");
     }
-    const m1 = Number(row.m1), m2 = Number(row.m2), m2Lo = Number(row.m2_lower), nRv = Number(row.rv_nb_transits || 0);
-    const rvAmp = Number(row.rv_amplitude_robust || 0) * 1000, rvErr = Number(row.rv_mean_of_errors_robust || 0) * 1000;
-    const rvP = Number(row.rv_chisq_pvalue || 0), rvDur = Number(row.rv_time_duration || 0);
+    const rowSid = row.source_id !== null && row.source_id !== undefined ? String(row.source_id) : clean;
+    if (rowSid !== clean) {
+      throw new Error(`ESA TAP source_id mismatch (requested ${clean}, received ${rowSid}).`);
+    }
     const s3 = minSinI3Sig(inc, iErr);
     const kNom = keplerK1Ms(pD, m1, m2Lo, ecc, Math.sin((inc * Math.PI) / 180));
     const k3s = keplerK1Ms(pD, m1, m2Lo, ecc, s3);
@@ -518,13 +639,14 @@ async function queryLiveESA(rawId) {
     if (rvP > 0.05 && rvDur > 1.5 * pD && 2 * k3s >= 1.5 * Math.max(rvAmp, 1) && snr3s >= 5) status = "refuted_3sig";
     else if (rvP > 0.05 && rvDur > 1.5 * pD && 2 * kNom >= 1.5 * Math.max(rvAmp, 1) && snrNom >= 5) status = "nominal_only";
     selectStar({
-      source_id: String(row.source_id), alias: "", gaia_ec_id: "", spec_type: "", external_rv: "Fetched live from ESA Gaia DR4 TAP.",
+      source_id: clean, alias: "", gaia_ec_id: "", spec_type: "", external_rv: "Fetched live from ESA Gaia DR4 TAP (BigInt-safe JSON parse).",
       sol_type: row.solution_type, period_d: pD, ecc, inc_deg: inc, inc_err_deg: iErr, min_sin_i_3sig: s3,
-      m1_msun: m1, m2_mjup: m2 * 1047.56, m2_lo_mjup: m2Lo * 1047.56, sig: Number(row.significance || 0),
+      m1_msun: m1, m2_mjup: m2 * M_SUN_OVER_M_JUP, m2_lo_mjup: m2Lo * M_SUN_OVER_M_JUP, sig: Number(row.significance || 0),
       n_rv: nRv, rv_dur_d: rvDur, rv_amp_ms: rvAmp, rv_err_ms: rvErr, rv_p: rvP,
       two_k1_nom_ms: 2 * kNom, two_k1_3sig_ms: 2 * k3s, snr_nom: snrNom, snr_3sig: snr3s,
       in_ec: false, k1_strict: false, k1_gold: false, bits_49_54_55: false, status,
       grvs_mag: null, dr3_rv_p: null, dr3_ruwe: null, epoch_k_fit_ms: null, epoch_max_gap: null,
+      rv_used: row.rv_used ?? null,
     });
     showStatus(`Live ESA Gaia DR4 TAP result loaded for ${clean}.`);
   } catch (err) {
@@ -555,15 +677,17 @@ function downloadFile(name, content, type) {
 
 async function init() {
   try {
-    const [summary, census, epochs, killed, companions, regionMap] = await Promise.all([
-      fetch("./data/summary.json?v=0.1.1").then((r) => r.json()),
-      fetch("./data/dr4_346_census.json?v=0.1.1").then((r) => r.json()),
-      fetch("./data/dr4_24_epochs.json?v=0.1.1").then((r) => r.json()),
-      fetch("./data/killed_hypotheses.json?v=0.1.1").then((r) => r.json()),
-      fetch("./data/companion_findings.json?v=0.1.1").then((r) => r.json()),
-      fetch("./data/cdn_region_map.json?v=0.1.1").then((r) => r.json()),
+    const [summary, census, epochs, covList, killed, companions, regionMap] = await Promise.all([
+      fetch(`./data/summary.json?v=${DATA_VERSION}`).then((r) => r.json()),
+      fetch(`./data/dr4_346_census.json?v=${DATA_VERSION}`).then((r) => r.json()),
+      fetch(`./data/dr4_24_epochs.json?v=${DATA_VERSION}`).then((r) => r.json()),
+      fetch(`./data/dr4_24_cov_stress.json?v=${DATA_VERSION}`).then((r) => r.json()),
+      fetch(`./data/killed_hypotheses.json?v=${DATA_VERSION}`).then((r) => r.json()),
+      fetch(`./data/companion_findings.json?v=${DATA_VERSION}`).then((r) => r.json()),
+      fetch(`./data/cdn_region_map.json?v=${DATA_VERSION}`).then((r) => r.json()),
     ]);
-    Object.assign(state, { summary, census, epochs, killed, companions, regionMap });
+    const covStress = Object.fromEntries(covList.map((r) => [String(r.source_id), r]));
+    Object.assign(state, { summary, census, epochs, covStress, killed, companions, regionMap });
   } catch (err) {
     showStatus(`Failed to load local verification bundle: ${err.message}. Serve web/ over HTTP.`, true);
     return;
@@ -607,11 +731,18 @@ async function init() {
   $("#download-receipt-btn").addEventListener("click", () => {
     if (!state.selected) return;
     const payload = {
-      schema: "gaia-dr4-rv-vet/receipt-v1",
+      schema: "gaia-dr4-rv-vet/receipt-v2",
+      version: DATA_VERSION,
       checked_at: new Date().toISOString(),
       source: "ESA Gaia DR4 + RvsEpochParametersSingle",
       record: state.selected,
+      cov_stress: state.covStress[state.selected.source_id] || null,
       cdn_location: locateRegion(state.selected.source_id),
+      caveats: [
+        "m2_lower is ESA's 16th percentile (1σ, not 3σ) per gaiadr4.nss_masses.",
+        "RV-summary selection and epoch-RV checks reuse the same underlying Gaia RVS measurements (statistically dependent).",
+        "Correlated covariance check uses linearized Gaussian correlation matrix (d_M <= 3.0) with ω↔ω+180° twin and r_p >= 2 R_*.",
+      ],
     };
     downloadFile(`gaia-dr4-receipt-${state.selected.source_id}.json`, JSON.stringify(payload, null, 2), "application/json");
   });
@@ -650,7 +781,7 @@ async function init() {
     });
   });
   $("#export-csv-btn").addEventListener("click", () => {
-    const resp = fetch("./data/dr4_31_flagged.csv?v=0.1.1").then((r) => r.text()).then((t) => downloadFile("gaia_dr4_31_flagged.csv", t, "text/csv"));
+    const resp = fetch(`./data/dr4_31_flagged.csv?v=${DATA_VERSION}`).then((r) => r.text()).then((t) => downloadFile("gaia_dr4_31_flagged.csv", t, "text/csv"));
     return resp;
   });
 

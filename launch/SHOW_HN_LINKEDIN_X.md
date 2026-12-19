@@ -1,4 +1,4 @@
-# Launch Copy Pack — Kartik Hulmukh (`gaia-dr4-rv-vet` `v0.1.1`)
+# Launch Copy Pack — Kartik Hulmukh (`gaia-dr4-rv-vet` `v0.1.2`)
 
 > **Pre-launch P0 check** (before clicking Submit anywhere):
 > 1. ~~Private/delete `Sherlock-V2-Pentest`~~ (done).
@@ -16,40 +16,39 @@
 - **First comment (paste within 60 s of posting)**:
   > Hi HN — I'm Kartik, a Computer Engineering student in Mumbai. Gaia DR4 dropped on Dec 2, and purely astrometric `Orbital` (3.41M rows) and `OrbitalAlternative` (132k rows) solutions carry null `semi_amplitude_primary`.
   >
-  > I built a zero-signup checker that cross-checks short-period (`P < 200 d`) substellar (`M2 < 0.08 Msun`) DR4 orbits against Gaia's own RVS summary stats and **890 real `RvsEpochParametersSingle` epoch RVs** — using real eccentric Keplerian orbits from DR4's published `arg_periastron` and `t_periastron`.
+  > I built a zero-signup checker that cross-checks short-period (`P < 200 d`) substellar (`M2 < 0.08 Msun`) DR4 orbits against Gaia's own RVS summary stats and **890 real `RvsEpochParametersSingle` epoch RVs** — AND tests robustness against DR4's full correlated orbital covariance matrix + physical `r_p >= 2 R_*` periastron caps.
   >
-  > Key numbers (deterministic Python/JS, zero LLM math):
-  > - 31/346 fail under `m2_lower`; 24/346 survive a worst-case `i ± 3σ_i` inclination floor (`6 Orbital`, `18 OrbitalAlternative`, `3 gaia_exoplanet_candidates`, `5 k1_a0 strict_sample`, `0/346 gold_sample`).
-  > - All **24/24 carry `rv_used = 3`** (Gaia's own pipeline had the flat RV available and applied it for perspective acceleration `μ_r`).
-  > - On real DR4 epoch RVs (`max phase gap 0.09–0.30`): **24/24 refuted at 6.2σ–183.1σ** using published `arg_periastron` (**8.0σ–184.8σ** at exact `T0, ω`; **23/24 ≥ 5.7σ** even freeing `ω` completely!). Led by `HD 31560` (183.1σ, independently refuted on HIRES/HARPS by Ajinkya Mulay at `skydex.org/gaia-dr4-bdasoi-00278-00101-refuted`) and `HD 9540` (103.5σ, `e=0.662`).
-  > - 22/24 were already RV-flat in Gaia DR3.
+  > Key honest numbers (deterministic Python/JS, zero LLM math):
+  > - 31/346 flag at `m2_lower` (ESA's 16th percentile, 1σ); 24/346 survive a worst-case `i ± 3σ_i` floor (`6 Orbital`, `18 OrbitalAlternative`, `3 EC`, `5 strict_sample`, `0/346 gold_sample`; all `rv_used = 3`).
+  > - Under point-estimate parameters, all 24 show strong epoch-RV discrepancies (`6.2σ–183.1σ` at published `ω`), but **robustness under correlated orbital uncertainty varies** (and RV-summary selection shares underlying Gaia epochs): inside `d_M ≤ 3.0` with `r_p ≥ 2 R_*`, **11/24 stay `≥ 5σ`**, while **3/24 drop `< 3σ`** via sparse eccentric periastron hiding (e.g. `3804464717784239488`: `Δχ² = -7.79` at `e=0.958`, `ω+180°` twin).
+  > - Rock-solid anchors: `HD 31560` (`≥125.0σ` cov, independently refuted on HIRES/HARPS by Ajinkya Mulay at `skydex.org/gaia-dr4-bdasoi-00278-00101-refuted`), `HD 9540` (`≥66.5σ` cov), `HIP 4801` (`≥23.6σ` cov), `HIP 14614` (`≥16.3σ` cov).
   >
-  > **Fun data-engineering trick**: DataLink and mirrors timed out post-DR4 launch, so the app includes a client-side **ESA CDN Parquet shard locator** across all 2,160 `RvsEpochParametersSingle` files (`region[0]` = hex base pixel `sid >> 59`, rest = base-4 quadtree digits). It outputs a one-line DuckDB HTTP Range SQL query so you can stream just one star without downloading terabytes.
+  > **Fun data-engineering trick**: DataLink timed out post-DR4, so the app includes a client-side **ESA CDN Parquet shard locator** across all 2,160 files (`region[0]` = hex base pixel `sid >> 59`, rest = base-4 quadtree digits) + BigInt-safe JSON parsing for 64-bit Gaia `source_id`s (raw `JSON.parse` corrupts 21/24!).
   >
-  > **Self-audit erratum (`CHANGELOG.md`)**: Before posting here, I audited `v0.1.0`, caught my own `arg_periastron_deg` column bug, circular sinusoid shortcut, undersampled Lomb–Scargle grid (`17.8 → 23.19`), and i.i.d. binomial on EMIT pixels (`10⁻²² → 4.28×10⁻⁴` empirical null) — and shipped `v0.1.1` with every fix documented.
+  > **Two public audit errata (`CHANGELOG.md`)**: `v0.1.1` caught my `arg_periastron` bug and circular sinusoid shortcut. `v0.1.2` credits **GPT 6.3 Astra Persistent**'s Dec 19 independent adversarial audit for catching a misattributed `HD 9540` AAT `10.4 m/s` citation (belongs to `HD 17051`), IEEE-754 JS ID rounding, correlated-covariance periastron hiding, dual-solution provenance, and exact IAU 2015 `GM_sun/GM_jup` normalization.
   >
   > Source + MIT + tests: https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet · DOI: https://doi.org/10.5281/zenodo.25400847
-  > Full transparency: I used AI coding/writing assistants to draft queries/UI scaffolding; all orbital math, DuckDB streaming, and statistical checks are deterministic and covered by `unittest`. Would love feedback from anyone working on Gaia or DuckDB!
+  > Transparency: AI coding/writing assistants drafted queries/UI scaffolding; all orbital math, DuckDB streaming, and tests are deterministic.
 
 ---
 
 ## 2. LinkedIn Post (Attach `docs/assets/fig1_gaia_dr4_refuted_orbits.png`!)
 
-> Everyone is talking about OpenAI's Skydive this week. I went the opposite direction and used deterministic Python, DuckDB, and AI-assisted workflows to audit brand-new ESA & NASA raw data — and then red-teamed my own code before shipping.
+> I audited ESA's brand-new Gaia DR4 catalog (Dec 2), built a live verification tool — and then let an independent adversarial audit tear my own `v0.1.1` apart before posting publicly.
 >
-> What survived (all verified on raw instrument measurements):
-> • **24 / 346** short-period substellar orbits in ESA's **Gaia DR4** catalog refuted at **6.2σ–183.1σ** using DR4's real `arg_periastron` and **890 real epoch RVs** — and all 24 carry **`rv_used = 3`**, meaning Gaia's own pipeline held the flat RV! (`HD 31560`: 183.1σ, independently corroborated on HIRES/HARPS by Ajinkya Mulay; `HD 9540`: 103.5σ)
-> • Zero-signup web verifier + **ESA CDN Parquet shard locator** (DuckDB HTTP Range streaming across 2,160 shards)
-> • Companion audits: a `1,547 K` orbit-scale error in NASA's Exoplanet Archive (`Gaia-14 AB b`: 1,744 K vs 197 K) and a `682 kg/h` (`5.89σ`, empirical null `p = 4.28×10⁻⁴`) methane plume inside NASA's raw EMIT GeoTIFF pixels omitted from `PLM v002`
+> What survived after `v0.1.2`:
+> • **24 / 346** short-period substellar DR4 orbits show strong point-estimate epoch-RV discrepancies (`rv_used = 3`, `0/346 gold_sample`) — AND under DR4's full correlated covariance + `r_p ≥ 2 R_*` Roche caps (`d_M ≤ 3`), **11 / 24 stay ≥ 5σ** (`HD 31560`: `≥125.0σ`, independently corroborated on HIRES/HARPS by Ajinkya Mulay; `HD 9540`: `≥66.5σ`; `HIP 4801`: `≥23.6σ`; `HIP 14614`: `≥16.3σ`), while **3 / 24** can hide narrow eccentric periastron spikes inside phase gaps!
+> • BigInt-safe zero-signup web verifier + **ESA CDN Parquet shard locator** (DuckDB HTTP Range streaming across 2,160 shards)
+> • Companion audits: `Gaia-14 AB b` photocentre-vs-relative orbit error (`0.0336 AU` vs `2.62861 AU` 3-mass / `2.37308 AU` `M_A`-only) and `Korpezhe` `tan-...-C` flagged strictly as a processing-review candidate (`local50 = 57/10,080`; `AI` withdrawn).
 >
-> What I killed (including my own shortcuts): 2 cosmic-ray afterglows, an off-chip gap, a 4-byte VAX header spike, my own flag-bitmask theory, AND in `v0.1.1` my own `arg_periastron` key bug + circular-curve plot shortcut.
+> What I fixed in `v0.1.2` (crediting GPT 6.3 Astra Persistent's Dec 19 audit): removed a misattributed `HD 9540` AAT `10.4 m/s` citation (actually `HD 17051`), fixed JS IEEE-754 64-bit `source_id` rounding (21/24 IDs!), replaced universal "≥6.2σ refuted" claims with full correlated covariance stress tests, enforced exact IAU 2015 constants, and fixed dual-solution provenance.
 >
-> Software that shows its work. Live app, MIT repo, CSV, and `CHANGELOG.md` erratum in the first comment. Holding the *RNAAS* manuscript until submissions reopen in January 2027.
+> Software that shows its work. Live app, MIT repo, CSV, and `CHANGELOG.md` in the first comment.
 
 ---
 
 ## 3. X / Twitter Thread (3 Crisp Tweets)
 
-1. `Gaia DR4 dropped Dec 2. Purely astrometric Orbital/OrbitalAlternative rows have null K1. I cross-checked 346 short-period substellar orbits against 890 real epoch RVs via DuckDB HTTP Range requests using DR4's real arg_periastron: 24/346 refuted at 6.2σ–183.1σ (all rv_used=3!). [Attach Fig 1]`
-2. `DataLink kept timing out, so I mapped all 2,160 ESA CDN Parquet shards (hex base pixel sid>>59 + base-4 quadtree prefix). Stream any single star's DR4 epoch RVs with one DuckDB SQL line — or check it free: https://gaia-dr4-rv-vet.vercel.app`
-3. `Also inside: a public "What We Killed" ledger + v0.1.1 self-audit erratum (caught my own omega=0 bug & i.i.d. binomial before launch) + credit to Ajinkya Mulay (skydex.org/gaia-dr4-bdasoi-00278-00101-refuted). MIT + DOI: https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet`
+1. `Gaia DR4 dropped Dec 2 with null K1 on astrometric Orbital/OrbitalAlternative rows. I checked 346 short-period substellar orbits against 890 real epoch RVs + full DR4 correlated covariance (r_p>=2R*): 24 flag at pt-est, 11/24 stay >=5σ inside d_M<=3 (3/24 hide at periastron!). [Attach Fig 1]`
+2. `Two real engineering bugs we squashed in v0.1.2: raw JS JSON.parse silently rounded 21/24 64-bit Gaia source_ids (fixed w/ BigInt-safe text quoting!), and a client-side DuckDB Parquet shard locator maps all 2,160 ESA CDN files. Try it: https://gaia-dr4-rv-vet.vercel.app`
+3. `Public erratum > silent edits. v0.1.2 fixes every catch from GPT 6.3 Astra Persistent's Dec 19 audit (incl. removing misattributed HD 9540 AAT 10.4 m/s -> HD 17051) + credits Ajinkya Mulay (skydex.org/gaia-dr4-bdasoi-00278-00101-refuted). MIT + DOI: https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet`

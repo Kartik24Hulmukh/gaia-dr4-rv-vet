@@ -1,7 +1,11 @@
 """Deterministic regression tests reproducing all Gaia DR4 346/31/24 & 24/24 epoch-RV results."""
 from __future__ import annotations
 
+import csv
 import json
+import math
+import re
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -9,7 +13,19 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "src"))
 
-from gaia_dr4_rv_vet import fit_free_phase_sinusoid, kepler_k1_ms, locate_region, min_abs_sin_i_3sigma, vet_orbit  # noqa: E402
+from gaia_dr4_rv_vet import (  # noqa: E402
+    GM_JUP_M3_S2,
+    GM_SUN_M3_S2,
+    K1_PREFACTOR_MS,
+    M_SUN_OVER_M_JUP,
+    __version__,
+    fit_free_phase_sinusoid,
+    kepler_k1_ms,
+    locate_region,
+    min_abs_sin_i_3sigma,
+    roche_e_max,
+    vet_orbit,
+)
 from gaia_dr4_rv_vet.cli import main as cli_main  # noqa: E402
 
 DATA = REPO / "data"
@@ -80,7 +96,7 @@ class TestGaiaDR4RVVet(unittest.TestCase):
                 inc_deg=r["inc_deg"],
                 inc_err_deg=r["inc_err_deg"],
                 m1_msun=r["m1_msun"],
-                m2_lower_msun=r["m2_lo_mjup"] / 1047.56,
+                m2_lower_msun=r["m2_lo_mjup"] / M_SUN_OVER_M_JUP,
                 n_rv=r["n_rv"],
                 rv_amp_robust_kms=r["rv_amp_ms"] / 1000.0,
                 rv_mean_err_robust_kms=r["rv_err_ms"] / 1000.0,
@@ -93,8 +109,15 @@ class TestGaiaDR4RVVet(unittest.TestCase):
         self.assertEqual(min_abs_sin_i_3sigma(10.0, 5.0), 0.0)
         self.assertEqual(min_abs_sin_i_3sigma(170.0, 5.0), 0.0)
         self.assertAlmostEqual(min_abs_sin_i_3sigma(90.0, 5.0), 0.9659258, places=5)
-        # 1 M_Jup at 1 yr around 1 M_sun edge-on circular ~ 28.4 m/s
-        self.assertAlmostEqual(kepler_k1_ms(365.25, 1.0, 1.0 / 1047.56, 0.0, 1.0), 28.4, delta=0.1)
+        # 1 M_Jup at 1 yr around 1 M_sun edge-on circular -> exact IAU 2015 value 28.41439414 m/s
+        self.assertAlmostEqual(
+            kepler_k1_ms(365.25, 1.0, GM_JUP_M3_S2 / GM_SUN_M3_S2, 0.0, 1.0),
+            28.41439414,
+            places=6,
+        )
+        self.assertAlmostEqual(K1_PREFACTOR_MS, 28.432474, places=5)
+        self.assertAlmostEqual(M_SUN_OVER_M_JUP, 1047.565515, places=5)
+        self.assertAlmostEqual(roche_e_max(1.5771152824688834, 0.758, 0.04466, 0.7805, 2.0), 0.7054, delta=0.005)
 
     def test_cli_smoke(self) -> None:
         self.assertEqual(cli_main(["audit"]), 0)
@@ -102,7 +125,15 @@ class TestGaiaDR4RVVet(unittest.TestCase):
         self.assertEqual(cli_main(["shard", "5038817840251308288", "--sql"]), 0)
 
     def test_web_data_in_sync_with_data(self) -> None:
-        for name in ("summary.json", "dr4_346_census.json", "dr4_24_epochs.json", "killed_hypotheses.json", "companion_findings.json", "cdn_region_map.json"):
+        for name in (
+            "summary.json",
+            "dr4_346_census.json",
+            "dr4_24_epochs.json",
+            "dr4_24_cov_stress.json",
+            "killed_hypotheses.json",
+            "companion_findings.json",
+            "cdn_region_map.json",
+        ):
             a = json.loads((DATA / name).read_text(encoding="utf-8"))
             b = json.loads((REPO / "web" / "data" / name).read_text(encoding="utf-8"))
             self.assertEqual(a, b, f"web/data/{name} drifted from data/{name}")
@@ -124,6 +155,175 @@ class TestGaiaDR4RVVet(unittest.TestCase):
         self.assertLess(census["1630671234001136128"]["epoch_rej_sigma_free"], 3.0)
         # No dead skydex github URL remains in dataset
         self.assertNotIn("skydex/findings", json.dumps(census))
+
+    def test_v012_js_bigint_24_ids_and_refit_node(self) -> None:
+        ids = sorted(self.epochs.keys())
+        self.assertEqual(len(ids), 24)
+        app_js = str(REPO / "web" / "app.js")
+        hd9540_ep = self.epochs["5038817840251308288"]
+        node_code = r"""
+const fs = require("fs");
+const vm = require("vm");
+const src = fs.readFileSync(process.argv[1], "utf8");
+const ids = JSON.parse(process.argv[2]);
+const ep = JSON.parse(process.argv[3]);
+// Load pure helper functions directly from web/app.js without invoking browser init()
+const stripped = src.replace(/\ninit\(\);\s*$/, "\n");
+const noopEl = () => ({ addEventListener() {}, append() {}, replaceChildren() {}, setAttribute() {}, classList: { toggle() {}, add() {}, remove() {} }, style: {} });
+const ctx = {
+  console, Math, Number, String, Array, Object, BigInt, JSON, RegExp, Infinity, NaN, URL, Blob, Promise,
+  document: { querySelector: noopEl, querySelectorAll: () => [], createElement: noopEl, createElementNS: noopEl, createTextNode: () => ({}) },
+  window: { innerWidth: 1280, innerHeight: 800 },
+  fetch: () => Promise.reject(new Error("no fetch in unit test")),
+  setTimeout, navigator: {},
+};
+vm.runInNewContext(stripped + "\n;globalThis.__ex = { parseJsonBigIntSafe, keplerK1Ms, fitPhaseAndGammaForK, locateRegion };", ctx);
+const { parseJsonBigIntSafe, keplerK1Ms, fitPhaseAndGammaForK } = ctx.__ex;
+const rawRows = ids.map((id, i) => `[${id},"Orbital",1.5771152824688834,1.234567890123456e-5,"label ${id} ${i}",-1234567890123456789]`).join(",");
+const rawJson = `{"metadata":[{"name":"source_id"}],"data":[${rawRows}]}`;
+const naive = JSON.parse(rawJson);
+const naiveCorrupt = naive.data.filter((r, i) => String(r[0]) !== ids[i]).length;
+const safe = parseJsonBigIntSafe(rawJson);
+const safeBad = safe.data.filter((r, i) => r[0] !== ids[i]);
+if (safeBad.length !== 0) { console.error("CORRUPTED:", safeBad); process.exit(1); }
+// Verify floats, scientific notation, strings, and negative bigints
+if (safe.data[0][2] !== 1.5771152824688834) { console.error("FLOAT_CORRUPT", safe.data[0][2]); process.exit(1); }
+if (safe.data[0][3] !== 1.234567890123456e-5) { console.error("SCI_CORRUPT", safe.data[0][3]); process.exit(1); }
+if (safe.data[0][4] !== `label ${ids[0]} 0`) { console.error("STR_CORRUPT", safe.data[0][4]); process.exit(1); }
+if (safe.data[0][5] !== "-1234567890123456789") { console.error("NEG_CORRUPT", safe.data[0][5]); process.exit(1); }
+// Exact IAU 2015 K1 check inside JS
+const gmRatio = 1.2668653e17 / 1.3271244e20;
+const k1 = keplerK1Ms(365.25, 1.0, gmRatio, 0.0, 1.0);
+if (Math.abs(k1 - 28.41439414) > 1e-5) { console.error("JS_K1_MISMATCH", k1); process.exit(1); }
+// Nominal-curve refit check (different K yields valid finite phase/gamma)
+const fit3s = fitPhaseAndGammaForK(ep.pts, ep.period_d, ep.ecc, ep.arg_periastron_deg, ep.k1_3sig_pred_ms);
+const fitNom = fitPhaseAndGammaForK(ep.pts, ep.period_d, ep.ecc, ep.arg_periastron_deg, ep.k1_3sig_pred_ms * 1.45);
+if (!Number.isFinite(fitNom.f0) || !Number.isFinite(fitNom.gammaKms)) { console.error("REFIT_NAN"); process.exit(1); }
+if (Math.abs(fit3s.gammaKms - fitNom.gammaKms) < 1e-4 && Math.abs(fit3s.f0 - fitNom.f0) < 1e-4) {
+  console.error("REFIT_STATIC", fit3s, fitNom); process.exit(1);
+}
+console.log(JSON.stringify({ naiveCorrupt, safeCorrupt: safeBad.length, k1, fit3s, fitNom }));
+"""
+        proc = subprocess.run(
+            ["node", "-e", node_code, app_js, json.dumps(ids), json.dumps(hd9540_ep)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, f"Node test failed:\nSTDOUT: {proc.stdout}\nSTDERR: {proc.stderr}")
+        out = json.loads(proc.stdout.strip())
+        self.assertEqual(out["safeCorrupt"], 0)
+        self.assertGreaterEqual(out["naiveCorrupt"], 20)
+
+    def test_v012_dual_solution_provenance_and_full_precision_period(self) -> None:
+        by_id = {r["source_id"]: r for r in self.census}
+        r300 = by_id["300151143781106304"]
+        self.assertEqual(r300["sol_type"], "Orbital")
+        self.assertAlmostEqual(r300["sig"], 5.0265, places=3)
+        self.assertAlmostEqual(r300["period_d"], 17.202584392808856, places=10)
+        self.assertAlmostEqual(r300["arg_periastron_deg"], 319.3237, delta=0.05)
+
+        r343 = by_id["3436111623648911360"]
+        self.assertEqual(r343["sol_type"], "Orbital")
+        self.assertAlmostEqual(r343["sig"], 5.7768, places=3)
+        self.assertAlmostEqual(r343["period_d"], 17.240640707190387, places=10)
+
+        # Full-precision period_d avoids 0.01144 / 0.00292 cycle phase drift!
+        self.assertAlmostEqual(by_id["4879850208590379904"]["period_d"], 1.5771152824688834, places=10)
+        self.assertAlmostEqual(by_id["5038817840251308288"]["period_d"], 4.545631570513515, places=10)
+        self.assertAlmostEqual(self.epochs["4879850208590379904"]["period_d"], 1.5771152824688834, places=10)
+        self.assertAlmostEqual(self.epochs["5038817840251308288"]["period_d"], 4.545631570513515, places=10)
+        with (DATA / "dr4_31_flagged.csv").open(encoding="utf-8") as f:
+            csv_map = {row["source_id"]: row for row in csv.DictReader(f)}
+        self.assertAlmostEqual(float(csv_map["4879850208590379904"]["period_d"]), 1.5771152824688834, places=10)
+        self.assertAlmostEqual(float(csv_map["5038817840251308288"]["period_d"]), 4.545631570513515, places=10)
+
+    def test_v012_cov_stress_and_no_legacy_constants_or_hd9540_aat(self) -> None:
+        cov = json.loads((DATA / "dr4_24_cov_stress.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(cov), 24)
+        cmap = {r["source_id"]: r for r in cov}
+        self.assertEqual(sum(1 for r in cov if r["min_dchi2_dm3_roche"] < 9.0), 3)
+        self.assertEqual(sum(1 for r in cov if r["min_dchi2_dm3_roche"] < 25.0), 13)
+        self.assertEqual(sum(1 for r in cov if r["min_dchi2_dm3_roche"] >= 25.0), 11)
+        self.assertLess(cmap["3804464717784239488"]["min_dchi2_dm3_roche"], 0.0)
+        self.assertGreater(cmap["4879850208590379904"]["min_dchi2_dm3_roche"], 15000.0)
+        self.assertGreater(cmap["5038817840251308288"]["min_dchi2_dm3_roche"], 4000.0)
+
+        # No stale hardcoded K1 / mass-ratio constants in executable code
+        for rel in ("src/gaia_dr4_rv_vet/vet.py", "scripts/build_bundle.py", "web/app.js"):
+            code_lines = "\n".join(
+                ln for ln in (REPO / rel).read_text(encoding="utf-8").splitlines()
+                if not ln.lstrip().startswith(("#", "//"))
+            )
+            # Strip trailing inline comments
+            code_only = re.sub(r"(?:#|//).*$", "", code_lines, flags=re.M)
+            for bad_pat in (r"\b28\.4144\b", r"\b28\.4329\b", r"\b1047\.56\b"):
+                self.assertIsNone(re.search(bad_pat, code_only), f"Found stale literal /{bad_pat}/ in {rel}")
+
+        # HD 9540 MUST have no AAT external RV corroboration
+        hd9540 = next(r for r in self.census if r["source_id"] == "5038817840251308288")
+        self.assertEqual(hd9540["external_rv"], "")
+        # Ensure Butler+01 / Jenkins+06 / AAT 10.4 only ever appear in explicit removal/erratum context
+        for rel in (
+            "README.md",
+            "scripts/build_bundle.py",
+            "web/index.html",
+            "paper/rnaas_draft.md",
+            "launch/ESA_NASA_TICKETS.md",
+            "launch/SHOW_HN_LINKEDIN_X.md",
+        ):
+            for ln in (REPO / rel).read_text(encoding="utf-8").splitlines():
+                if "10.4" in ln and "AAT" in ln:
+                    self.assertTrue(
+                        any(k in ln.lower() for k in ("removed", "misattributed", "hd 17051")),
+                        f"Unsanitized HD 9540 AAT 10.4 line in {rel}: {ln}",
+                    )
+
+        # Version sync check
+        self.assertEqual(__version__, "0.1.2")
+        self.assertIn('version = "0.1.2"', (REPO / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertEqual(json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["version"], "0.1.2")
+        self.assertIn("version: 0.1.2", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
+        html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("./app.js?v=0.1.2", html)
+        self.assertIn("./styles.css?v=0.1.2", html)
+        self.assertNotIn("?v=0.1.1", html)
+        self.assertNotIn("?v=0.1.1", (REPO / "web" / "app.js").read_text(encoding="utf-8"))
+
+    def test_v012_rnaas_word_limits_and_ls_peak(self) -> None:
+        s = self.summary
+        self.assertAlmostEqual(s["ls_peak_p_d"], 2.8460513533, places=8)
+        self.assertAlmostEqual(s["ls_peak_k_ms"], 161.67, delta=0.05)
+        self.assertAlmostEqual(s["max_ls_dchi2_4x"], 23.1852, delta=0.005)
+        self.assertAlmostEqual(s["ls_peak_chi2_red_const"], 1.0229, delta=0.002)
+
+        draft = (REPO / "paper" / "rnaas_draft.md").read_text(encoding="utf-8")
+        m_abs = re.search(r"## Abstract\s+(.*?)\s+## 1\.", draft, flags=re.S)
+        self.assertIsNotNone(m_abs)
+        abs_words = len(m_abs.group(1).split())
+        self.assertLessEqual(abs_words, 150, f"Abstract too long: {abs_words} words")
+        # Body words (Abstract through References, excluding markdown meta header)
+        body = draft[draft.index("## Abstract"):]
+        body_words = len(body.split())
+        self.assertLessEqual(body_words, 1500, f"Total RNAAS body too long: {body_words} words")
+
+    def test_v012_js_tap_field_validation(self) -> None:
+        # Ensure queryLiveESA validates all 9 required fields without silent || defaults
+        js = (REPO / "web" / "app.js").read_text(encoding="utf-8")
+        for col in (
+            "period",
+            "m1",
+            "m2",
+            "m2_lower",
+            "rv_nb_transits",
+            "rv_amplitude_robust",
+            "rv_mean_of_errors_robust",
+            "rv_chisq_pvalue",
+            "rv_time_duration",
+        ):
+            self.assertIn(f'requireFinite("{col}"', js, f"Missing strict validation for {col}")
+        self.assertIn("resp.text()", js)
+        self.assertIn("parseJsonBigIntSafe(rawText)", js)
 
 
 if __name__ == "__main__":
