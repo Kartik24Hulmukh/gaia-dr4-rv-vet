@@ -18,12 +18,34 @@ def kepler_k1_ms(
     m2_mjup = m2_msun * 1047.56
     e_fac = math.sqrt(max(1.0 - ecc * ecc, 1e-6))
     return (
-        28.4329
+        28.4144
         * (period_d / 365.25) ** (-1.0 / 3.0)
         * (m2_mjup * abs(sin_i))
         * ((m1_msun + m2_msun) ** (-2.0 / 3.0))
         / e_fac
     )
+
+
+def solve_kepler(mean_anomaly_rad: float, ecc: float, iters: int = 20) -> float:
+    """Solve M = E - e*sin(E) for eccentric anomaly E via Newton-Raphson (stdlib-only)."""
+    e = max(0.0, min(ecc, 0.999))
+    m = mean_anomaly_rad % (2.0 * math.pi)
+    ea = m
+    for _ in range(iters):
+        step = (ea - e * math.sin(ea) - m) / (1.0 - e * math.cos(ea))
+        ea -= step
+        if abs(step) < 1e-12:
+            break
+    return ea
+
+
+def kepler_rv_ms(phase: float, k_ms: float, ecc: float, omega_deg: float) -> float:
+    """Primary Keplerian RV offset (m/s) relative to systemic velocity gamma."""
+    e = max(0.0, min(ecc, 0.999))
+    ea = solve_kepler(2.0 * math.pi * phase, e)
+    nu = 2.0 * math.atan2(math.sqrt(1.0 + e) * math.sin(0.5 * ea), math.sqrt(1.0 - e) * math.cos(0.5 * ea))
+    om = math.radians(omega_deg)
+    return k_ms * (math.cos(nu + om) + e * math.cos(om))
 
 
 def min_abs_sin_i_3sigma(inc_deg: float, inc_err_deg: float) -> float:
@@ -171,7 +193,7 @@ def fit_free_phase_sinusoid(t: list[float], y_kms: list[float], sy_kms: list[flo
     phases = sorted(((ti - min(t)) / period_d) % 1.0 for ti in t)
     gaps = [phases[i + 1] - phases[i] for i in range(len(phases) - 1)] + [phases[0] + 1.0 - phases[-1]]
     return {
-        "gamma_kms": wy / wsum,
+        "gamma_kms": beta[0],
         "k_fit_ms": k_fit_kms * 1000.0,
         "sig_k_ms": sig_k_kms * 1000.0,
         "k_3sig_ul_ms": (k_fit_kms + 3.0 * sig_k_kms) * 1000.0,

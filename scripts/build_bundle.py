@@ -16,7 +16,7 @@ DOCS_ASSETS = REPO / "docs" / "assets"
 
 ALIASES = {
     "5038817840251308288": {"name": "HD 9540 / HIP 7235", "spec": "K0V", "external": "AAT 10.4 m/s RMS (Butler+01; Jenkins+06)", "dist_pc": 19.3, "g_mag": 6.80},
-    "4879850208590379904": {"name": "HD 31560 / HIP 22907 / GJ 2037", "spec": "K3/K4V", "external": "HIRES/HARPS K ≤ 8.8 m/s (corroborated: skydex/findings)", "dist_pc": 18.2, "g_mag": 7.80},
+    "4879850208590379904": {"name": "HD 31560 / HIP 22907 / GJ 2037", "spec": "K3/K4V", "external": "HIRES/HARPS K ≤ 8.75 m/s (corroborated: Ajinkya Mulay, skydex.org/gaia-dr4-bdasoi-00278-00101-refuted, Dec 2026)", "dist_pc": 18.2, "g_mag": 7.80},
     "31251045334952960": {"name": "HIP 14614", "spec": "G8V", "external": None, "dist_pc": 39.9, "g_mag": 7.71},
     "2359289449102200192": {"name": "HIP 4801", "spec": "K2/K3III", "external": None, "dist_pc": 93.6, "g_mag": 6.15},
     "1491634483976350720": {"name": "TOI-1416 / HIP 70705", "spec": "K0V", "external": "HARPS-N 1.07 d super-Earth K=2.52 m/s (Deeg+23; NASA EA)", "dist_pc": 55.1, "g_mag": 9.68},
@@ -27,7 +27,7 @@ ALIASES = {
 
 def k1_ms(p_d: float, m1: float, m2: float, e: float, sin_i: float) -> float:
     return (
-        28.4329
+        28.4144
         * (p_d / 365.25) ** (-1.0 / 3.0)
         * (m2 * 1047.56 * abs(sin_i))
         * ((m1 + m2) ** (-2.0 / 3.0))
@@ -136,12 +136,23 @@ def main() -> None:
             "epoch_k_fit_ms": fm.get("K_fit_sin_ms"),
             "epoch_sig_k_ms": fm.get("sig_K_sin_ms"),
             "epoch_k_3sig_ul_ms": fm.get("K_3sig_ul_ms"),
-            "epoch_rej_sigma": fm.get("rej_sigma_sin"),
+            "epoch_k_fit_kep_ms": fm.get("K_fit_kep_ms"),
+            "epoch_sig_k_kep_ms": fm.get("sig_K_kep_ms"),
+            "epoch_rej_sigma": fm.get("rej_sigma_fixw"),
+            "epoch_rej_sigma_fixw": fm.get("rej_sigma_fixw"),
+            "epoch_rej_sigma_exact_t0w": fm.get("rej_sigma_exact_t0w"),
+            "epoch_rej_sigma_exact_t0w180": fm.get("rej_sigma_exact_t0w180"),
+            "epoch_rej_sigma_free": fm.get("rej_sigma_free"),
+            "epoch_rej_sigma_sin": fm.get("rej_sigma_sin"),
+            "arg_periastron_deg": fm.get("arg_periastron_deg"),
+            "arg_periastron_err_deg": fm.get("arg_periastron_err_deg"),
+            "rv_used": fm.get("rv_used"),
             "epoch_max_gap": fm.get("max_phase_gap"),
             "epoch_n_valid": fm.get("n_valid"),
             "epoch_n_tot": fm.get("n_tot"),
-            "epoch_gamma_kms": fm.get("gamma_kms"),
+            "epoch_gamma_kms": fm.get("fixw_gamma_kms"),
             "epoch_ls_max_dchi2": fm.get("ls_max_dchi2"),
+            "epoch_ls_fap_1star": fm.get("ls_fap_1star"),
             "epoch_region": ep_raw["stars"][sid]["region_tag"] if sid in ep_raw["stars"] else None,
         })
 
@@ -165,17 +176,32 @@ def main() -> None:
         epochs_slim[sid] = {
             "region": rec["region_tag"],
             "period_d": fm["P_d"],
+            "ecc": fm["ecc"],
+            "arg_periastron_deg": fm["arg_periastron_deg"],
+            "arg_periastron_err_deg": fm["arg_periastron_err_deg"],
+            "t_periastron_d": fm["t_periastron_d"],
+            "rv_used": fm["rv_used"],
+            "fixw_best_f0": fm["fixw_best_f0"],
+            "fixw_gamma_kms": fm["fixw_gamma_kms"],
             "gamma_kms": fm["gamma_kms"],
             "k1_3sig_pred_ms": fm["K1_3sig_pred_ms"],
             "k_fit_ms": fm["K_fit_sin_ms"],
             "sig_k_ms": fm["sig_K_sin_ms"],
+            "k_fit_kep_ms": fm["K_fit_kep_ms"],
+            "sig_k_kep_ms": fm["sig_K_kep_ms"],
             "k_3sig_ul_ms": fm["K_3sig_ul_ms"],
-            "rej_sigma": fm["rej_sigma_sin"],
+            "rej_sigma": fm["rej_sigma_fixw"],
+            "rej_sigma_fixw": fm["rej_sigma_fixw"],
+            "rej_sigma_exact_t0w": fm["rej_sigma_exact_t0w"],
+            "rej_sigma_exact_t0w180": fm["rej_sigma_exact_t0w180"],
+            "rej_sigma_free": fm["rej_sigma_free"],
+            "rej_sigma_sin": fm["rej_sigma_sin"],
             "max_phase_gap": fm["max_phase_gap"],
             "n_valid": fm["n_valid"],
             "n_total": fm["n_tot"],
             "ls_max_dchi2": fm["ls_max_dchi2"],
             "ls_best_p_d": fm["ls_best_P_d"],
+            "ls_fap_1star": fm["ls_fap_1star"],
             "pts": pts,  # [obs_time_rv_bjd_offset, rv_kms, err_kms, valid_flag]
         }
 
@@ -210,7 +236,7 @@ def main() -> None:
             "title": "Gaia-14 AB b Orbit-Scale Catalog Error",
             "archive": "NASA Exoplanet Archive (pscomppars)",
             "metric": "0.0336 AU / 1,744 K vs. 2.629 AU / 197 K",
-            "summary": "Photocentre semi-major axis recorded as relative orbit (delta 1,547 K in implied equilibrium temperature), unique among 17 astrometric planets checked.",
+            "summary": "Photocentre semi-major axis recorded as relative orbit (3-mass Kepler III M_A=0.987, M_B=0.335, M_p=0.0194 M_sun -> 2.629 AU; 1,547 K delta in equilibrium temperature), unique among 17 astrometric planets checked.",
             "tag": "STRONG EVIDENCE",
             "next_step": "NASA Exoplanet Archive Helpdesk ticket",
         },
@@ -218,8 +244,8 @@ def main() -> None:
             "id": "korpezhe-emit",
             "title": "Korpezhe EMIT x Tanager-1 Omitted Plume",
             "archive": "NASA EMIT L2B CH4ENH/UNCERT (5.17 min gap)",
-            "metric": "tan-...-C: 681.9 kg/h · 5.89σ · 12 px > 3σ",
-            "summary": "Real methane plume clearly visible in NASA's own GeoTIFF (p = 7.27e-22, 951 m crosswind from B across a -1.53σ valley) omitted from PLM v002; 7 fainter plumes are genuinely noise-floor limited.",
+            "metric": "tan-...-C: 681.9 kg/h · 5.89σ · 10 px (7×7) / 12 conn. > 3σ",
+            "summary": "Real methane plume co-located 5.17 min after Tanager-1 (951 m crosswind from B across a -1.53σ valley), omitted from PLM v002. Empirical scene-wide null across 1,744,755 valid 7×7 windows (dx=0.31, dy=0.30 autocorr, SNR_MAD=0.685): p_emp = 4.28×10⁻⁴ (9-trial p = 3.85×10⁻³; replacing v0.1.0's invalid i.i.d. binomial). Q/U = 79.6 g/m; 7 fainter plumes sit below the 280.1 ppm·m floor.",
             "tag": "STRONG EVIDENCE",
             "next_step": "LP DAAC / Earthdata Forum report",
         },
@@ -227,8 +253,8 @@ def main() -> None:
             "id": "ngc253-csc22",
             "title": "NGC 253 Unlinked Flare in CSC 2.2",
             "archive": "Chandra Source Catalog 2.2 (ObsID 20343)",
-            "metric": "2CXO J004734.2-251703 · p = 9.47e-40",
-            "summary": "5.5x hard X-ray surge (91.2% >= 2 keV, 133 unique pixels) from a known vi_inter=8 variable whose ObsID 20343 is unlinked from all 4 CSC 2.2 stacks (leaving vi_intra=2).",
+            "metric": "2CXO J004734.2-251703 · χ² p = 9.46×10⁻⁴⁰",
+            "summary": "5.5x hard X-ray surge (91.2% >= 2 keV, 133 unique pixels; 19-bin χ²=234.90, p_binom=3.94×10⁻²³, p_fwer=1.81×10⁻¹³) from a known vi_inter=8 variable whose ObsID 20343 is unlinked from all 4 CSC 2.2 stacks (leaving vi_intra=2).",
             "tag": "STRONG EVIDENCE",
             "next_step": "CXC completeness ticket",
         },
@@ -256,6 +282,15 @@ def main() -> None:
         "n_bits_refuted": sum(1 for r in census if r["status"] == "refuted_3sig" and r["bits_49_54_55"]),
         "n_epoch_valid": kf_raw["summary"]["tot_valid"],
         "n_epoch_total": kf_raw["summary"]["tot_epochs"],
+        "n_rv_used_3": kf_raw["summary"]["rv_used_3_count"],
+        "n_fixw_ge_5sig": kf_raw["summary"]["rej_fixw_ge_5sig"],
+        "n_fixw_ge_11sig": kf_raw["summary"]["rej_fixw_ge_11sig"],
+        "n_free_ge_5sig": kf_raw["summary"]["rej_free_ge_5sig"],
+        "n_free_ge_11sig": kf_raw["summary"]["rej_free_ge_11sig"],
+        "n_exact_ge_11sig": kf_raw["summary"]["rej_exact_ge_11sig"],
+        "n_exact180_ge_11sig": kf_raw["summary"]["rej_exact180_ge_11sig"],
+        "max_ls_dchi2_4x": kf_raw["summary"]["max_ls_dchi2_4x"],
+        "ls_fap_24star": kf_raw["summary"]["ls_fap_24star"],
         "n_dr3_flat": sum(1 for r in h1u["dr3_vs_dr4_24"] if r["dr3_rv_p"] is not None and r["dr3_rv_p"] > 0.05),
         "n_dr3_nss": len(h1u["dr3_nss_hits"]),
         "cdn_regions": len(region_map),
@@ -277,7 +312,7 @@ def main() -> None:
     dump("cdn_region_map.json", region_map)
 
     # Also emit machine-readable CSV of the 31 nominal / 24 3-sigma rows
-    cols = ["source_id", "alias", "gaia_ec_id", "sol_type", "status", "period_d", "ecc", "inc_deg", "inc_err_deg", "m1_msun", "m2_mjup", "m2_lo_mjup", "sig", "n_rv", "rv_amp_ms", "rv_p", "two_k1_3sig_ms", "snr_3sig", "k1_strict", "k1_gold", "dr3_rv_p", "epoch_k_fit_ms", "epoch_sig_k_ms", "epoch_k_3sig_ul_ms", "epoch_rej_sigma", "epoch_max_gap", "epoch_region"]
+    cols = ["source_id", "alias", "gaia_ec_id", "sol_type", "status", "period_d", "ecc", "arg_periastron_deg", "inc_deg", "inc_err_deg", "m1_msun", "m2_mjup", "m2_lo_mjup", "sig", "rv_used", "n_rv", "rv_amp_ms", "rv_p", "two_k1_3sig_ms", "snr_3sig", "k1_strict", "k1_gold", "dr3_rv_p", "epoch_k_fit_kep_ms", "epoch_sig_k_kep_ms", "epoch_rej_sigma_fixw", "epoch_rej_sigma_exact_t0w", "epoch_rej_sigma_free", "epoch_rej_sigma_sin", "epoch_ls_max_dchi2", "epoch_max_gap", "epoch_region"]
     for dst in (DATA / "dr4_31_flagged.csv", WEB_DATA / "dr4_31_flagged.csv"):
         with dst.open("w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=cols)

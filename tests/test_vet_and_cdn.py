@@ -106,6 +106,24 @@ class TestGaiaDR4RVVet(unittest.TestCase):
             a = json.loads((DATA / name).read_text(encoding="utf-8"))
             b = json.loads((REPO / "web" / "data" / name).read_text(encoding="utf-8"))
             self.assertEqual(a, b, f"web/data/{name} drifted from data/{name}")
+        csv_a = (DATA / "dr4_31_flagged.csv").read_text(encoding="utf-8")
+        csv_b = (REPO / "web" / "data" / "dr4_31_flagged.csv").read_text(encoding="utf-8")
+        self.assertEqual(csv_a, csv_b, "web/data/dr4_31_flagged.csv drifted from data/dr4_31_flagged.csv")
+
+    def test_v011_eccentric_keplerian_and_rv_used_regression(self) -> None:
+        s = json.loads((DATA / "summary.json").read_text(encoding="utf-8"))
+        self.assertEqual(s["n_rv_used_3"], 24)
+        self.assertEqual(s["n_fixw_ge_5sig"], 24)
+        self.assertEqual(s["n_free_ge_5sig"], 23)
+        self.assertGreaterEqual(s["max_ls_dchi2_4x"], 23.0)
+        census = {r["source_id"]: r for r in json.loads((DATA / "dr4_346_census.json").read_text(encoding="utf-8"))}
+        # HD 31560 is #1 under real DR4 omega and unconstrained free-omega
+        self.assertGreater(census["4879850208590379904"]["epoch_rej_sigma_fixw"], census["5038817840251308288"]["epoch_rej_sigma_fixw"])
+        # 1630671234001136128 stays refuted at real DR4 omega (72.0 deg) but dips <3s if omega is freed
+        self.assertGreater(census["1630671234001136128"]["epoch_rej_sigma_fixw"], 9.0)
+        self.assertLess(census["1630671234001136128"]["epoch_rej_sigma_free"], 3.0)
+        # No dead skydex github URL remains in dataset
+        self.assertNotIn("skydex/findings", json.dumps(census))
 
 
 if __name__ == "__main__":

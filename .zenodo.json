@@ -1,6 +1,7 @@
 {
   "title": "gaia-dr4-rv-vet: Deterministic RV Self-Consistency Veto & ESA CDN Parquet Locator for Gaia DR4",
-  "description": "Reproducible audit of 346 short-period (P < 200 d) substellar (M2 < 0.08 Msun) Gaia DR4 astrometric orbits against all_source_rvs summaries and 890 real RvsEpochParametersSingle epoch radial velocities streamed from ESA's Parquet CDN via DuckDB.",
+  "version": "0.1.1",
+  "description": "Reproducible audit of 346 short-period (P < 200 d) substellar (M2 < 0.08 Msun) Gaia DR4 astrometric orbits against all_source_rvs summaries and 890 real RvsEpochParametersSingle epoch radial velocities streamed from ESA's Parquet CDN via DuckDB. v0.1.1 adds 3-tier eccentric Keplerian fits using real DR4 arg_periastron/t_periastron/rv_used, 4x-oversampled Lomb-Scargle, empirical EMIT spatial-null p-values, and updated skydex.org prior-art link.",
   "upload_type": "software",
   "access_right": "open",
   "license": "MIT",

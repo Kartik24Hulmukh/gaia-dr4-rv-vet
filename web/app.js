@@ -3,12 +3,12 @@
 const CDN_BASE = "https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/";
 const ESA_TAP = "https://gea.esac.esa.int/tap-server/tap/sync";
 const ANCHORS = [
-  "5038817840251308288", // HD 9540
-  "4879850208590379904", // HD 31560
+  "4879850208590379904", // HD 31560 (#1 fixed-omega & free-omega)
+  "5038817840251308288", // HD 9540 (#2, e=0.662)
   "1491634483976350720", // TOI-1416
   "31251045334952960",   // HIP 14614
   "2359289449102200192", // HIP 4801
-  "250437691903701760",  // Gaia-ASOI-06699
+  "1630671234001136128", // High-e phase-gap audit showcase (e=0.766)
 ];
 
 const state = {
@@ -100,7 +100,28 @@ function locateRegion(sidStr) {
 function keplerK1Ms(periodD, m1, m2, ecc, sinI) {
   const m2Jup = m2 * 1047.56;
   const eFac = Math.sqrt(Math.max(1 - ecc * ecc, 1e-6));
-  return 28.4329 * Math.pow(periodD / 365.25, -1 / 3) * (m2Jup * Math.abs(sinI)) * Math.pow(m1 + m2, -2 / 3) / eFac;
+  return 28.4144 * Math.pow(periodD / 365.25, -1 / 3) * (m2Jup * Math.abs(sinI)) * Math.pow(m1 + m2, -2 / 3) / eFac;
+}
+
+function solveKepler(meanAnomaly, ecc) {
+  const e = Math.max(0, Math.min(ecc, 0.999));
+  let M = meanAnomaly % (2 * Math.PI);
+  if (M < 0) M += 2 * Math.PI;
+  let E = M;
+  for (let i = 0; i < 20; i++) {
+    const step = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    E -= step;
+    if (Math.abs(step) < 1e-10) break;
+  }
+  return E;
+}
+
+function keplerRvMs(phase, kMs, ecc, omegaDeg, f0 = 0) {
+  const e = Math.max(0, Math.min(ecc || 0, 0.999));
+  const E = solveKepler(2 * Math.PI * (phase - f0), e);
+  const nu = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(0.5 * E), Math.sqrt(1 - e) * Math.cos(0.5 * E));
+  const om = ((omegaDeg || 0) * Math.PI) / 180;
+  return kMs * (Math.cos(nu + om) + e * Math.cos(om));
 }
 
 function minSinI3Sig(inc, err) {
@@ -149,7 +170,16 @@ function renderPhasePlot(rec) {
 
   const ep = state.epochs[rec.source_id];
   const kCurve = state.useNominalCurve ? rec.two_k1_nom_ms / 2 : rec.two_k1_3sig_ms / 2;
-  const yMax = Math.max(kCurve * 1.24, rec.rv_amp_ms * 0.9, 500);
+  const eccCurve = ep ? (ep.ecc || 0) : (rec.ecc || 0);
+  const omCurve = ep ? (ep.arg_periastron_deg || 0) : (rec.arg_periastron_deg || 0);
+  const f0Curve = ep ? (ep.fixw_best_f0 || 0) : 0;
+  const curveVals = [];
+  for (let i = 0; i <= 200; i++) {
+    const ph = i / 200;
+    curveVals.push([ph, keplerRvMs(ph, kCurve, eccCurve, omCurve, f0Curve)]);
+  }
+  const peakCurve = Math.max(...curveVals.map((p) => Math.abs(p[1])), kCurve);
+  const yMax = Math.max(peakCurve * 1.24, rec.rv_amp_ms * 0.9, 500);
   const sx = (ph) => pad.l + ph * iw;
   const sy = (rvMs) => pad.t + ih * (0.5 - rvMs / (2 * yMax));
 
@@ -168,19 +198,14 @@ function renderPhasePlot(rec) {
     svg.append(lbl);
   });
 
-  // Predicted sine curve (worst-case K1_3sig or nominal K1_nom)
-  const pts = [];
-  for (let i = 0; i <= 140; i++) {
-    const ph = i / 140;
-    const val = kCurve * Math.sin(2 * Math.PI * ph);
-    pts.push(`${sx(ph).toFixed(1)},${sy(val).toFixed(1)}`);
-  }
+  // True eccentric Keplerian curve using real DR4 arg_periastron
+  const pts = curveVals.map(([ph, val]) => `${sx(ph).toFixed(1)},${sy(val).toFixed(1)}`);
   svg.append(svgEl("polyline", { fill: "none", stroke: "#ef4444", "stroke-width": 2, "stroke-dasharray": "6 4", points: pts.join(" ") }));
 
   if (ep && ep.pts.length > 0) {
     const t0 = ep.pts[0][0];
     const P = ep.period_d;
-    const gamma = ep.gamma_kms;
+    const gamma = ep.fixw_gamma_kms !== undefined ? ep.fixw_gamma_kms : ep.gamma_kms;
     ep.pts.forEach(([t, rv, err, valid]) => {
       const ph = (((t - t0) / P) % 1 + 1) % 1;
       const dy = (rv - gamma) * 1000;
@@ -233,8 +258,8 @@ function selectStar(rec, updateShard = true) {
     ["Inclination i ± σ_i", `${fmtNum(rec.inc_deg, 1)}° ± ${fmtNum(rec.inc_err_deg, 1)}°`],
     ["DR4 RVS p_const / n", `${fmtNum(rec.rv_p, 3)} / ${rec.n_rv}`],
     ["DR3 p_const / RUWE", rec.dr3_rv_p !== null && rec.dr3_rv_p !== undefined ? `${fmtNum(rec.dr3_rv_p, 3)} / ${fmtNum(rec.dr3_ruwe, 2)}` : "not queried"],
-    ["Epoch K_fit (3σ UL)", rec.epoch_k_fit_ms !== null && rec.epoch_k_fit_ms !== undefined ? `${fmtNum(rec.epoch_k_fit_ms, 0)}±${fmtNum(rec.epoch_sig_k_ms, 0)} (${fmtNum(rec.epoch_k_3sig_ul_ms, 0)})` : "stream via DuckDB"],
-    ["Phase gap / G_RVS", rec.epoch_max_gap !== null && rec.epoch_max_gap !== undefined ? `${fmtNum(rec.epoch_max_gap, 2)} / ${fmtNum(rec.grvs_mag, 2)} mag` : "—"],
+    ["Keplerian K_fit / rv_used", rec.epoch_k_fit_kep_ms !== null && rec.epoch_k_fit_kep_ms !== undefined ? `${fmtNum(rec.epoch_k_fit_kep_ms, 0)}±${fmtNum(rec.epoch_sig_k_kep_ms, 0)} m/s · rv_used=${rec.rv_used}` : "stream via DuckDB"],
+    ["3-tier σ (fixω / ex / free)", rec.epoch_rej_sigma_fixw !== null && rec.epoch_rej_sigma_fixw !== undefined ? `${fmtNum(rec.epoch_rej_sigma_fixw, 1)} / ${fmtNum(rec.epoch_rej_sigma_exact_t0w, 1)} / ${fmtNum(rec.epoch_rej_sigma_free, 1)}σ` : "—"],
   ];
   const kvGrid = $("#kv-grid");
   kvGrid.replaceChildren(...kvs.map(([k, v]) => el("div", { class: "kv-item" }, [el("div", { class: "kv-k", text: k }), el("div", { class: "kv-v", text: v })])));
@@ -462,7 +487,7 @@ async function queryLiveESA(rawId) {
   btn.disabled = true;
   btn.textContent = "Querying ESA…";
   showStatus(`Querying gea.esac.esa.int live for DR4 ${clean}…`);
-  const adql = `SELECT TOP 1 o.source_id, o.solution_type, o.period, o.eccentricity, o.inclination, o.inclination_error, o.significance, m.m1, m.m2, m.m2_lower, r.rv_nb_transits, r.rv_amplitude_robust, r.rv_mean_of_errors_robust, r.rv_chisq_pvalue, r.rv_time_duration FROM gaiadr4.nss_two_body_orbit o JOIN gaiadr4.nss_masses m ON o.source_id=m.source_id JOIN gaiadr4.all_source_rvs r ON o.source_id=r.source_id WHERE o.source_id=${clean} AND o.solution_type LIKE 'Orbital%' ORDER BY o.significance DESC`;
+  const adql = `SELECT TOP 1 o.source_id, o.solution_type, o.period, o.eccentricity, o.arg_periastron, o.inclination, o.inclination_error, o.rv_used, o.significance, m.m1, m.m2, m.m2_lower, r.rv_nb_transits, r.rv_amplitude_robust, r.rv_mean_of_errors_robust, r.rv_chisq_pvalue, r.rv_time_duration FROM gaiadr4.nss_two_body_orbit o JOIN gaiadr4.nss_masses m ON o.source_id=m.source_id JOIN gaiadr4.all_source_rvs r ON o.source_id=r.source_id WHERE o.source_id=${clean} AND o.solution_type LIKE 'Orbital%' ORDER BY o.significance DESC`;
   try {
     const url = `${ESA_TAP}?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=${encodeURIComponent(adql)}`;
     const resp = await fetch(url);
@@ -477,7 +502,10 @@ async function queryLiveESA(rawId) {
     const cols = j.metadata.map((m) => m.name);
     const row = Object.fromEntries(cols.map((c, i) => [c, j.data[0][i]]));
     const pD = Number(row.period), ecc = Number(row.eccentricity || 0), inc = Number(row.inclination || 90), iErr = Number(row.inclination_error || 0);
-    const m1 = Number(row.m1), m2 = Number(row.m2), m2Lo = Number(row.m2_lower || m2), nRv = Number(row.rv_nb_transits || 0);
+    if (row.m2_lower === null || row.m2_lower === undefined || row.m2_lower === "") {
+      throw new Error("m2_lower is null in gaiadr4.nss_masses; conservative lower-mass veto requires non-null m2_lower.");
+    }
+    const m1 = Number(row.m1), m2 = Number(row.m2), m2Lo = Number(row.m2_lower), nRv = Number(row.rv_nb_transits || 0);
     const rvAmp = Number(row.rv_amplitude_robust || 0) * 1000, rvErr = Number(row.rv_mean_of_errors_robust || 0) * 1000;
     const rvP = Number(row.rv_chisq_pvalue || 0), rvDur = Number(row.rv_time_duration || 0);
     const s3 = minSinI3Sig(inc, iErr);
@@ -645,8 +673,8 @@ async function init() {
   ])));
 
   // Initial render
-  const hd9540 = state.census.find((x) => x.source_id === "5038817840251308288") || state.census[0];
-  selectStar(hd9540);
+  const hd31560 = state.census.find((x) => x.source_id === "4879850208590379904") || state.census[0];
+  selectStar(hd31560);
   renderScatter();
   renderTiers();
   renderTable();
