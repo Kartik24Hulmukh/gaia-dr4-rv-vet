@@ -18,6 +18,7 @@ from gaia_dr4_rv_vet.vet import (  # noqa: E402
     M_SUN_OVER_M_JUP,
     kepler_k1_ms,
     min_abs_sin_i_3sigma,
+    vet_orbit,
 )
 
 SRC = REPO.parent / "raw_hunt_data"
@@ -50,7 +51,6 @@ def main() -> None:
     DOCS_ASSETS.mkdir(parents=True, exist_ok=True)
 
     raw346 = json.loads((SRC / "hunt1p_all_346_dr4_substellar.json").read_text(encoding="utf-8"))
-    h1n = json.loads((SRC / "hunt1n_31_dr4_3sigma_inc_stress_test.json").read_text(encoding="utf-8"))
     h1u = json.loads((SRC / "hunt1u_dr3_ground_and_mirrors.json").read_text(encoding="utf-8"))
     h1v = json.loads((SRC / "hunt1v_grvs_and_vizier_cfa.json").read_text(encoding="utf-8"))
     h1ab = json.loads((SRC / "hunt1ab_dr4_24_full_cov_best_sig.json").read_text(encoding="utf-8"))
@@ -58,8 +58,6 @@ def main() -> None:
     kf_raw = json.loads((SRC / "hunt1z_epoch_rv_kepler_fits.json").read_text(encoding="utf-8"))
     cov_raw = json.loads((SRC / "v012_cov_stress_test_24.json").read_text(encoding="utf-8"))
 
-    by31 = {str(r["sid"]): r for r in h1n["results"]}
-    surv24_set = {str(r["sid"]) for r in h1n["results"] if r["survives_3sig_inc"]}
     dr3_map = {str(r["sid"]): r for r in h1u["dr3_vs_dr4_24"]}
     grvs_map = {str(r["source_id"]): float(r["external_apparent_grvs"]) for r in h1v["grvs_24"] if r.get("external_apparent_grvs")}
     fit_map = {str(r["sid"]): r for r in kf_raw["fits"]}
@@ -98,16 +96,21 @@ def main() -> None:
         k1_3s = k1_ms(p_d, m1, m2_lo, e, sini_3s)
         snr_nom = (k1_nom / math.sqrt(2.0)) * math.sqrt(n_rv) / max(rv_err, 50.0)
         snr_3s = (k1_3s / math.sqrt(2.0)) * math.sqrt(n_rv) / max(rv_err, 50.0)
-        if sid in surv24_set:
-            cat = "refuted_3sig"
-        elif sid in by31:
-            cat = "nominal_only"
-        elif sini_3s == 0.0:
-            cat = "face_on_unconstrained"
-        elif rv_p > 0.05:
-            cat = "rv_const_unflagged"
-        else:
-            cat = "rv_variable"
+        v_res = vet_orbit(
+            source_id=sid,
+            period_d=p_d,
+            ecc=e,
+            inc_deg=inc,
+            inc_err_deg=i_err,
+            m1_msun=m1,
+            m2_lower_msun=m2_lo,
+            n_rv=n_rv,
+            rv_amp_robust_kms=rv_amp / 1000.0,
+            rv_mean_err_robust_kms=rv_err / 1000.0,
+            rv_chisq_pvalue=rv_p,
+            rv_time_duration_d=rv_dur,
+        )
+        cat = v_res.status
         al = ALIASES.get(sid, {})
         fm = fit_map.get(sid, {})
         cm = cov_map.get(sid, {})
@@ -170,6 +173,7 @@ def main() -> None:
             "epoch_region": ep_raw["stars"][sid]["region_tag"] if sid in ep_raw["stars"] else None,
             "cov_min_dchi2_dm3_roche": cm.get("min_dchi2_dm3_roche"),
             "cov_min_sigma_dm3_roche": cm.get("min_sigma_dm3_roche"),
+            "cov_space": cm.get("cov_space"),
             "cov_best_dm": cm.get("best_dm"),
             "cov_best_ecc": cm.get("best_ecc"),
             "cov_e_max_2rstar": cm.get("e_max_2rstar"),
@@ -242,7 +246,7 @@ def main() -> None:
     # 4. Killed / corrected hypotheses ledger ("Inconclusive evidence stays inconclusive.")
     killed = [
         {"candidate": "HD 9540 'AAT 10.4 m/s' corroboration (v0.1.0–v0.1.1)", "looked_like": "Independent ground-based RV corroboration for HD 9540", "killed_by": "Misattributed in Jenkins et al. (2006MNRAS.372..163J, p. 171): the 10.4 m/s Butler et al. (2001) RMS belongs to HD 17051 (ι Hor), NOT HD 9540 (Table 2 only, log R'_HK = -4.49). Removed in v0.1.2."},
-        {"candidate": "Universal '≥6.2σ refuted' wording across all 24 DR4 orbits (v0.1.1)", "looked_like": "Every one of 24 orbits unconditionally ruled out at ≥6.2σ", "killed_by": "m2_lower is ESA's 16th percentile (1σ, not 3σ), and full DR4 correlated orbital uncertainty + ω↔ω+180° twin + r_p≥2R* allows 3/24 (3804464717784239488 Δχ²=-7.79, 210975940407741312 Δχ²=3.14, 679518806105902720 Δχ²=4.10) below Δχ²=9 and 13/24 below Δχ²=25 via sparse eccentric periastron hiding. Only 11/24 remain ≥5σ everywhere inside d_M≤3.0."},
+        {"candidate": "Universal '≥6.2σ refuted' wording across all 24 DR4 orbits (v0.1.1)", "looked_like": "Every one of 24 orbits unconditionally ruled out at ≥6.2σ", "killed_by": "m2_lower is ESA's 16th percentile (1σ, not 3σ), and exact DR4 native correlated uncertainty (8D Thiele-Innes for non-circular OrbitalAlternative, 7D/5D Campbell otherwise) + ω↔ω+180° twin + r_p≥2R* lets 7/24 dip below Δχ²=9 (face-on TI shifts like 1454399316541848576 Δχ²≤-1.69, 1538570814298529664 ≤-5.28, 531542648596241792 ≤-1.44; and eccentric periastron hiding like 3804464717784239488 ≤-7.82, 679518806105902720 ≤2.38, 250437691903701760 ≤2.68, TOI-1416 ≤8.72) and 13/24 dip below Δχ²=25. Across sampled points, 11/24 remain ≥25 (optimizer upper bounds on true global min Δχ²)."},
         {"candidate": "Korpezhe tan-...-AI plume corroboration", "looked_like": "Second omitted EMIT methane plume", "killed_by": "Withdrawn in v0.1.2: local50 = 178/10,031 (0.0177) with 0/3 pixel overlap. tan-...-C remains strictly a processing-review candidate (local50 = 57/10,080 = 0.0057)."},
         {"candidate": "M33 ObsID 6376 (500 s, 6/6 cts)", "looked_like": "Unreported fast X-ray transient (pf = 1.02e-4)", "killed_by": "1 unique chip pixel (422, 920), 6 consecutive frames, all grade=6, monotonic decay 3,200 -> 734 eV (cosmic-ray afterglow)."},
         {"candidate": "NGC 253 ObsID 20343 (500 s, 6/8 cts)", "looked_like": "Unreported fast X-ray transient (pf = 1.52e-4)", "killed_by": "1 unique chip pixel (295, 742), 6 consecutive frames, all grade=6, monotonic decay 2,332 -> 769 eV (cosmic-ray afterglow)."},
@@ -328,6 +332,7 @@ def main() -> None:
         "n_cov_dm3_roche_lt9": sum(1 for r in cov_raw if r["min_dchi2_dm3_roche"] < 9.0),
         "n_cov_dm3_roche_lt25": sum(1 for r in cov_raw if r["min_dchi2_dm3_roche"] < 25.0),
         "n_cov_dm3_roche_ge25": sum(1 for r in cov_raw if r["min_dchi2_dm3_roche"] >= 25.0),
+        "cov_stress_method": "Native DR4 correlation-scaled space (TI_8D for 17 non-circular OrbitalAlternative; Campbell_5D_circ_free_phase/Campbell_7D/Campbell_5D_circ otherwise), d_M<=3.0, r_p>=2R*. Values are optimizer upper bounds on true global min Δχ².",
         "max_ls_dchi2_4x": ls_peak["ls_max_dchi2"],
         "ls_peak_sid": ls_peak["sid"],
         "ls_peak_p_d": ls_peak["ls_best_P_d"],
@@ -335,7 +340,7 @@ def main() -> None:
         "ls_peak_chi2_red_const": ls_peak["chi2_red_const"],
         "ls_fap_1star_analytic_approx": ls_peak["ls_fap_1star"],
         "ls_fap_24star": kf_raw["summary"]["ls_fap_24star"],
-        "ls_fap_note": "Analytic exponential/Baluev approximation (HD 9540 MC check: single-star 0.0497 / 24-star family 0.5527).",
+        "ls_fap_note": "Analytic exponential approximation (not full Baluev; HD 9540 MC check: single-star 0.0497 / 24-star family 0.5527).",
         "n_dr3_flat": sum(1 for r in h1u["dr3_vs_dr4_24"] if r["dr3_rv_p"] is not None and r["dr3_rv_p"] > 0.05),
         "n_dr3_nss": len(h1u["dr3_nss_hits"]),
         "cdn_regions": len(region_map),
@@ -364,7 +369,7 @@ def main() -> None:
         "sig", "rv_used", "n_rv", "rv_amp_ms", "rv_p", "two_k1_3sig_ms", "snr_3sig",
         "k1_strict", "k1_gold", "dr3_rv_p", "epoch_k_fit_kep_ms", "epoch_sig_k_kep_ms",
         "epoch_rej_sigma_fixw", "epoch_rej_sigma_exact_t0w", "epoch_rej_sigma_free",
-        "epoch_rej_sigma_sin", "cov_r_star_rsun", "cov_e_max_2rstar",
+        "epoch_rej_sigma_sin", "cov_space", "cov_r_star_rsun", "cov_e_max_2rstar",
         "cov_min_dchi2_dm3_roche", "cov_min_sigma_dm3_roche", "cov_best_dm", "cov_best_ecc",
         "epoch_ls_max_dchi2", "epoch_max_gap", "epoch_region",
     ]

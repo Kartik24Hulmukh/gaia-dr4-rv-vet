@@ -7,7 +7,7 @@
   {
     "candidate": "Universal '≥6.2σ refuted' wording across all 24 DR4 orbits (v0.1.1)",
     "looked_like": "Every one of 24 orbits unconditionally ruled out at ≥6.2σ",
-    "killed_by": "m2_lower is ESA's 16th percentile (1σ, not 3σ), and full DR4 correlated orbital uncertainty + ω↔ω+180° twin + r_p≥2R* allows 3/24 (3804464717784239488 Δχ²=-7.79, 210975940407741312 Δχ²=3.14, 679518806105902720 Δχ²=4.10) below Δχ²=9 and 13/24 below Δχ²=25 via sparse eccentric periastron hiding. Only 11/24 remain ≥5σ everywhere inside d_M≤3.0."
+    "killed_by": "m2_lower is ESA's 16th percentile (1σ, not 3σ), and exact DR4 native correlated uncertainty (8D Thiele-Innes for non-circular OrbitalAlternative, 7D/5D Campbell otherwise) + ω↔ω+180° twin + r_p≥2R* lets 7/24 dip below Δχ²=9 (face-on TI shifts like 1454399316541848576 Δχ²≤-1.69, 1538570814298529664 ≤-5.28, 531542648596241792 ≤-1.44; and eccentric periastron hiding like 3804464717784239488 ≤-7.82, 679518806105902720 ≤2.38, 250437691903701760 ≤2.68, TOI-1416 ≤8.72) and 13/24 dip below Δχ²=25. Across sampled points, 11/24 remain ≥25 (optimizer upper bounds on true global min Δχ²)."
   },
   {
     "candidate": "Korpezhe tan-...-AI plume corroboration",

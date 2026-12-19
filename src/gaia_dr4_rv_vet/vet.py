@@ -10,7 +10,7 @@ GM_JUP_M3_S2 = 1.2668653e17
 AU_M = 1.495978707e11
 R_SUN_M = 6.957e8
 SEC_PER_JULIAN_YEAR = 365.25 * 86400.0
-M_SUN_OVER_M_JUP = GM_SUN_M3_S2 / GM_JUP_M3_S2  # 1047.5655146858525
+M_SUN_OVER_M_JUP = GM_SUN_M3_S2 / GM_JUP_M3_S2  # 1047.5655146604772
 # K1 prefactor for (P / 365.25 d)^(-1/3) * (m2 / M_Jup) * |sin i| * ((m1 + m2) / M_sun)^(-2/3) / sqrt(1 - e^2)
 K1_PREFACTOR_MS = (
     ((2.0 * math.pi / SEC_PER_JULIAN_YEAR) ** (1.0 / 3.0))

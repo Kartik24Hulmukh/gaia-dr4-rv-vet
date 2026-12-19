@@ -26,24 +26,24 @@ Running a 4-condition consistency veto against `gaiadr4.all_source_rvs` across *
   - **Exact DR4 `(T₀, ω)` / `(T₀, ω+180°)`:** `24/24 ≥ 8.00σ` (`20–21/24 ≥ 11σ`)
   - **Published DR4 `arg_periastron`, floating `T₀`:** `24/24 ≥ 6.22σ` (`16/24 ≥ 11σ`)
   - **Unconstrained free-`(T₀, ω)`:** `23/24 ≥ 5.65σ` (`14/24 ≥ 11σ`; `1630671234001136128`, `e = 0.766`, drops to `2.86σ`)
-- **Correlated-covariance + Roche-cap (`r_p ≥ 2 R_*`) stress test (`data/dr4_24_cov_stress.json`):** Unpacking DR4's exact column-major upper-triangle `correlations` vector (`OrbitalAlternative` `n=17`, `clen=136`, TI↔Campbell Jacobian verified to `2.07×10⁻⁷`; `Orbital` `n=12`, `clen=66`), checking both `ω` and `ω+180°`, and enforcing `r_p ≥ 2 R_*` (DR3 `radius_flame` for 22/24; CMD estimates for `HIP 4801` `11.7 R_sun` and `250437691903701760` `0.70 R_sun`) inside `d_M ≤ 3.0`:
-  - **`11 / 24`** remain strongly discrepant (**`Δχ² ≥ 25`, `≥5.0σ`**) everywhere sampled inside `d_M ≤ 3.0` (`HD 31560`: **`≥125.0σ`**; `HD 9540`: **`≥66.5σ`**; `HIP 4801`: **`≥23.6σ`**; `HIP 14614`: **`≥16.3σ`**).
-  - **`13 / 24`** dip below `Δχ² = 25` (`<5.0σ`) via correlated `(P, t_p, e, ω, a₀, ϖ, i)` shifts, including `TOI-1416` (`Δχ² = 11.00`, `3.32σ`).
-  - **`3 / 24`** drop below `Δχ² = 9` (`<3.0σ`) via **sparse eccentric periastron hiding** (physically allowed `r_p ≥ 2 R_*`): `3804464717784239488` (**`Δχ² = -7.79`** at `e=0.958`, `r_p=2.76 R_*`, `d_M=2.94`, `ω+180°` twin), `210975940407741312` (`Δχ² = 3.14`), and `679518806105902720` (`Δχ² = 4.10`). *(Linearized Gaussian covariance; Monte Carlo upper bounds on `min Δχ²`.)*
+- **Correlated-covariance + Roche-cap (`r_p ≥ 2 R_*`) stress test (`data/dr4_24_cov_stress.json`):** Unpacking DR4's exact column-major upper-triangle `correlations` vector in **native correlation-scaled coordinates** (`TI_8D` = `[ϖ, A, B, F, G, e, P, t_p]` for the 17 non-circular `OrbitalAlternative` rows; `Campbell_5D_circ_free_phase` for circular `6703413844099729408`; `Campbell_7D` / `Campbell_5D_circ` for `Orbital`), checking both `ω` and `ω+180°`, and enforcing `r_p ≥ 2 R_*` (DR3 `radius_flame` for 22/24; CMD estimates for `HIP 4801` `11.7 R_sun` and `250437691903701760` `0.70 R_sun`) inside `d_M ≤ 3.0` (reported values are **optimizer upper bounds** on the true global `min Δχ²`, with `best_u_std` saved for audit):
+  - **`11 / 24`** remain **`Δχ² ≥ 25` (`≥5.0σ`)** across all sampled points inside `d_M ≤ 3.0` (`HD 31560`: **`Δχ² ≤ 7,407`, `86.1σ`**; `HD 9540`: **`≤ 6,667`, `81.6σ`**; `HIP 4801`: **`≤ 531.3`, `23.0σ`**; `HIP 14614`: **`≤ 255.5`, `16.0σ`**).
+  - **`13 / 24`** dip below `Δχ² = 25` (`<5.0σ`), including **`7 / 24` below `Δχ² = 9` (`<3.0σ`)** via **face-on native Thiele–Innes shifts** (`1454399316541848576`: **`Δχ² ≤ -1.69`**, `i=1.9°`, `d_M=2.40–2.96`; `1538570814298529664`: **`≤ -5.28`**, `i=5.0°`; `531542648596241792`: **`≤ -1.44`**, `i=2.4°`) or **sparse eccentric periastron hiding** (`3804464717784239488`: **`≤ -7.82`** at `e=0.970`, `r_p=2.00 R_*`, `ω+180°`; `679518806105902720`: **`≤ 2.38`**; `250437691903701760`: **`≤ 2.68`**; `TOI-1416`: **`≤ 8.72`**, `2.95σ`). *(All 24 `min Δχ²` values are optimizer upper bounds; full nonlinear MCMC could dip lower — e.g., linearized Campbell previously hit `4,422` on `HD 9540`, `3.14` on `210975940407741312`, and `9.18` on `527390549088293760`.)*
 - **22 / 24 (91.7%)** were already RV-constant (`p > 0.05`) in **Gaia DR3** (`0 / 24` DR3 `nss_two_body_orbit` hits; exceptions `1630671234001136128` `p=0.0047` and `HIP 15255` `p=0.0277`).
 
 *(See [`CHANGELOG.md`](CHANGELOG.md) for both the `v0.1.1` self-audit erratum and `v0.1.2` fixes crediting **GPT 6.3 Astra Persistent**'s Dec 19, 2026 independent adversarial audit.)*
 
 ### Anchor stars
 
-| Star (`DR4 source_id`) | Solution (`e`, `ω`) | `P` (d) | Pt-est `fixω / ex / free` | Cov `min Δχ²` (`d_M≤3, 2R_*`) | Independent Context |
+| Star (`DR4 source_id`) | Solution (`e`, `ω`) | `P` (d) | Pt-est `fixω / ex / free` | Native Cov `min Δχ²` (`≤` opt bound) | Independent Context |
 | --- | --- | ---: | --- | --- | --- |
-| **HD 31560 / HIP 22907** (`4879850208590379904`, `strict`) | `OrbitalAlt` (`0.231`, `67.0°`) | `1.58` | `183.1 / 184.2 / 176.5σ` | **`15,631` (`125.0σ`)** | DR3 `p=0.132`; HIRES/HARPS `K ≤ 8.75 m/s` (Mulay, Dec 10, 2026) |
-| **HD 9540 / HIP 7235** (`5038817840251308288`) | `OrbitalAlt` (`0.662`, `7.3°`) | `4.55` | `103.5 / 174.9 / 100.0σ` | **`4,422` (`66.5σ`)** | DR3 `p=0.606` *(AAT `10.4 m/s` removed in `v0.1.2`; belongs to `HD 17051`)* |
-| **HIP 4801** (`2359289449102200192`, `K2/K3III`) | `Orbital` (`0.361`, `280.5°`) | `51.32` | `33.2 / 40.8 / 31.2σ` | **`555.9` (`23.6σ`)** | DR3 `p=0.602`, `RUWE=0.966` (`R_* ≈ 11.7 R_sun`) |
-| **HIP 14614** (`31251045334952960`) | `Orbital` (`0.235`, `128.0°`) | `29.22` | `39.1 / 44.0 / 36.6σ` | **`264.7` (`16.3σ`)** | DR3 `p=0.201`, `RUWE=0.789` |
-| **TOI-1416 / HIP 70705** (`1491634483976350720`, `EC`) | `Orbital` (`0.359`, `325.5°`) | `12.50` | `18.6 / 19.4 / 17.2σ` | `11.00` (`3.32σ`) | HARPS-N `1.07 d` super-Earth `K=2.52 m/s` (Deeg+23; NASA EA) |
-| **DR4 `3804464717784239488`** (periastron-hiding showcase) | `OrbitalAlt` (`0.411`, `32.8°`) | `52.44` | `9.5 / 21.5 / 8.1σ` | **`-7.79` (`<1σ`)** | `e=0.958`, `r_p=2.76 R_*`, `ω+180°` twin (`e_max=0.970`) |
+| **HD 31560 / HIP 22907** (`4879850208590379904`, `strict`) | `OrbitalAlt` (`0.231`, `67.0°`) | `1.58` | `183.1 / 184.2 / 176.5σ` | **`≤7,407` (`86.1σ`)** | DR3 `p=0.132`; HIRES/HARPS `K ≤ 8.75 m/s` (Mulay, Dec 10, 2026) |
+| **HD 9540 / HIP 7235** (`5038817840251308288`) | `OrbitalAlt` (`0.662`, `7.3°`) | `4.55` | `103.5 / 174.9 / 100.0σ` | **`≤6,667` (`81.6σ`)** | DR3 `p=0.606` *(AAT `10.4 m/s` removed in `v0.1.2`; belongs to `HD 17051`)* |
+| **HIP 4801** (`2359289449102200192`, `K2/K3III`) | `Orbital` (`0.361`, `280.5°`) | `51.32` | `33.2 / 40.8 / 31.2σ` | **`≤531.3` (`23.0σ`)** | DR3 `p=0.602`, `RUWE=0.966` (`R_* ≈ 11.7 R_sun`) |
+| **HIP 14614** (`31251045334952960`) | `Orbital` (`0.235`, `128.0°`) | `29.22` | `39.1 / 44.0 / 36.6σ` | **`≤255.5` (`16.0σ`)** | DR3 `p=0.201`, `RUWE=0.789` |
+| **TOI-1416 / HIP 70705** (`1491634483976350720`, `EC`) | `Orbital` (`0.359`, `325.5°`) | `12.50` | `18.6 / 19.4 / 17.2σ` | **`≤8.72` (`2.95σ`)** | HARPS-N `1.07 d` super-Earth `K=2.52 m/s` (Deeg+23; NASA EA) |
+| **DR4 `3804464717784239488`** (periastron-hiding showcase) | `OrbitalAlt` (`0.411`, `32.8°`) | `52.44` | `9.5 / 21.5 / 8.1σ` | **`≤-7.82` (`<1σ`)** | `e=0.970`, `r_p=2.00 R_*`, `ω+180°` twin |
+| **DR4 `1454399316541848576`** (TI face-on showcase) | `OrbitalAlt` (`0.372`, `198.9°`) | `7.55` | `14.3 / 15.1 / 12.8σ` | **`≤-1.69` (`<1σ`)** | `i=1.9°`, `r_p=10.5 R_*`, `d_M=2.96` in native `TI_8D` |
 
 *(As of December 19, 2026: **0 hits** on ESA's `dr4-known-issues` page for this catalog-wide check.)*
 
@@ -85,7 +85,7 @@ python -m http.server -d web 8080
 Every flashy lead or prior error that failed audit is documented in `data/killed_hypotheses.json`:
 
 - **`HD 9540` AAT `10.4 m/s` corroboration** (`v0.1.0–v0.1.1`) → misattributed from `2006MNRAS.372..163J` p. 171 (`10.4 m/s` belongs to `HD 17051 / ι Hor`). Removed in `v0.1.2`.
-- **Universal `"≥6.2σ refuted"` wording** (`v0.1.1`) → `m2_lower` is 16th percentile (`1σ`), and correlated DR4 covariance lets `3/24` drop `<3σ` (`13/24 < 5σ`) via sparse eccentric periastron hiding.
+- **Universal `"≥6.2σ refuted"` wording** (`v0.1.1`) → `m2_lower` is 16th percentile (`1σ`), and native DR4 correlated covariance (`TI_8D` / `Campbell_7D` / `5D`) lets `7/24` drop `<3σ` (`13/24 < 5σ`) via face-on TI shifts or sparse eccentric periastron hiding.
 - **`Korpezhe tan-...-AI` corroboration** → withdrawn in `v0.1.2` (`local50 = 178/10,031 = 0.0177`, `0/3` pixel overlap).
 - **2 Chandra `500 s` "fast X-ray transients"** (`M33`, `NGC 253`) → 1-pixel, 6-consecutive-frame, `grade=6` monotonic-decay cosmic-ray afterglows.
 - **`Gaia-BHOI-072` "2019 X-ray turn-off"** → target sat off-chip (`min_dist = 61.7″`).

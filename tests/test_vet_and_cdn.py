@@ -186,7 +186,12 @@ const naiveCorrupt = naive.data.filter((r, i) => String(r[0]) !== ids[i]).length
 const safe = parseJsonBigIntSafe(rawJson);
 const safeBad = safe.data.filter((r, i) => r[0] !== ids[i]);
 if (safeBad.length !== 0) { console.error("CORRUPTED:", safeBad); process.exit(1); }
-// Verify floats, scientific notation, strings, and negative bigints
+// Verify floats, scientific notation, strings, root/negative bigints, and escaped quotes
+const rootBig = parseJsonBigIntSafe("5038817840251308288");
+const negRootBig = parseJsonBigIntSafe("-5038817840251308288");
+const escBig = parseJsonBigIntSafe('{"s":"a\\"b:5038817840251308288","f":0.12345678901234567,"id":5038817840251308288}');
+if (rootBig !== "5038817840251308288" || negRootBig !== "-5038817840251308288") { console.error("ROOT_BIGINT_FAIL", rootBig, negRootBig); process.exit(1); }
+if (escBig.s !== 'a"b:5038817840251308288' || escBig.f !== 0.12345678901234567 || escBig.id !== "5038817840251308288") { console.error("ESC_FAIL", escBig); process.exit(1); }
 if (safe.data[0][2] !== 1.5771152824688834) { console.error("FLOAT_CORRUPT", safe.data[0][2]); process.exit(1); }
 if (safe.data[0][3] !== 1.234567890123456e-5) { console.error("SCI_CORRUPT", safe.data[0][3]); process.exit(1); }
 if (safe.data[0][4] !== `label ${ids[0]} 0`) { console.error("STR_CORRUPT", safe.data[0][4]); process.exit(1); }
@@ -242,12 +247,26 @@ console.log(JSON.stringify({ naiveCorrupt, safeCorrupt: safeBad.length, k1, fit3
         cov = json.loads((DATA / "dr4_24_cov_stress.json").read_text(encoding="utf-8"))
         self.assertEqual(len(cov), 24)
         cmap = {r["source_id"]: r for r in cov}
-        self.assertEqual(sum(1 for r in cov if r["min_dchi2_dm3_roche"] < 9.0), 3)
+        self.assertEqual(sum(1 for r in cov if r["min_dchi2_dm3_roche"] < 9.0), 7)
         self.assertEqual(sum(1 for r in cov if r["min_dchi2_dm3_roche"] < 25.0), 13)
         self.assertEqual(sum(1 for r in cov if r["min_dchi2_dm3_roche"] >= 25.0), 11)
+        for r in cov:
+            self.assertIn("cov_space", r)
+            self.assertIn("best_u_std", r)
+            self.assertLessEqual(r["best_dm"], 3.005, r["source_id"])
         self.assertLess(cmap["3804464717784239488"]["min_dchi2_dm3_roche"], 0.0)
-        self.assertGreater(cmap["4879850208590379904"]["min_dchi2_dm3_roche"], 15000.0)
-        self.assertGreater(cmap["5038817840251308288"]["min_dchi2_dm3_roche"], 4000.0)
+        self.assertLess(cmap["1454399316541848576"]["min_dchi2_dm3_roche"], 0.0)
+        self.assertLess(cmap["1538570814298529664"]["min_dchi2_dm3_roche"], 0.0)
+        self.assertLess(cmap["531542648596241792"]["min_dchi2_dm3_roche"], 0.0)
+        self.assertLess(cmap["1491634483976350720"]["min_dchi2_dm3_roche"], 9.0)
+        self.assertGreater(cmap["4879850208590379904"]["min_dchi2_dm3_roche"], 7000.0)
+        self.assertLess(cmap["4879850208590379904"]["min_dchi2_dm3_roche"], 8000.0)
+        self.assertGreater(cmap["5038817840251308288"]["min_dchi2_dm3_roche"], 6000.0)
+        # Ensure inverted >= lower-bound claims on optimizer upper bounds are gone from active docs/UI
+        for rel in ("README.md", "web/index.html", "web/app.js", "paper/rnaas_draft.md", "launch/ESA_NASA_TICKETS.md", "launch/SHOW_HN_LINKEDIN_X.md"):
+            txt = (REPO / rel).read_text(encoding="utf-8")
+            for bad in ("≥125.0σ", "≥66.5σ", "≥86.1σ", "≥81.6σ", "everywhere inside d_M", "everywhere sampled"):
+                self.assertNotIn(bad, txt, f"Found inverted bound wording '{bad}' in {rel}")
 
         # No stale hardcoded K1 / mass-ratio constants in executable code
         for rel in ("src/gaia_dr4_rv_vet/vet.py", "scripts/build_bundle.py", "web/app.js"):
@@ -324,6 +343,49 @@ console.log(JSON.stringify({ naiveCorrupt, safeCorrupt: safeBad.length, k1, fit3
             self.assertIn(f'requireFinite("{col}"', js, f"Missing strict validation for {col}")
         self.assertIn("resp.text()", js)
         self.assertIn("parseJsonBigIntSafe(rawText)", js)
+        self.assertIn('requireFinite("inclination"', js)
+        self.assertIn('requireFinite("inclination_error"', js)
+        # Execute real queryLiveESA in Node against null + semantic edge cases
+        node_code = r"""
+const fs = require("fs");
+const vm = require("vm");
+const src = fs.readFileSync(process.argv[1], "utf8").replace(/\ninit\(\);\s*$/, "\n");
+const noopEl = () => ({ textContent: "", disabled: false, value: "", addEventListener() {}, append() {}, replaceChildren() {}, setAttribute() {}, classList: { toggle() {}, add() {}, remove() {} }, style: {}, dataset: {}, scrollIntoView() {} });
+const statusEl = noopEl();
+const ctx = {
+  console, Math, Number, String, Array, Object, BigInt, JSON, RegExp, Infinity, NaN, URL, Blob, Promise, encodeURIComponent,
+  document: { querySelector: (s) => s === "#status-msg" ? statusEl : noopEl(), querySelectorAll: () => [], createElement: noopEl, createElementNS: noopEl, createTextNode: () => ({}) },
+  window: { innerWidth: 1280, innerHeight: 800 }, fetch: null, setTimeout, navigator: {},
+};
+vm.runInNewContext(src + "\n;globalThis.__ex = { queryLiveESA, state };", ctx);
+const { queryLiveESA, state } = ctx.__ex;
+(async () => {
+  const cols = ["source_id","solution_type","period","eccentricity","arg_periastron","inclination","inclination_error","rv_used","significance","m1","m2","m2_lower","rv_nb_transits","rv_amplitude_robust","rv_mean_of_errors_robust","rv_chisq_pvalue","rv_time_duration"];
+  const base = ["5038817840251308288","OrbitalAlternative",4.545631570513515,0.6615,7.26,96.83,5.60,3,5.01,0.908,0.057,0.0445,57,0.7827,0.1668,0.427,1912.0];
+  const mk = (arr) => async () => ({ ok: true, status: 200, text: async () => `{"metadata":[${cols.map(c=>`{"name":"${c}"}`).join(",")}],"data":[[${arr.map((v,i)=>i===0?String(v):(typeof v==="string"?`"${v}"`:(v===null?"null":String(v)))).join(",")}]]}` });
+  ctx.fetch = mk(base); state.selected = null;
+  await queryLiveESA("Gaia DR4 5038817840251308288");
+  if (!state.selected || state.selected.source_id !== "5038817840251308288") { console.error("HAPPY_FAIL"); process.exit(1); }
+  const bads = [
+    ["null_period", (r) => r[2] = null], ["null_m1", (r) => r[9] = null], ["null_m2", (r) => r[10] = null],
+    ["null_m2_lo", (r) => r[11] = null], ["null_n_rv", (r) => r[12] = null], ["null_amp", (r) => r[13] = null],
+    ["null_err", (r) => r[14] = null], ["null_p", (r) => r[15] = null], ["null_dur", (r) => r[16] = null],
+    ["rv_p_gt_1", (r) => r[15] = 1.5], ["n_rv_0", (r) => r[12] = 0], ["n_rv_frac", (r) => r[12] = 12.5],
+    ["ecc_gt_1", (r) => r[3] = 1.1], ["ecc_neg", (r) => r[3] = -0.1], ["inc_null", (r) => r[5] = null],
+    ["ierr_neg", (r) => r[6] = -1], ["m2lo_gt_m2", (r) => r[11] = 0.2], ["sol_null", (r) => r[1] = null],
+    ["sid_null", (r) => r[0] = "null"], ["sid_mismatch", (r) => r[0] = "5038817840251308000"],
+  ];
+  for (const [name, fn] of bads) {
+    const r = [...base]; fn(r); ctx.fetch = mk(r); state.selected = null;
+    await queryLiveESA("5038817840251308288");
+    if (state.selected !== null) { console.error("GUARD_FAILED:", name); process.exit(1); }
+  }
+  console.log("TAP_GUARDS_OK=" + bads.length);
+})();
+"""
+        proc = subprocess.run(["node", "-e", node_code, str(REPO / "web" / "app.js")], capture_output=True, text=True, check=False)
+        self.assertEqual(proc.returncode, 0, f"Node TAP test failed:\n{proc.stdout}\n{proc.stderr}")
+        self.assertIn("TAP_GUARDS_OK=20", proc.stdout)
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@
   <title>gaia-dr4-rv-vet — Check if a Gaia DR4 orbit contradicts its own RVs</title>
   <meta name="description" content="Zero-signup verification tool checking Gaia DR4 short-period substellar astrometric orbits against all_source_rvs summaries and 890 real RvsEpochParametersSingle epoch radial velocities streamed from ESA's Parquet CDN.">
   <meta property="og:title" content="gaia-dr4-rv-vet — Software that shows its work">
-  <meta property="og:description" content="24/346 short-period Gaia DR4 substellar orbits show strong epoch-RV discrepancies under point-estimate parameters (6.2σ–183.1σ fixed-ω); under full DR4 correlated covariance + r_p≥2R_* (d_M≤3), 11/24 stay ≥5σ and 3/24 hide at periastron (<3σ).">
+  <meta property="og:description" content="24/346 short-period Gaia DR4 substellar orbits show strong epoch-RV discrepancies under point-estimate parameters (6.2σ–183.1σ fixed-ω); under native DR4 correlated covariance + r_p≥2R_* (d_M≤3), 11/24 remain ≥5σ across sampled points and 7/24 drop <3σ (face-on TI shifts or periastron hiding).">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#0d0d0c">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
@@ -51,7 +51,7 @@
           <span><strong>346</strong> unique P&lt;200 d substellar orbits audited</span>
           <span><strong>31</strong> nominal flags (9.0%)</span>
           <span><strong>24</strong> survive worst-case 3σ inclination floor (6.9%)</span>
-          <span><strong>24 / 24</strong> show strong point-estimate discrepancies on <strong>890 / 893</strong> real epoch RVs (robustness varies under correlated uncertainty: <strong>11/24 ≥5σ</strong>, <strong>3/24 &lt;3σ</strong> inside d<sub>M</sub>≤3, r<sub>p</sub>≥2R<sub>*</sub>)</span>
+          <span><strong>24 / 24</strong> show strong point-estimate discrepancies on <strong>890 / 893</strong> real epoch RVs (robustness varies under native DR4 correlated uncertainty: <strong>11/24 ≥5σ sampled</strong>, <strong>7/24 &lt;3σ</strong> inside d<sub>M</sub>≤3, r<sub>p</sub>≥2R<sub>*</sub>)</span>
           <span><strong>rv_used = 3</strong> on <strong>24 / 24</strong> · <strong>0 / 346</strong> enter <code class="mono">gold_sample</code></span>
         </div>
       </div>
@@ -85,7 +85,7 @@
                 <h3 class="panel-title" id="plot-title">HD 31560 / HIP 22907 / GJ 2037</h3>
                 <p class="panel-sub mono" id="plot-subtitle">DR4 4879850208590379904 · OrbitalAlternative · P = 1.58 d · e = 0.231</p>
               </div>
-              <span class="badge badge-refuted" id="verdict-badge">DISCREPANT ≥125.0σ (cov)</span>
+              <span class="badge badge-refuted" id="verdict-badge">DISCREPANT (min≤86.1σ cov)</span>
             </div>
             <div class="svg-frame" id="phase-plot-wrap" aria-label="Phase-folded radial velocity plot"></div>
             <div class="plot-controls">
@@ -103,7 +103,7 @@
             <div class="panel-head">
               <div>
                 <h3 class="panel-title">Verification receipt</h3>
-                <p class="panel-sub" id="receipt-sub">16th-pct m2_lower, i ± 3σ_i &amp; full DR4 covariance check</p>
+                <p class="panel-sub" id="receipt-sub">16th-pct m2_lower, i ± 3σ_i &amp; native DR4 covariance check (opt upper bounds)</p>
               </div>
             </div>
             <div class="kv-grid" id="kv-grid"></div>
@@ -255,7 +255,7 @@
       <div>
         <h3>Scope boundary &amp; AI/LLM disclosure</h3>
         <p>All orbital calculations, 3σ inclination bounds, DuckDB Parquet queries, and weighted sinusoid fits execute deterministically in Python/JS on official ESA and NASA files. Generative AI coding and writing assistants were used under human supervision for script drafting, plotting, UI scaffolding, and copy-editing; zero LLMs generated observational measurements.</p>
-        <p>Built by <a href="https://kartik24hulmukh.github.io/" target="_blank" rel="noopener noreferrer">Kartik Hulmukh</a> — <span class="serif-em" style="color:var(--ink)">software that shows its work.</span> · <a href="https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet" target="_blank" rel="noopener noreferrer">MIT Repository</a> · <a href="https://doi.org/10.5281/zenodo.25400847" target="_blank" rel="noopener noreferrer">DOI (all versions) 10.5281/zenodo.25400847</a> · <a href="./data/dr4_31_flagged.csv" download>Download CSV</a></p>
+        <p>Built by <a href="https://kartik24hulmukh.github.io/" target="_blank" rel="noopener noreferrer">Kartik Hulmukh</a> — <span class="serif-em" style="color:var(--ink)">software that shows its work.</span> · <a href="https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet" target="_blank" rel="noopener noreferrer">MIT Repository</a> · <a href="https://doi.org/10.5281/zenodo.25400847" target="_blank" rel="noopener noreferrer">DOI (all versions) 10.5281/zenodo.25400847</a> · <a href="./data/dr4_31_flagged.csv?v=0.1.2" download>Download CSV</a></p>
       </div>
     </div>
   </footer>

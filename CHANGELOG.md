@@ -2,6 +2,16 @@
 
 All notable changes to `gaia-dr4-rv-vet` follow *"Software that shows its work."*
 
+## Unreleased (post-`v0.1.2` verification fixes — recommended `v0.1.3`)
+
+Tag `v0.1.2` (`9d54d8b`, DOI `10.5281/zenodo.25410020`) is preserved untouched so Zenodo provenance stays immutable. Post-release verification against exact official ESA DR4 coordinates caught and fixed:
+
+- **Native DR4 Thiele–Innes (`TI_8D`) covariance stress test (`raw_hunt_scripts/run_cov_stress_24_v012.py`):** Replaced the initial `v0.1.2` linearized-Campbell stress test (which missed face-on `i → 0°/180°` solutions inside the true `d_M ≤ 3.0` `(A, B, F, G)` ellipsoid and placed `1010642608324958720` outside `d_M = 3.42`) with exact correlation-scaled native DR4 coordinates (`TI_8D` = `[ϖ, A, B, F, G, e, P, t_p]` for the 17 non-circular `OrbitalAlternative` rows; `Campbell_5D_circ_free_phase` for circular `6703413844099729408` whose `A,B,F,G,t_p` errors are `1e10`; `Campbell_7D` / `Campbell_5D_circ` for `Orbital`), saving `best_u_std` for independent `d_M` verification.
+  - **`<9` (`<3.0σ`) jumped from `3/24` → `7/24`:** `3804464717784239488` (`≤ -7.82`), `1538570814298529664` (`19.78 → ≤ -5.28`, `i=5.0°`), `1454399316541848576` (`179.75 → ≤ -1.69`, `i=1.9°`, `d_M=2.96`), `531542648596241792` (`12.92 → ≤ -1.44`, `i=2.4°`), `679518806105902720` (`≤ 2.38`), `250437691903701760` (`11.84 → ≤ 2.68`), and `TOI-1416` (`11.00 → ≤ 8.72`, `2.95σ`).
+  - **Titular anchors updated (no inverted `≥` bounds!):** Optimizer upper bounds on `min Δχ²` inside `d_M ≤ 3.0, r_p ≥ 2 R_*` are now `≤` everywhere (never `≥` on an upper bound!): `HD 31560` **`≤ 7,407` (`86.1σ`, down from `15,631 / 125.0σ`)**, `HD 9540` **`≤ 6,667` (`81.6σ` in `TI_8D`)**, `HIP 4801` **`≤ 531.3` (`23.0σ`)**, `HIP 14614` **`≤ 255.5` (`16.0σ`)**. Net counts: `7/24 < 9`, `13/24 < 25`, `11/24 ≥ 25` across sampled points.
+- **`web/app.js` & `scripts/build_bundle.py` hardening:** Fixed root-level bigint regex anchors (`^`/`$`), tightened `queryLiveESA` validation (`source_id` required, `solution_type` non-empty, `rv_nb_transits` positive integer, `rv_chisq_pvalue ∈ [0, 1]`, `eccentricity ∈ [0, 1)`, `inclination` required, `inclination_error ≥ 0`, `m2_lower ≤ m2`, `significance` finite), checked `r.ok` on local bundle & CSV fetches, fixed `REVIEW CANDIDATE` badge color (`badge-nominal` amber instead of green `badge-ok`), matched table `<25` color to amber, computed `status` directly via `vet_orbit()` in `build_bundle.py`, added `cov_space`, relabeled LS FAP note as analytic exponential (not full Baluev), added `v0.1.2` DOI `10.5281/zenodo.25410020` to `CITATION.cff`, fixed `vet.py` comment digit (`1047.5655146604772`), and added `?v=0.1.2` to footer CSV link.
+- **Expanded `tests/test_vet_and_cdn.py`:** Verified `best_u_std` `d_M ≤ 3.005` directly for all 24 stars, added Node tests for root/negative bigints and all `queryLiveESA` semantic guards, and banned inverted `≥125.0σ` / `≥86.1σ` / `"everywhere inside"` wording.
+
 ## `v0.1.2` — 2026-12-19 (Independent Adversarial Audit Fixes)
 
 Credit: **GPT 6.3 Astra Persistent** (independent adversarial audit, Dec 19, 2026). Tag `v0.1.1` (`c3ac4e9`, DOI `10.5281/zenodo.25401483`) is preserved untouched. Every verified catch from the audit is fixed below:
