@@ -1,4 +1,4 @@
-# Copy-Paste Official Curator Tickets (LOCAL — UNSENT, `v0.1.2`)
+# Copy-Paste Official Curator Tickets (LOCAL — UNSENT, `v0.1.3`)
 
 Review and send politely yourself. **Nothing has been submitted automatically.**
 

@@ -295,7 +295,7 @@ def main() -> None:
 
     summary = {
         "generated_at": "2026-12-19",
-        "version": "0.1.2",
+        "version": "0.1.3",
         "gaia_dr4_release": "2026-12-02",
         "gm_sun_m3_s2": GM_SUN_M3_S2,
         "gm_jup_m3_s2": GM_JUP_M3_S2,

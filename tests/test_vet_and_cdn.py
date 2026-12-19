@@ -177,8 +177,13 @@ const ctx = {
   fetch: () => Promise.reject(new Error("no fetch in unit test")),
   setTimeout, navigator: {},
 };
-vm.runInNewContext(stripped + "\n;globalThis.__ex = { parseJsonBigIntSafe, keplerK1Ms, fitPhaseAndGammaForK, locateRegion };", ctx);
-const { parseJsonBigIntSafe, keplerK1Ms, fitPhaseAndGammaForK } = ctx.__ex;
+vm.runInNewContext(stripped + "\n;globalThis.__ex = { parseJsonBigIntSafe, keplerK1Ms, fitPhaseAndGammaForK, locateRegion, covSigmaFromDchi2, fmtNum };", ctx);
+const { parseJsonBigIntSafe, keplerK1Ms, fitPhaseAndGammaForK, covSigmaFromDchi2, fmtNum } = ctx.__ex;
+// Single-step covariance sigma rounding matches Fig 1 & README (no double-rounding of 81.65/23.05)
+if (fmtNum(covSigmaFromDchi2(6666.61, 81.65), 1) !== "81.6") { console.error("HD9540_ROUND_FAIL"); process.exit(1); }
+if (fmtNum(covSigmaFromDchi2(531.25, 23.05), 1) !== "23.0") { console.error("HIP4801_ROUND_FAIL"); process.exit(1); }
+if (fmtNum(covSigmaFromDchi2(7407.34, 86.07), 1) !== "86.1") { console.error("HD31560_ROUND_FAIL"); process.exit(1); }
+if (fmtNum(covSigmaFromDchi2(-7.82, 0.0), 1) !== "0.0") { console.error("NEG_DCHI2_FAIL"); process.exit(1); }
 const rawRows = ids.map((id, i) => `[${id},"Orbital",1.5771152824688834,1.234567890123456e-5,"label ${id} ${i}",-1234567890123456789]`).join(",");
 const rawJson = `{"metadata":[{"name":"source_id"}],"data":[${rawRows}]}`;
 const naive = JSON.parse(rawJson);
@@ -299,15 +304,20 @@ console.log(JSON.stringify({ naiveCorrupt, safeCorrupt: safeBad.length, k1, fit3
                     )
 
         # Version sync check
-        self.assertEqual(__version__, "0.1.2")
-        self.assertIn('version = "0.1.2"', (REPO / "pyproject.toml").read_text(encoding="utf-8"))
-        self.assertEqual(json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["version"], "0.1.2")
-        self.assertIn("version: 0.1.2", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
+        self.assertEqual(__version__, "0.1.3")
+        self.assertEqual(self.summary["version"], "0.1.3")
+        self.assertIn('version = "0.1.3"', (REPO / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertEqual(json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["version"], "0.1.3")
+        self.assertIn("version: 0.1.3", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
         html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("./app.js?v=0.1.2", html)
-        self.assertIn("./styles.css?v=0.1.2", html)
-        self.assertNotIn("?v=0.1.1", html)
-        self.assertNotIn("?v=0.1.1", (REPO / "web" / "app.js").read_text(encoding="utf-8"))
+        app_js = (REPO / "web" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("./app.js?v=0.1.3", html)
+        self.assertIn("./styles.css?v=0.1.3", html)
+        self.assertIn("./data/dr4_31_flagged.csv?v=0.1.3", html)
+        self.assertIn('const DATA_VERSION = "0.1.3";', app_js)
+        for stale in ("?v=0.1.1", "?v=0.1.2"):
+            self.assertNotIn(stale, html)
+            self.assertNotIn(stale, app_js)
 
     def test_v012_rnaas_word_limits_and_ls_peak(self) -> None:
         s = self.summary

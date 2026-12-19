@@ -27,4 +27,4 @@ __all__ = [
     "locate_region",
     "load_region_map",
 ]
-__version__ = "0.1.2"
+__version__ = "0.1.3"

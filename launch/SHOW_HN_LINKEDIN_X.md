@@ -1,4 +1,4 @@
-# Launch Copy Pack — Kartik Hulmukh (`gaia-dr4-rv-vet` `v0.1.2`)
+# Launch Copy Pack — Kartik Hulmukh (`gaia-dr4-rv-vet` `v0.1.3`)
 
 > **Pre-launch P0 check** (before clicking Submit anywhere):
 > 1. ~~Private/delete `Sherlock-V2-Pentest`~~ (done).
@@ -25,7 +25,7 @@
   >
   > **Fun data-engineering trick**: DataLink timed out post-DR4, so the app includes a client-side **ESA CDN Parquet shard locator** across all 2,160 files (`region[0]` = hex base pixel `sid >> 59`, rest = base-4 quadtree digits) + BigInt-safe JSON parsing for 64-bit Gaia `source_id`s (raw `JSON.parse` corrupts 21/24!).
   >
-  > **Two public audit errata (`CHANGELOG.md`)**: `v0.1.1` caught my `arg_periastron` bug and circular sinusoid shortcut. `v0.1.2` credits **GPT 6.3 Astra Persistent**'s Dec 19 independent adversarial audit for catching a misattributed `HD 9540` AAT `10.4 m/s` citation (belongs to `HD 17051`), IEEE-754 JS ID rounding, correlated-covariance periastron hiding, dual-solution provenance, and exact IAU 2015 `GM_sun/GM_jup` normalization.
+  > **Audit errata (`CHANGELOG.md`):** `v0.1.1` caught my `arg_periastron` bug and circular sinusoid shortcut; `v0.1.2` credits **GPT 6.3 Astra Persistent**'s Dec 19 independent adversarial audit for catching a misattributed `HD 9540` AAT `10.4 m/s` citation (belongs to `HD 17051`), IEEE-754 JS ID rounding, correlated-covariance periastron hiding, dual-solution provenance, and exact IAU 2015 `GM_sun/GM_jup` normalization; `v0.1.3` upgrades the stress test to native DR4 `TI_8D` coordinates (`7/24 <3σ`, `11/24 ≥5σ` sampled).
   >
   > Source + MIT + tests: https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet · DOI: https://doi.org/10.5281/zenodo.25400847
   > Transparency: AI coding/writing assistants drafted queries/UI scaffolding; all orbital math, DuckDB streaming, and tests are deterministic.
@@ -36,12 +36,12 @@
 
 > I audited ESA's brand-new Gaia DR4 catalog (Dec 2), built a live verification tool — and then let an independent adversarial audit tear my own `v0.1.1` apart before posting publicly.
 >
-> What survived after `v0.1.2`:
+> What survived in `v0.1.3`:
 > • **24 / 346** short-period substellar DR4 orbits show strong point-estimate epoch-RV discrepancies (`rv_used = 3`, `0/346 gold_sample`) — AND under native DR4 correlated covariance + `r_p ≥ 2 R_*` Roche caps (`d_M ≤ 3`, opt upper bounds), **11 / 24 stay ≥ 5σ across sampled points** (`HD 31560`: `≤86.1σ` `TI_8D`, independently corroborated on HIRES/HARPS by Ajinkya Mulay; `HD 9540`: `≤81.6σ`; `HIP 4801`: `≤23.0σ`; `HIP 14614`: `≤16.0σ`), while **7 / 24** drop `<3σ` via face-on TI shifts or eccentric periastron hiding!
 > • BigInt-safe zero-signup web verifier + **ESA CDN Parquet shard locator** (DuckDB HTTP Range streaming across 2,160 shards)
 > • Companion audits: `Gaia-14 AB b` photocentre-vs-relative orbit error (`0.0336 AU` vs `2.62861 AU` 3-mass / `2.37308 AU` `M_A`-only) and `Korpezhe` `tan-...-C` flagged strictly as a processing-review candidate (`local50 = 57/10,080`; `AI` withdrawn).
 >
-> What I fixed in `v0.1.2` (crediting GPT 6.3 Astra Persistent's Dec 19 audit): removed a misattributed `HD 9540` AAT `10.4 m/s` citation (actually `HD 17051`), fixed JS IEEE-754 64-bit `source_id` rounding (21/24 IDs!), replaced universal "≥6.2σ refuted" claims with full correlated covariance stress tests, enforced exact IAU 2015 constants, and fixed dual-solution provenance.
+> What I fixed in `v0.1.2`–`v0.1.3` (crediting GPT 6.3 Astra Persistent's Dec 19 audit): removed a misattributed `HD 9540` AAT `10.4 m/s` citation (actually `HD 17051`), fixed JS IEEE-754 64-bit `source_id` rounding (21/24 IDs!), upgraded correlated-covariance stress tests to native DR4 `TI_8D` coordinates, enforced exact IAU 2015 constants, and fixed dual-solution provenance.
 >
 > Software that shows its work. Live app, MIT repo, CSV, and `CHANGELOG.md` in the first comment.
 

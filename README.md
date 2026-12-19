@@ -14,7 +14,7 @@
 
 In **Gaia DR4** (released **December 2, 2026**), purely astrometric `Orbital` (`3,411,353` rows) and `OrbitalAlternative` (`132,616` rows) solutions carry **null `semi_amplitude_primary`** across the entire `nss_two_body_orbit` table. At short orbital periods (`P < 200 d`), brown-dwarf-mass companions (`M₂ ~ 20–80 M_Jup`) require multi-km/s primary radial-velocity (RV) motion potentially detectable by Gaia's Radial Velocity Spectrometer (RVS).
 
-**Headline finding (`v0.1.2`):** *24 catalog solutions exhibit strong discrepancies with Gaia epoch radial velocities under adopted point-estimate orbital parameters; robustness under correlated orbital uncertainty varies.*
+**Headline finding (`v0.1.3`):** *24 catalog solutions exhibit strong discrepancies with Gaia epoch radial velocities under adopted point-estimate orbital parameters; robustness under correlated orbital uncertainty varies.*
 
 Running a 4-condition consistency veto against `gaiadr4.all_source_rvs` across **346 unique** `P < 200 d`, `M₂ < 0.08 M_sun`, `n_rv ≥ 15` orbits (keeping highest-significance `Orbital%` solution per `source_id`) flags:
 
@@ -31,7 +31,7 @@ Running a 4-condition consistency veto against `gaiadr4.all_source_rvs` across *
   - **`13 / 24`** dip below `Δχ² = 25` (`<5.0σ`), including **`7 / 24` below `Δχ² = 9` (`<3.0σ`)** via **face-on native Thiele–Innes shifts** (`1454399316541848576`: **`Δχ² ≤ -1.69`**, `i=1.9°`, `d_M=2.40–2.96`; `1538570814298529664`: **`≤ -5.28`**, `i=5.0°`; `531542648596241792`: **`≤ -1.44`**, `i=2.4°`) or **sparse eccentric periastron hiding** (`3804464717784239488`: **`≤ -7.82`** at `e=0.970`, `r_p=2.00 R_*`, `ω+180°`; `679518806105902720`: **`≤ 2.38`**; `250437691903701760`: **`≤ 2.68`**; `TOI-1416`: **`≤ 8.72`**, `2.95σ`). *(All 24 `min Δχ²` values are optimizer upper bounds; full nonlinear MCMC could dip lower — e.g., linearized Campbell previously hit `4,422` on `HD 9540`, `3.14` on `210975940407741312`, and `9.18` on `527390549088293760`.)*
 - **22 / 24 (91.7%)** were already RV-constant (`p > 0.05`) in **Gaia DR3** (`0 / 24` DR3 `nss_two_body_orbit` hits; exceptions `1630671234001136128` `p=0.0047` and `HIP 15255` `p=0.0277`).
 
-*(See [`CHANGELOG.md`](CHANGELOG.md) for both the `v0.1.1` self-audit erratum and `v0.1.2` fixes crediting **GPT 6.3 Astra Persistent**'s Dec 19, 2026 independent adversarial audit.)*
+*(See [`CHANGELOG.md`](CHANGELOG.md) for the `v0.1.1` self-audit erratum, `v0.1.2` fixes crediting **GPT 6.3 Astra Persistent**'s Dec 19, 2026 independent adversarial audit, and `v0.1.3` native DR4 `TI_8D` covariance follow-up.)*
 
 ### Anchor stars
 
@@ -43,7 +43,7 @@ Running a 4-condition consistency veto against `gaiadr4.all_source_rvs` across *
 | **HIP 14614** (`31251045334952960`) | `Orbital` (`0.235`, `128.0°`) | `29.22` | `39.1 / 44.0 / 36.6σ` | **`≤255.5` (`16.0σ`)** | DR3 `p=0.201`, `RUWE=0.789` |
 | **TOI-1416 / HIP 70705** (`1491634483976350720`, `EC`) | `Orbital` (`0.359`, `325.5°`) | `12.50` | `18.6 / 19.4 / 17.2σ` | **`≤8.72` (`2.95σ`)** | HARPS-N `1.07 d` super-Earth `K=2.52 m/s` (Deeg+23; NASA EA) |
 | **DR4 `3804464717784239488`** (periastron-hiding showcase) | `OrbitalAlt` (`0.411`, `32.8°`) | `52.44` | `9.5 / 21.5 / 8.1σ` | **`≤-7.82` (`<1σ`)** | `e=0.970`, `r_p=2.00 R_*`, `ω+180°` twin |
-| **DR4 `1454399316541848576`** (TI face-on showcase) | `OrbitalAlt` (`0.372`, `198.9°`) | `7.55` | `14.3 / 15.1 / 12.8σ` | **`≤-1.69` (`<1σ`)** | `i=1.9°`, `r_p=10.5 R_*`, `d_M=2.96` in native `TI_8D` |
+| **DR4 `1454399316541848576`** (TI face-on showcase) | `OrbitalAlt` (`0.372`, `198.9°`) | `7.55` | `14.3 / 18.4 / 12.5σ` | **`≤-1.69` (`<1σ`)** | `i=1.9°`, `r_p=10.5 R_*`, `d_M=2.96` in native `TI_8D` |
 
 *(As of December 19, 2026: **0 hits** on ESA's `dr4-known-issues` page for this catalog-wide check.)*
 

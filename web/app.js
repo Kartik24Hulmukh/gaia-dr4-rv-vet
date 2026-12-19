@@ -2,7 +2,7 @@
 
 const CDN_BASE = "https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/";
 const ESA_TAP = "https://gea.esac.esa.int/tap-server/tap/sync";
-const DATA_VERSION = "0.1.2";
+const DATA_VERSION = "0.1.3";
 
 // Exact IAU 2015 nominal physical constants
 const GM_SUN_M3_S2 = 1.3271244e20;
@@ -70,6 +70,13 @@ const svgEl = (tag, attrs = {}) => {
 function fmtNum(v, d = 0) {
   if (v === null || v === undefined || Number.isNaN(v)) return "—";
   return Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+
+function covSigmaFromDchi2(dchi2, fallbackSigma) {
+  if (dchi2 !== null && dchi2 !== undefined && Number.isFinite(Number(dchi2))) {
+    return Math.sqrt(Math.max(0, Number(dchi2)));
+  }
+  return fallbackSigma;
 }
 
 function showStatus(msg, isError = false) {
@@ -327,15 +334,16 @@ function selectStar(rec, updateShard = true) {
   const badge = $("#verdict-badge");
   const covRec = state.covStress[rec.source_id];
   if (covRec) {
+    const covSigma = covSigmaFromDchi2(covRec.min_dchi2_dm3_roche, covRec.min_sigma_dm3_roche);
     if (covRec.min_dchi2_dm3_roche < 9) {
       badge.className = "badge badge-nominal";
       badge.textContent = `COV-HIDABLE (Δχ²≤${fmtNum(covRec.min_dchi2_dm3_roche, 1)})`;
     } else if (covRec.min_dchi2_dm3_roche < 25) {
       badge.className = "badge badge-nominal";
-      badge.textContent = `COV-SENSITIVE (min≤${fmtNum(covRec.min_sigma_dm3_roche, 1)}σ)`;
+      badge.textContent = `COV-SENSITIVE (min≤${fmtNum(covSigma, 1)}σ)`;
     } else {
       badge.className = "badge badge-refuted";
-      badge.textContent = `DISCREPANT (min≤${fmtNum(covRec.min_sigma_dm3_roche, 1)}σ cov)`;
+      badge.textContent = `DISCREPANT (min≤${fmtNum(covSigma, 1)}σ cov)`;
     }
   } else {
     badge.className = `badge ${vm.cls}`;
@@ -354,7 +362,7 @@ function selectStar(rec, updateShard = true) {
     ["DR4 RVS p_const / n", `${fmtNum(rec.rv_p, 3)} / ${rec.n_rv}`],
     ["DR3 p_const / RUWE", rec.dr3_rv_p !== null && rec.dr3_rv_p !== undefined ? `${fmtNum(rec.dr3_rv_p, 3)} / ${fmtNum(rec.dr3_ruwe, 2)}` : "not queried"],
     ["Pt-est σ (fixω / ex / free)", rec.epoch_rej_sigma_fixw !== null && rec.epoch_rej_sigma_fixw !== undefined ? `${fmtNum(rec.epoch_rej_sigma_fixw, 1)} / ${fmtNum(rec.epoch_rej_sigma_exact_t0w, 1)} / ${fmtNum(rec.epoch_rej_sigma_free, 1)}σ` : "—"],
-    ["Cov opt Δχ² (d_M≤3, 2R_*)", covRec ? `≤${fmtNum(covRec.min_dchi2_dm3_roche, 1)} (${fmtNum(covRec.min_sigma_dm3_roche, 1)}σ) · e≤${fmtNum(covRec.e_max_2rstar, 3)}` : "not in 24-star stress test"],
+    ["Cov opt Δχ² (d_M≤3, 2R_*)", covRec ? `≤${fmtNum(covRec.min_dchi2_dm3_roche, 1)} (${fmtNum(covSigmaFromDchi2(covRec.min_dchi2_dm3_roche, covRec.min_sigma_dm3_roche), 1)}σ) · e≤${fmtNum(covRec.e_max_2rstar, 3)}` : "not in 24-star stress test"],
   ];
   const kvGrid = $("#kv-grid");
   kvGrid.replaceChildren(...kvs.map(([k, v]) => el("div", { class: "kv-item" }, [el("div", { class: "kv-k", text: k }), el("div", { class: "kv-v", text: v })])));
@@ -459,7 +467,7 @@ function renderScatter() {
       r.alias || `DR4 ${r.source_id}`,
       `${r.sol_type} · P=${fmtNum(r.period_d, 1)}d · M2=${fmtNum(r.m2_mjup, 1)} MJ`,
       `2K1,3σ=${fmtNum(r.two_k1_3sig_ms, 0)} vs ${fmtNum(r.rv_amp_ms, 0)} m/s`,
-      r.epoch_rej_sigma ? `Pt-est ${r.epoch_rej_sigma}σ · Cov opt≤${r.cov_min_sigma_dm3_roche ?? "?"}σ` : `p_const=${r.rv_p}`,
+      r.epoch_rej_sigma ? `Pt-est ${r.epoch_rej_sigma}σ · Cov opt≤${r.cov_min_dchi2_dm3_roche !== null && r.cov_min_dchi2_dm3_roche !== undefined ? fmtNum(covSigmaFromDchi2(r.cov_min_dchi2_dm3_roche, r.cov_min_sigma_dm3_roche), 1) : (r.cov_min_sigma_dm3_roche ?? "?")}σ` : `p_const=${r.rv_p}`,
     ]));
     dot.addEventListener("mouseleave", hideTip);
     dot.addEventListener("click", () => {
@@ -546,7 +554,7 @@ function renderTable() {
       el("td", { class: "num", text: fmtNum(r.m2_mjup, 1) }),
       el("td", { class: "num", text: fmtNum(r.two_k1_3sig_ms, 0) }),
       el("td", { class: "num", text: fmtNum(r.rv_amp_ms, 0) }),
-      el("td", { class: "num", style: r.epoch_rej_sigma ? (r.cov_min_dchi2_dm3_roche !== null && r.cov_min_dchi2_dm3_roche < 9 ? "color:#fde047;font-weight:600" : r.cov_min_dchi2_dm3_roche !== null && r.cov_min_dchi2_dm3_roche < 25 ? "color:#fbbf24;font-weight:600" : "color:#fca5a5;font-weight:600") : "", text: r.epoch_rej_sigma ? `${fmtNum(r.epoch_rej_sigma, 1)} / ≤${r.cov_min_sigma_dm3_roche !== null && r.cov_min_sigma_dm3_roche !== undefined ? fmtNum(r.cov_min_sigma_dm3_roche, 1) : "—"}σ` : `~${fmtNum(r.snr_nom, 0)}σ` }),
+      el("td", { class: "num", style: r.epoch_rej_sigma ? (r.cov_min_dchi2_dm3_roche !== null && r.cov_min_dchi2_dm3_roche < 9 ? "color:#fde047;font-weight:600" : r.cov_min_dchi2_dm3_roche !== null && r.cov_min_dchi2_dm3_roche < 25 ? "color:#fbbf24;font-weight:600" : "color:#fca5a5;font-weight:600") : "", text: r.epoch_rej_sigma ? `${fmtNum(r.epoch_rej_sigma, 1)} / ≤${r.cov_min_dchi2_dm3_roche !== null && r.cov_min_dchi2_dm3_roche !== undefined ? fmtNum(covSigmaFromDchi2(r.cov_min_dchi2_dm3_roche, r.cov_min_sigma_dm3_roche), 1) : (r.cov_min_sigma_dm3_roche !== null && r.cov_min_sigma_dm3_roche !== undefined ? fmtNum(r.cov_min_sigma_dm3_roche, 1) : "—")}σ` : `~${fmtNum(r.snr_nom, 0)}σ` }),
       el("td", { class: "num", text: r.dr3_rv_p !== null && r.dr3_rv_p !== undefined ? fmtNum(r.dr3_rv_p, 3) : "—" }),
       el("td", {}, [el("div", { style: "display:flex;gap:0.28rem;flex-wrap:wrap" }, tags)]),
     ]);

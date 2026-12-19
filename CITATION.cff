@@ -8,7 +8,7 @@ authors:
 repository-code: "https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet"
 url: "https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet"
 license: MIT
-version: 0.1.2
+version: 0.1.3
 doi: "10.5281/zenodo.25400847"
 identifiers:
   - type: doi
