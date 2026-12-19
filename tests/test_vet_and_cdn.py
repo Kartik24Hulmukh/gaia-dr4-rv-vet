@@ -415,7 +415,7 @@ const { queryLiveESA, state } = ctx.__ex;
         self.assertNotIn("3/24 <3", zenodo_desc)
 
         cff = (REPO / "CITATION.cff").read_text(encoding="utf-8")
-        for doi_suffix in ("25400847", "25400848", "25401483", "25410020", "25411049", "25417057"):
+        for doi_suffix in ("25400847", "25400848", "25401483", "25410020", "25411049", "25417057", "25421009"):
             self.assertIn(f"10.5281/zenodo.{doi_suffix}", cff)
 
         # 2. README anchor-table numbers cannot drift from JSON datasets
@@ -978,22 +978,34 @@ console.log("NODE_ALL_REGIONS_OK=" + pairs.length);
         for name in src_files:
             self.assertEqual((pkg_data / name).read_bytes(), (DATA / name).read_bytes(), f"Mismatch in {name}")
 
-        # 3. CLI exact-alias matching: reject ambiguous/partial prefixes like "HD 95"
+        # 3. CLI exact-alias matching: reject empty, whitespace, and ambiguous/partial prefixes
+        import contextlib
+        import io
+        self.assertEqual(cli_main(["check", ""]), 2)
+        self.assertEqual(cli_main(["check", "   "]), 2)
         self.assertEqual(cli_main(["check", "HD 95"]), 2)
-        self.assertEqual(cli_main(["check", "Gaia-ASOI-019"]), 2)
+        err_buf = io.StringIO()
+        with contextlib.redirect_stderr(err_buf):
+            rc_ec = cli_main(["check", "Gaia-ASOI-019"])
+        self.assertEqual(rc_ec, 2)
+        self.assertIn("Gaia-ASOI-01949", err_buf.getvalue())
         self.assertEqual(cli_main(["check", "HD 9540"]), 0)
+        self.assertEqual(cli_main(["check", "HD  9540"]), 0)
         self.assertEqual(cli_main(["check", "HIP 7235"]), 0)
         self.assertEqual(cli_main(["check", "TOI-1416"]), 0)
         self.assertEqual(cli_main(["check", "Gaia-ASOI-01949"]), 0)
 
-        # 4. Show HN title <= 80 chars + r/dataengineering human-writing checklist + CITATION.cff v0.1.4 DOI
+        # 4. Show HN title <= 80 chars + r/dataengineering human-writing checklist + Zenodo v0.1.4/v0.1.5 DOIs
         launch = (REPO / "launch" / "SHOW_HN_LINKEDIN_X.md").read_text(encoding="utf-8")
         m_hn = re.search(r"^- \*\*Title\*\*: `([^`]+)`", launch, flags=re.M)
         self.assertIsNotNone(m_hn)
         self.assertLessEqual(len(m_hn.group(1)), 80, f"Show HN title too long ({len(m_hn.group(1))}): {m_hn.group(1)}")
         self.assertEqual(len(m_hn.group(1)), 76)
         self.assertIn("Rule 9", launch)
-        self.assertIn("10.5281/zenodo.25417057", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
+        cff_txt = (REPO / "CITATION.cff").read_text(encoding="utf-8")
+        self.assertIn("10.5281/zenodo.25417057", cff_txt)
+        self.assertIn("10.5281/zenodo.25421009", cff_txt)
+        self.assertIn("10.5281/zenodo.25421009", (REPO / "web" / "index.html").read_text(encoding="utf-8"))
         self.assertIn("@RichardAtCT", (REPO / "README.md").read_text(encoding="utf-8"))
         self.assertIn("UNCORROBORATED", (REPO / "README.md").read_text(encoding="utf-8"))
 

@@ -2,6 +2,11 @@
 
 All notable changes to `gaia-dr4-rv-vet` follow *"Software that shows its work."*
 
+## Post-`v0.1.5` Fixes (`main`, immutable tag `v0.1.5` preserved at `7dffacc`, DOI `10.5281/zenodo.25421009`)
+
+- **CLI empty/whitespace alias bug fix (`src/gaia_dr4_rv_vet/cli.py`):** `_match_alias()` previously allowed `""` and `"   "` to silently match the first empty-alias row (`5619019783959059584`) with exit `0`; now rejects empty/whitespace queries with exit `2`, normalizes internal whitespace (`"HD  9540"` → `HD 9540`), and includes `gaia_ec_id` / `known_system` in partial-match diagnostics (`"Gaia-ASOI-019"` lists `TOI-1416 [Gaia-ASOI-01949]`).
+- **Zenodo `v0.1.5` DOI & live ESO `ObsCore` verification:** Wired minted `v0.1.5` version DOI `10.5281/zenodo.25421009` into `CITATION.cff` and `web/index.html`. Re-querying ESO `ObsCore` (`0.02°` cone) confirmed `HD 9540` has `17` CORALIE, `3` FEROS (`2` `HD9540` `2003-12-12` + `1` `Gl59A` `2004-10-19`, no other DR3 source at either pointing offset), and `2` UVES (obs `2026-09-10`, proprietary release `2027-09-10`, `Prog 117.2AZW.001`); `HIP 14614` has `35` public `HARPS` + `4` proprietary frames (obs `2026-11-05`, release `2027-11-05`, `Prog 117.2A94.002`); `HIP 4801` has `2` public `HARPS` frames (`2016-09-16`, `2016-09-20`). Verified `HD 9540` `j`-only (`n=23`) linear `S`-value decorrelation reduces drift from `-0.994 ± 0.193` (`-5.16σ`) to `-0.379 ± 0.234 m/s/yr` (`-1.62σ`).
+
 ## `v0.1.5` — 2026-12-19 (Length-7 Shard Bug Fix, Wheel Packaging, Exact-Alias CLI & Ground-RV Refutations)
 
 Tag `v0.1.4` (`ae4b756`, DOI `10.5281/zenodo.25417057`) and earlier tags `v0.1.0`–`v0.1.3` are preserved untouched so Zenodo provenance stays immutable. `v0.1.5` fixes two critical packaging/routing bugs and adds verified archival ground-RV refutations:

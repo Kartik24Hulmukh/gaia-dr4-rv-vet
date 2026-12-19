@@ -17,25 +17,40 @@ def _load_json(name: str):
     return json.loads(DATA_DIR.joinpath(name).read_text(encoding="utf-8"))
 
 
+def _norm_ws(value: str) -> str:
+    return re.sub(r"\s+", " ", value).strip()
+
+
 def _match_alias(census: list[dict], raw: str) -> dict | None:
-    """Match exact alias, EC ID, known_system, or slash-separated token; reject partial matches."""
-    q = raw.lower()
+    """Match exact alias, EC ID, known_system, or slash-separated token; reject empty or partial matches."""
+    q = _norm_ws(raw).lower()
+    if not q:
+        raise ValueError("Empty query; pass a star name, exact alias token, or Gaia DR4 source_id.")
     for r in census:
-        alias = (r.get("alias") or "").strip()
-        ec_id = (r.get("gaia_ec_id") or "").strip()
-        known = (r.get("known_system") or "").strip()
+        alias = _norm_ws(r.get("alias") or "")
+        ec_id = _norm_ws(r.get("gaia_ec_id") or "")
+        known = _norm_ws(r.get("known_system") or "")
         if (
-            alias.lower() == q
+            (alias and alias.lower() == q)
             or (ec_id and ec_id.lower() == q)
             or (known and known.lower() == q)
-            or (alias and any(tok.strip().lower() == q for tok in alias.split("/")))
+            or (alias and any(_norm_ws(tok).lower() == q for tok in alias.split("/")))
+            or (known and any(_norm_ws(tok).lower() == q for tok in known.split("/")))
         ):
             return r
-    partials = [
-        r["alias"]
-        for r in census
-        if r.get("alias") and q in r["alias"].lower()
-    ]
+    partials: list[str] = []
+    seen: set[str] = set()
+    for r in census:
+        alias = _norm_ws(r.get("alias") or "")
+        ec_id = _norm_ws(r.get("gaia_ec_id") or "")
+        known = _norm_ws(r.get("known_system") or "")
+        if (alias and q in alias.lower()) or (ec_id and q in ec_id.lower()) or (known and q in known.lower()):
+            label = alias or ec_id or known
+            if ec_id and ec_id.lower() != label.lower() and q in ec_id.lower():
+                label = f"{label} [{ec_id}]"
+            if label and label not in seen:
+                seen.add(label)
+                partials.append(label)
     if partials:
         sample = ", ".join(partials[:5])
         raise ValueError(
