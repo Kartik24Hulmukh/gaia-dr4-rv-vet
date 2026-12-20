@@ -2,6 +2,15 @@
 
 All notable changes to `gaia-dr4-rv-vet` follow *"Software that shows its work."*
 
+## `v0.1.8` — 2026-12-20 (Stale-Chart / Wrong-Receipt Fix, Exact Bisection Test Solver & `HD 9540` DACE Correction)
+
+Tag `v0.1.7` (`e3a8189`, DOI `10.5281/zenodo.25448856`) and earlier tags `v0.1.0`–`v0.1.6` remain immutable and untouched (`v0.1.8` DOI auto-minted upon GitHub release under Concept DOI `10.5281/zenodo.25400847`).
+
+- **Fixed stale-chart / wrong-star receipt UX bug (`web/app.js`):** Live Chromium QA of `v0.1.7` confirmed that out-of-slice lookups, empty live-TAP responses, and failed live-TAP fetches (CORS / HTTP `503`) left the previous star's chart, `verdict-badge`, and `state.selected` active (so clicking *Download JSON receipt* could download the wrong star!). Added `clearSelectedStar(sid, reason)` to reset `state.selected`, SVG plot, KV table, condition list, notes, active chips, and disable receipt/toggle/SQL buttons across all three paths (re-enabled on `selectStar()`), and formatted `m2_mjup === null` cleanly as `"unconstrained"` instead of `"—"`.
+- **Replaced unguarded Newton cubic solver in test replay (`tests/test_vet_and_cdn.py`):** Replaced `solve_m2_a_rsun` (no clamp, could overshoot on high-mass-function `TI_8D` trial points such as `4452725881486785280 OrbitalAlternative`) with monotonic exact bisection verified against `astra_next/run_8stars_de.py` across all 24 existing stars plus extreme mass-function inputs.
+- **Updated stale `HD 9540` archival metadata (`README.md`):** Replaced `DACE: 0 (prior query)` with `DACE: 4 CORAVEL RVs (3,514 d span, err 280–310 m/s)` and noted `1` ESO `PIONIER` visibility (`2019-12-13`, `1'` cone).
+- **Zenodo `v0.1.7` DOI & `astra_next` Round 2–3 cross-reference:** Recorded minted `v0.1.7` DOI `10.5281/zenodo.25448856` (`3,095,032 B` source `.zip`). Companion read-only research (`astra_next/ASTRA_DEC20_V017_NEXT_REPORT.md`) quantified the **`99.19%` `m2 IS NULL` exclusion** (`127,925` unique / `131,568` rows vs `1,138` non-null rows apples-to-apples in `0.08 ≤ m2_lower < 0.5`, `P < 200 d`, `n_rv ≥ 15`), verified DPAC `flags` verbatim (`bit 0 LARGE_GOF`, `bit 49 COMBINATION_REJECTED_BAD_F2`, `bit 54 ASTRO_SPECTRO_TRIED`, `bit 55 COMBINATION_FAILED` — `9.20×`/`11.61×` jump inside `Orbital`), resolved giant `5650745745290674176` (`<5σ` at all 5 photometric radii, `3.600–4.133σ`), flagged giant `5780802783858097536` caveats (`scan_angle_signal_significance=3.1345`, `3` deblended transits, `G_RVS amp=0.1972 mag`), and isolated unstudied MS lead **`4452725881486785280`** (`TIC 461409667`, `Orbital 11.440σ` / `OrbitalAlternative TI_8D 7.275σ`, `0` hits across Skydex/Keck/ESO/LAMOST/VizieR). *(Static `web/og-image.png` retains its `v0.1.6` badge; no generator script ships in-repo.)*
+
 ## `v0.1.7` — 2026-12-20 (Seals Danby High-`e` Kepler Fix, SPDX License Migration, Upfront CORS Hint & `2467805714845323904` DE Receipt)
 
 Tag `v0.1.6` (`85035be`, DOI `10.5281/zenodo.25447970`) and earlier tags `v0.1.0`–`v0.1.5` remain immutable and untouched (`v0.1.7` DOI auto-minted upon GitHub release under Concept DOI `10.5281/zenodo.25400847`).

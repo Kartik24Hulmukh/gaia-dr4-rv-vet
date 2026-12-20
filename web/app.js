@@ -2,7 +2,7 @@
 
 const CDN_BASE = "https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/";
 const ESA_TAP = "https://gea.esac.esa.int/tap-server/tap/sync";
-const DATA_VERSION = "0.1.7";
+const DATA_VERSION = "0.1.8";
 const UINT64_MAX = (1n << 64n) - 1n;
 
 // Exact IAU 2015 nominal physical constants
@@ -411,8 +411,47 @@ function renderPhasePlot(rec) {
   wrap.append(svg);
 }
 
+function clearSelectedStar(sid, reason) {
+  state.selected = null;
+  $("#plot-title").textContent = sid ? `Gaia DR4 ${sid} — not loaded` : "No star loaded";
+  $("#plot-subtitle").textContent = reason || "Lookup did not return a loaded verification record.";
+  const badge = $("#verdict-badge");
+  badge.className = "badge";
+  badge.textContent = "UNLOADED";
+  const dlBtn = $("#download-receipt-btn");
+  if (dlBtn) dlBtn.disabled = true;
+  const tgBtn = $("#toggle-curve-btn");
+  if (tgBtn) tgBtn.disabled = true;
+  const cpBtn = $("#copy-sql-btn");
+  if (cpBtn) cpBtn.disabled = true;
+  const wrap = $("#phase-plot-wrap");
+  if (wrap) {
+    wrap.replaceChildren(el("div", {
+      class: "empty-plot-note",
+      style: "padding:2rem 1.25rem;text-align:center;color:var(--ink-muted);font-size:0.9rem;line-height:1.5",
+      text: sid
+        ? `No curve loaded for DR4 ${sid}. Use the Shard Locator below or run 'gaia-dr4-rv-vet check ${sid}' locally.`
+        : "No curve loaded.",
+    }));
+  }
+  const kvGrid = $("#kv-grid");
+  if (kvGrid) kvGrid.replaceChildren();
+  const cl = $("#cond-list");
+  if (cl) cl.replaceChildren();
+  const ext = $("#ext-note");
+  if (ext) ext.textContent = reason || "";
+  document.querySelectorAll("#preset-row .chip").forEach((b) => b.classList.remove("active"));
+  document.querySelectorAll("#flagged-tbody tr").forEach((tr) => tr.classList.remove("selected"));
+}
+
 function selectStar(rec, updateShard = true) {
   state.selected = rec;
+  const dlBtn = $("#download-receipt-btn");
+  if (dlBtn) dlBtn.disabled = false;
+  const tgBtn = $("#toggle-curve-btn");
+  if (tgBtn) tgBtn.disabled = false;
+  const cpBtn = $("#copy-sql-btn");
+  if (cpBtn) cpBtn.disabled = false;
   const vm = verdictMeta(rec.status);
   $("#plot-title").textContent = rec.alias ? `${rec.alias}${rec.spec_type ? " (" + rec.spec_type + ")" : ""}` : `Gaia DR4 ${rec.source_id}`;
   $("#plot-subtitle").textContent = `DR4 ${rec.source_id} · ${rec.sol_type} · P = ${fmtNum(rec.period_d, 2)} d · e = ${fmtNum(rec.ecc, 3)}`;
@@ -442,7 +481,7 @@ function selectStar(rec, updateShard = true) {
   const kvs = [
     ["Predicted 2K₁,₃σᵢ", `${fmtNum(rec.two_k1_3sig_ms, 0)} m/s`],
     ["Observed rv_amp_rob", `${fmtNum(rec.rv_amp_ms, 0)} m/s`],
-    ["M₂ [16th pct, nom]", `[${fmtNum(rec.m2_lo_mjup, 1)}, ${fmtNum(rec.m2_mjup, 1)}] M_J`],
+    ["M₂ [16th pct, nom]", `[${fmtNum(rec.m2_lo_mjup, 1)}, ${rec.m2_mjup === null || rec.m2_mjup === undefined ? "unconstrained" : fmtNum(rec.m2_mjup, 1)}] M_J`],
     ["Inclination i ± σ_i", `${fmtNum(rec.inc_deg, 1)}° ± ${fmtNum(rec.inc_err_deg, 1)}°`],
     ["DR4 RVS p_const / n", `${fmtNum(rec.rv_p, 3)} / ${rec.n_rv}`],
     ["DR3 p_const / RUWE", rec.dr3_rv_p !== null && rec.dr3_rv_p !== undefined ? `${fmtNum(rec.dr3_rv_p, 3)} / ${fmtNum(rec.dr3_ruwe, 2)}` : "not queried"],
@@ -718,7 +757,9 @@ async function queryLiveESA(rawId) {
     const rawText = await resp.text();
     const j = parseJsonBigIntSafe(rawText);
     if (!j.data || !j.data.length) {
-      showStatus(`No Orbital/OrbitalAlternative + nss_masses + all_source_rvs row found for DR4 ${clean} (note: nss_two_body_orbit_supp is not queried live). Use the Shard Locator below to inspect raw epoch RVs directly.`, true);
+      const msg = `No Orbital/OrbitalAlternative + nss_masses + all_source_rvs row found for DR4 ${clean} (note: nss_two_body_orbit_supp is not queried live). Use the Shard Locator below to inspect raw epoch RVs directly.`;
+      clearSelectedStar(clean, msg);
+      showStatus(msg, true);
       renderShardLocator(clean);
       $("#shard-input").value = clean;
       return;
@@ -805,7 +846,11 @@ async function queryLiveESA(rawId) {
     });
     showStatus(`Live ESA Gaia DR4 TAP result loaded for ${clean} (${massNote}; nss_two_body_orbit_supp and EC/k1_a0/flags tables are not queried live).`);
   } catch (err) {
-    showStatus(`Live ESA TAP request failed (${err.message}). Common under post-DR4 load or browser CORS rules — run the DuckDB SQL or CLI 'gaia-dr4-rv-vet check ${clean}' locally.`, true);
+    const msg = `Live ESA TAP request failed (${err.message}). Common under post-DR4 load or browser CORS rules — run the DuckDB SQL or CLI 'gaia-dr4-rv-vet check ${clean}' locally.`;
+    clearSelectedStar(clean, msg);
+    renderShardLocator(clean);
+    $("#shard-input").value = clean;
+    showStatus(msg, true);
   } finally {
     btn.disabled = false;
     btn.textContent = "Query ESA TAP live";
@@ -885,9 +930,11 @@ async function init() {
         selectStar(foundById);
         return;
       }
+      const msg = `DR4 ${norm.clean} is outside the precomputed 346-orbit P<200 d substellar slice. Click "Query ESA TAP live" or use the Shard Locator below.`;
+      clearSelectedStar(norm.clean, msg);
       renderShardLocator(norm.clean);
       $("#shard-input").value = norm.clean;
-      showStatus(`DR4 ${norm.clean} is outside the precomputed 346-orbit P<200 d substellar slice. Click "Query ESA TAP live" or use the Shard Locator below.`, false);
+      showStatus(msg, false);
       return;
     }
     const res = matchCensusAlias(state.census, raw);

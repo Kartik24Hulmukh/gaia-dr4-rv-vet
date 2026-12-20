@@ -307,24 +307,24 @@ console.log(JSON.stringify({ naiveCorrupt, safeCorrupt: safeBad.length, k1, fit3
                     )
 
         # Version sync check
-        self.assertEqual(__version__, "0.1.7")
-        self.assertEqual(self.summary["version"], "0.1.7")
+        self.assertEqual(__version__, "0.1.8")
+        self.assertEqual(self.summary["version"], "0.1.8")
         self.assertEqual(self.summary["n_rv_total_346"], 13456)
         self.assertEqual(self.summary["n_rv_total_346"], sum(r["n_rv"] for r in self.census))
         pyproject_txt = (REPO / "pyproject.toml").read_text(encoding="utf-8")
-        self.assertIn('version = "0.1.7"', pyproject_txt)
+        self.assertIn('version = "0.1.8"', pyproject_txt)
         self.assertIn('license = "MIT"', pyproject_txt)
         self.assertIn('setuptools>=77', pyproject_txt)
         self.assertNotIn("License :: OSI Approved", pyproject_txt)
-        self.assertEqual(json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["version"], "0.1.7")
-        self.assertIn("version: 0.1.7", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
+        self.assertEqual(json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["version"], "0.1.8")
+        self.assertIn("version: 0.1.8", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
         html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
         app_js = (REPO / "web" / "app.js").read_text(encoding="utf-8")
-        self.assertIn("./app.js?v=0.1.7", html)
-        self.assertIn("./styles.css?v=0.1.7", html)
-        self.assertIn("./data/dr4_31_flagged.csv?v=0.1.7", html)
-        self.assertIn('const DATA_VERSION = "0.1.7";', app_js)
-        for stale in ("?v=0.1.1", "?v=0.1.2", "?v=0.1.3", "?v=0.1.4", "?v=0.1.5", "?v=0.1.6"):
+        self.assertIn("./app.js?v=0.1.8", html)
+        self.assertIn("./styles.css?v=0.1.8", html)
+        self.assertIn("./data/dr4_31_flagged.csv?v=0.1.8", html)
+        self.assertIn('const DATA_VERSION = "0.1.8";', app_js)
+        for stale in ("?v=0.1.1", "?v=0.1.2", "?v=0.1.3", "?v=0.1.4", "?v=0.1.5", "?v=0.1.6", "?v=0.1.7"):
             self.assertNotIn(stale, html)
             self.assertNotIn(stale, app_js)
 
@@ -562,19 +562,41 @@ vm.runInNewContext(src + "\n;globalThis.__ex = { init, state };", ctx);
             return a0, inc_deg, math.degrees(w)
 
         def solve_m2_a_rsun(p_d: float, a0_mas: float, plx_mas: float, m1: float) -> tuple[float, float]:
+            if (
+                not (math.isfinite(p_d) and math.isfinite(a0_mas) and math.isfinite(plx_mas) and math.isfinite(m1))
+                or a0_mas <= 0.0
+                or plx_mas <= 0.0
+                or p_d <= 0.0
+                or m1 <= 0.0
+            ):
+                return 0.0, 0.0
             p_yr = p_d / 365.25
             a1_au = a0_mas / plx_mas
             mf = (a1_au ** 3) / (p_yr ** 2)
-            m2 = max((mf * m1 * m1) ** (1.0 / 3.0), 1e-7)
-            for _ in range(30):
-                fv = m2 ** 3 - mf * (m1 + m2) ** 2
-                fp = 3.0 * m2 * m2 - 2.0 * mf * (m1 + m2)
-                step = fv / fp
-                m2 -= step
-                if abs(step) < 1e-13 * max(m2, 1e-6):
+            # f(m2) = m2^3 - mf*(m1 + m2)^2 is <0 at m2=0 and crosses 0 once from below for m2>0.
+            lo = 0.0
+            hi = max(m1, (mf * m1 * m1) ** (1.0 / 3.0), mf, 1.0)
+            while hi ** 3 - mf * (m1 + hi) ** 2 < 0.0:
+                hi *= 2.0
+                if not math.isfinite(hi):
+                    return 0.0, 0.0
+            for _ in range(100):
+                mid = 0.5 * (lo + hi)
+                if mid ** 3 - mf * (m1 + mid) ** 2 < 0.0:
+                    lo = mid
+                else:
+                    hi = mid
+                if hi - lo <= 1e-13 * max(hi, 1e-12):
                     break
+            m2 = 0.5 * (lo + hi)
             a_au = ((m1 + m2) * p_yr * p_yr) ** (1.0 / 3.0)
             return m2, a_au * au_m / r_sun_m
+
+        # Regression: extreme mass-function point (4452725881486785280 OrbitalAlternative) where Newton overshot
+        m2_ext, _ = solve_m2_a_rsun(11.74392, 0.674183, 7.903634, 1.015211)
+        self.assertAlmostEqual(m2_ext, 1.602202, places=5)
+        self.assertEqual(solve_m2_a_rsun(0.0, 1.0, 1.0, 1.0), (0.0, 0.0))
+        self.assertEqual(solve_m2_a_rsun(10.0, float("nan"), 1.0, 1.0), (0.0, 0.0))
 
         def solve_kepler_scalar(ma: float, e: float) -> float:
             ea = ma
@@ -1037,18 +1059,25 @@ console.log("NODE_ALL_REGIONS_OK=" + pairs.length);
 
         tickets = (REPO / "launch" / "ESA_NASA_TICKETS.md").read_text(encoding="utf-8")
         self.assertNotIn("(`v0.1.4`)", tickets.splitlines()[0])
-        self.assertIn("(`v0.1.7`)", tickets.splitlines()[0])
+        self.assertIn("(`v0.1.8`)", tickets.splitlines()[0])
 
         cff = (REPO / "CITATION.cff").read_text(encoding="utf-8")
         self.assertIn("10.5281/zenodo.25421009", cff)
         self.assertIn("10.5281/zenodo.25447970", cff)
-        self.assertIn("What survived in `v0.1.7`:", launch)
+        self.assertIn("10.5281/zenodo.25448856", cff)
+        self.assertIn("What survived in `v0.1.8`:", launch)
+        readme = (REPO / "README.md").read_text(encoding="utf-8")
+        self.assertIn("4` `CORAVEL` RVs", readme)
+        self.assertNotIn("DACE: `0` (prior query)", readme)
+        self.assertIn("PIONIER", readme)
         changelog = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn("2467805714845323904", changelog)
         self.assertIn("19.848", changelog)
+        self.assertIn("clearSelectedStar", changelog)
 
         html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn("10.5281/zenodo.25447970", html)
+        self.assertIn("10.5281/zenodo.25448856", html)
         self.assertIn("omits browser CORS headers", html)
         m_tw = re.search(r'<meta name="twitter:description" content="([^"]+)">', html)
         self.assertIsNotNone(m_tw)
@@ -1077,6 +1106,12 @@ const inputEl = { value: "" };
 const shardInputEl = { value: "" };
 const statusEl = { textContent: "", classList: { toggle() {}, add() {}, remove() {} } };
 const extNoteEl = { textContent: "" };
+const plotTitleEl = { textContent: "" };
+const plotSubtitleEl = { textContent: "" };
+const verdictBadgeEl = { textContent: "", className: "" };
+const dlBtnEl = { disabled: false, addEventListener: (ev, fn) => { if (ev === "click") handlers.receipt = fn; } };
+const toggleBtnEl = { disabled: false, textContent: "", addEventListener() {} };
+const copySqlBtnEl = { disabled: false, addEventListener() {} };
 const kvChildren = [];
 const kvGridEl = { replaceChildren(...args) { kvChildren.length = 0; kvChildren.push(...args); } };
 let capturedBlobText = "";
@@ -1102,8 +1137,13 @@ const qmap = {
   "#shard-input": shardInputEl,
   "#status-msg": statusEl,
   "#ext-note": extNoteEl,
+  "#plot-title": plotTitleEl,
+  "#plot-subtitle": plotSubtitleEl,
+  "#verdict-badge": verdictBadgeEl,
   "#kv-grid": kvGridEl,
-  "#download-receipt-btn": { addEventListener: (ev, fn) => { if (ev === "click") handlers.receipt = fn; } },
+  "#download-receipt-btn": dlBtnEl,
+  "#toggle-curve-btn": toggleBtnEl,
+  "#copy-sql-btn": copySqlBtnEl,
 };
 class MockBlob {
   constructor(parts) { capturedBlobText = parts.join(""); }
@@ -1165,11 +1205,36 @@ const { init, normalizeDr4SourceId, locateRegion, queryLiveESA, selectStar, rend
   capturedBlobText = "";
   handlers.receipt();
   const receipt = JSON.parse(capturedBlobText);
-  if (receipt.version !== "0.1.7" || receipt.record.in_ec !== null || receipt.record.k1_strict !== null || receipt.record.k1_gold !== null || receipt.record.bits_49_54_55 !== null || receipt.membership_status !== "unknown (not queried live)") {
+  if (receipt.version !== "0.1.8" || receipt.record.in_ec !== null || receipt.record.k1_strict !== null || receipt.record.k1_gold !== null || receipt.record.bits_49_54_55 !== null || receipt.membership_status !== "unknown (not queried live)") {
     console.error("RECEIPT_UNKNOWN_FAIL", receipt.version, receipt.membership_status, receipt.record.in_ec); process.exit(8);
   }
-  // Verify bundled row is unaffected (boolean membership, DR3 preserved)
+  if (!JSON.stringify(kvChildren).includes("unconstrained")) {
+    console.error("NULL_M2_FORMAT_FAIL", JSON.stringify(kvChildren)); process.exit(20);
+  }
+  // Verify clearSelectedStar clears state on out-of-slice submit, empty TAP, and failed TAP
   const hd9540 = census.find((r) => r.source_id === "5038817840251308288");
+  selectStar(hd9540);
+  if (dlBtnEl.disabled || toggleBtnEl.disabled || copySqlBtnEl.disabled) {
+    console.error("SELECT_REENABLE_FAIL"); process.exit(21);
+  }
+  inputEl.value = "2701313569081832576";
+  handlers.submit({ preventDefault() {} });
+  if (state.selected !== null || !dlBtnEl.disabled || !toggleBtnEl.disabled || !copySqlBtnEl.disabled || verdictBadgeEl.textContent !== "UNLOADED" || plotSubtitleEl.textContent.includes("5038817840251308288")) {
+    console.error("OUT_OF_SLICE_CLEAR_FAIL", state.selected, dlBtnEl.disabled, verdictBadgeEl.textContent, plotSubtitleEl.textContent); process.exit(22);
+  }
+  selectStar(hd9540);
+  ctx.fetch = async () => { throw new Error("CORS blocked"); };
+  await queryLiveESA("2701313569081832576");
+  if (state.selected !== null || !dlBtnEl.disabled || verdictBadgeEl.textContent !== "UNLOADED" || !plotTitleEl.textContent.includes("2701313569081832576")) {
+    console.error("TAP_ERR_CLEAR_FAIL", state.selected, dlBtnEl.disabled, plotTitleEl.textContent); process.exit(23);
+  }
+  selectStar(hd9540);
+  ctx.fetch = async () => ({ ok: true, text: async () => JSON.stringify({ metadata: [], data: [] }) });
+  await queryLiveESA("2701313569081832576");
+  if (state.selected !== null || !dlBtnEl.disabled || verdictBadgeEl.textContent !== "UNLOADED") {
+    console.error("TAP_EMPTY_CLEAR_FAIL", state.selected, dlBtnEl.disabled, verdictBadgeEl.textContent); process.exit(24);
+  }
+  // Verify bundled row is unaffected (boolean membership, DR3 preserved)
   selectStar(hd9540);
   if (typeof hd9540.in_ec !== "boolean" || extNoteEl.textContent.includes("unknown (not queried live)")) {
     console.error("BUNDLED_AFFECTED_FAIL", extNoteEl.textContent); process.exit(9);

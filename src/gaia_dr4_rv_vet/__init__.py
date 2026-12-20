@@ -28,4 +28,4 @@ __all__ = [
     "load_region_map",
     "normalize_dr4_source_id",
 ]
-__version__ = "0.1.7"
+__version__ = "0.1.8"
