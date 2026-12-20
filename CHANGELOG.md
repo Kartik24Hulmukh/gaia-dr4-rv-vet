@@ -2,6 +2,13 @@
 
 All notable changes to `gaia-dr4-rv-vet` follow *"Software that shows its work."*
 
+## Post-`v0.1.6` Fixes (`main`, immutable tag `v0.1.6` preserved at `85035be`, DOI `10.5281/zenodo.25447970`)
+
+- **High-eccentricity Kepler solver convergence (`web/app.js` & `src/gaia_dr4_rv_vet/vet.py`):** Starting Newton–Raphson from `E = M` with `20` iterations diverged catastrophically at `e = 0.99` (`maxResidual = 1.437×10¹¹`; `2.508×10¹²` at `e = 0.999` in `vet.py`). Switched both solvers to the `e > 0.8` Danby initial guess (`min(M + 0.85e, π)` / `max(M - 0.85e, π)`) with `40` max iterations and `1e-12` tolerance (`maxResidual = 8.882×10⁻¹⁶` up to `e = 0.999`).
+- **Python `cdn.py`/`cli.py` DR3/DR4 regex parity with `web/app.js`:** Aligned `_DR3_PREFIX_RE`, `_DR4_PREFIX_RE` (plus post-strip DR3 guard), and `_ID_LIKE_RE` so Python CLI and `normalize_dr4_source_id()` also accept `GaiaDR4`, `DR4 `, `DR4:`, `Gaia DR4:` and reject `GDR3`, `DR3-`, `DR3_`, `Gaia-DR3`, `Gaia DR4 DR3 ...`, and bare `GDR3` with the `gaiadr4.dr3_neighbourhood` error.
+- **`web/app.js` `gammaCurve` nullish fallback & boolean TAP guard:** Changed `ep.fixw_gamma_kms !== undefined ? ep.fixw_gamma_kms : ep.gamma_kms` to `ep?.fixw_gamma_kms ?? ep?.gamma_kms ?? 0` (preventing `null` from zeroing systemic velocity) and rejected `typeof v === "boolean"` in `requireFinite()`.
+- **Zenodo `v0.1.6` DOI & launch copy sync:** Recorded minted `v0.1.6` version DOI **`10.5281/zenodo.25447970`** in `CITATION.cff`, `web/index.html`, and `launch/SHOW_HN_LINKEDIN_X.md`, and updated remaining stale `v0.1.5` labels in `launch/SHOW_HN_LINKEDIN_X.md` LinkedIn/Show HN/outreach bullets (preserving `v0.1.5` historical notes). Note: live Chromium testing confirmed `gea.esac.esa.int/tap-server/tap/sync` omits `Access-Control-Allow-Origin` for `https://gaia-dr4-rv-vet.vercel.app`, so direct browser live-TAP queries fall back cleanly to the CORS/DuckDB/CLI error message.
+
 ## `v0.1.6` — 2026-12-20 (`web/app.js` Correctness Fixes, Frontier 1 / 12-Star Controls, DE & ESA Ch. 21.3 Notes)
 
 Tag `v0.1.5` (`7dffacc`, DOI `10.5281/zenodo.25421009`) and earlier tags `v0.1.0`–`v0.1.4` remain immutable and untouched (`v0.1.6` DOI auto-minted upon GitHub release under Concept DOI `10.5281/zenodo.25400847`). `v0.1.6` closes every verified `web/app.js`, metadata, and provenance gap found in post-`v0.1.5` auditing:

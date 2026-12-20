@@ -718,12 +718,26 @@ vm.runInNewContext(src + "\n;globalThis.__ex = { init, state };", ctx);
     def test_v014_dr3_rejection_and_dr4_normalization(self) -> None:
         self.assertEqual(normalize_dr4_source_id("Gaia DR4 5038817840251308288"), "5038817840251308288")
         self.assertEqual(normalize_dr4_source_id("  gaia   dr4   04879850208590379904  "), "4879850208590379904")
+        for dr4_variant in (
+            "GaiaDR4 5038817840251308288",
+            "DR4 5038817840251308288",
+            "DR4:5038817840251308288",
+            "Gaia DR4: 5038817840251308288",
+        ):
+            self.assertEqual(normalize_dr4_source_id(dr4_variant), "5038817840251308288", dr4_variant)
+            self.assertEqual(cli_main(["check", dr4_variant]), 0, dr4_variant)
         for dr3_variant in (
             "Gaia DR3 2421123474787861120",
             "  Gaia\tDR3  2421123474787861120",
             "GaiaDR3 2421123474787861120",
             "Gaia DR3: 2421123474787861120",
             "DR3 2421123474787861120",
+            "DR3-2421123474787861120",
+            "DR3_2421123474787861120",
+            "Gaia-DR3 2421123474787861120",
+            "GDR3 2421123474787861120",
+            "Gaia DR4 DR3 2421123474787861120",
+            "GDR3",
             "Gaia DR3",
         ):
             with self.assertRaisesRegex(ValueError, "dr3_neighbourhood", msg=dr3_variant):
@@ -1023,12 +1037,22 @@ console.log("NODE_ALL_REGIONS_OK=" + pairs.length);
 
         cff = (REPO / "CITATION.cff").read_text(encoding="utf-8")
         self.assertIn("10.5281/zenodo.25421009", cff)
-        self.assertIn("v0.1.6: auto-minted upon GitHub release", cff)
+        self.assertIn("10.5281/zenodo.25447970", cff)
+        self.assertIn("What survived in `v0.1.6`:", launch)
 
         html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("10.5281/zenodo.25447970", html)
         m_tw = re.search(r'<meta name="twitter:description" content="([^"]+)">', html)
         self.assertIsNotNone(m_tw)
         self.assertIn("24 flagged stars only", m_tw.group(1))
+
+        # Python solve_kepler convergence at extreme eccentricity (e = 0.99, 0.999)
+        from gaia_dr4_rv_vet.vet import solve_kepler
+        for ecc in (0.9525, 0.97, 0.99, 0.999):
+            for idx in range(1, 500):
+                ma = 2.0 * math.pi * idx / 500.0
+                ea = solve_kepler(ma, ecc)
+                self.assertLess(abs(ea - ecc * math.sin(ea) - ma), 1e-10, f"e={ecc}, M={ma}")
 
         # 2. Comprehensive Node regression tests for v0.1.6 web/app.js fixes
         node_code = r"""
@@ -1096,8 +1120,8 @@ const ctx = {
   setTimeout: () => 0,
   navigator: {},
 };
-vm.runInNewContext(src + "\n;globalThis.__ex = { init, normalizeDr4SourceId, locateRegion, queryLiveESA, selectStar, renderPhasePlot, state };", ctx);
-const { init, normalizeDr4SourceId, locateRegion, queryLiveESA, selectStar, renderPhasePlot, state } = ctx.__ex;
+vm.runInNewContext(src + "\n;globalThis.__ex = { init, normalizeDr4SourceId, locateRegion, queryLiveESA, selectStar, renderPhasePlot, solveKepler, state };", ctx);
+const { init, normalizeDr4SourceId, locateRegion, queryLiveESA, selectStar, renderPhasePlot, solveKepler, state } = ctx.__ex;
 
 (async () => {
   await init();
@@ -1170,6 +1194,39 @@ const { init, normalizeDr4SourceId, locateRegion, queryLiveESA, selectStar, rend
     console.error("NULLISH_ZERO_CLOBBERED"); process.exit(12);
   }
   delete state.epochs[fakeSid];
+
+  // C2. solveKepler convergence at e = 0.99 and 0.999 + fixw_gamma_kms: null fallback + boolean m2 rejection
+  for (const ecc of [0.9525, 0.97, 0.99, 0.999]) {
+    for (let idx = 1; idx < 500; idx++) {
+      const ma = (2 * Math.PI * idx) / 500;
+      const ea = solveKepler(ma, ecc);
+      const res = Math.abs(ea - ecc * Math.sin(ea) - ma);
+      if (!(res < 1e-10)) { console.error("JS_KEPLER_DIVERGED", ecc, ma, res); process.exit(19); }
+    }
+  }
+  let lastCircles = [];
+  const origCreateElNS = ctx.document.createElementNS;
+  ctx.document.createElementNS = (ns, tag) => {
+    const n = origCreateElNS(ns, tag);
+    if (tag === "circle") lastCircles.push(n);
+    return n;
+  };
+  const epNullGamma = { period_d: 10.0, ecc: 0.0, arg_periastron_deg: 0.0, fixw_gamma_kms: null, gamma_kms: 10.0, pts: [[100.0, 10.0, 0.1, 1]] };
+  state.epochs[fakeSid] = epNullGamma;
+  renderPhasePlot(recFallback);
+  const cyNull = lastCircles[0]?.attrs?.cy;
+  lastCircles = [];
+  state.epochs[fakeSid] = { ...epNullGamma, fixw_gamma_kms: 10.0 };
+  renderPhasePlot(recFallback);
+  const cyTen = lastCircles[0]?.attrs?.cy;
+  ctx.document.createElementNS = origCreateElNS;
+  delete state.epochs[fakeSid];
+  if (!cyNull || cyNull !== cyTen) { console.error("GAMMA_NULL_FALLBACK_FAIL", cyNull, cyTen); process.exit(20); }
+  const rowBoolM2 = [...rowOrb]; rowBoolM2[11] = true;
+  ctx.fetch = async () => ({ ok: true, status: 200, text: async () => mkJson([rowBoolM2]) });
+  state.selected = null;
+  await queryLiveESA("2701313569081832576");
+  if (state.selected !== null) { console.error("BOOL_M2_ACCEPTED"); process.exit(21); }
 
   // D. DR3 rejection variants & DR4 accepted prefixes
   const dr3Bad = [

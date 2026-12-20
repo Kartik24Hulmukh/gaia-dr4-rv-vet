@@ -15,7 +15,7 @@ doi: "10.5281/zenodo.25400847"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25400847"
-    description: "Concept DOI representing all versions of gaia-dr4-rv-vet (v0.1.0: 10.5281/zenodo.25400848; v0.1.1: 10.5281/zenodo.25401483; v0.1.2: 10.5281/zenodo.25410020; v0.1.3: 10.5281/zenodo.25411049; v0.1.4: 10.5281/zenodo.25417057; v0.1.5: 10.5281/zenodo.25421009; v0.1.6: auto-minted upon GitHub release)"
+    description: "Concept DOI representing all versions of gaia-dr4-rv-vet (v0.1.0: 10.5281/zenodo.25400848; v0.1.1: 10.5281/zenodo.25401483; v0.1.2: 10.5281/zenodo.25410020; v0.1.3: 10.5281/zenodo.25411049; v0.1.4: 10.5281/zenodo.25417057; v0.1.5: 10.5281/zenodo.25421009; v0.1.6: 10.5281/zenodo.25447970)"
   - type: doi
     value: "10.5281/zenodo.25400848"
     description: "Version DOI for v0.1.0"
@@ -34,6 +34,9 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.25421009"
     description: "Version DOI for v0.1.5"
+  - type: doi
+    value: "10.5281/zenodo.25447970"
+    description: "Version DOI for v0.1.6"
 date-released: "2026-12-20"
 keywords:
   - Gaia DR4

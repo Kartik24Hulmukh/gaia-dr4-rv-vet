@@ -272,11 +272,11 @@ function solveKepler(meanAnomaly, ecc) {
   const e = Math.max(0, Math.min(ecc, 0.999));
   let M = meanAnomaly % (2 * Math.PI);
   if (M < 0) M += 2 * Math.PI;
-  let E = M;
-  for (let i = 0; i < 20; i++) {
+  let E = e > 0.8 ? (M < Math.PI ? Math.min(M + 0.85 * e, Math.PI) : Math.max(M - 0.85 * e, Math.PI)) : M;
+  for (let i = 0; i < 40; i++) {
     const step = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
     E -= step;
-    if (Math.abs(step) < 1e-10) break;
+    if (Math.abs(step) < 1e-12) break;
   }
   return E;
 }
@@ -337,8 +337,8 @@ function renderPhasePlot(rec) {
   const kCurve = state.useNominalCurve ? rec.two_k1_nom_ms / 2 : rec.two_k1_3sig_ms / 2;
   const eccCurve = ep?.ecc ?? rec.ecc ?? 0;
   const omCurve = ep?.arg_periastron_deg ?? rec.arg_periastron_deg ?? 0;
-  let f0Curve = ep ? (ep.fixw_best_f0 || 0) : 0;
-  let gammaCurve = ep ? (ep.fixw_gamma_kms !== undefined ? ep.fixw_gamma_kms : ep.gamma_kms) : 0;
+  let f0Curve = ep?.fixw_best_f0 ?? 0;
+  let gammaCurve = ep?.fixw_gamma_kms ?? ep?.gamma_kms ?? 0;
   // Nominal-curve toggle refits its own phase & intercept instead of reusing the 3σ floor fit
   if (ep && ep.pts.length > 0 && state.useNominalCurve) {
     const refit = fitPhaseAndGammaForK(ep.pts, ep.period_d, eccCurve, omCurve, kCurve);
@@ -738,7 +738,7 @@ async function queryLiveESA(rawId) {
     const combMethod = typeof row.combination_method === "string" && row.combination_method.trim() ? row.combination_method.trim() : null;
     const requireFinite = (name, allowZero = true, allowNegative = false) => {
       const v = row[name];
-      if (v === null || v === undefined || v === "") {
+      if (v === null || v === undefined || v === "" || typeof v === "boolean") {
         throw new Error(`Required ESA TAP field '${name}' is missing/null.`);
       }
       const n = Number(v);

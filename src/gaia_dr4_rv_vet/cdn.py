@@ -17,8 +17,8 @@ from pathlib import Path
 CDN_BASE = "https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/"
 DEFAULT_MAP_PATH = resources.files("gaia_dr4_rv_vet").joinpath("data", "cdn_region_map.json")
 UINT64_MAX = (1 << 64) - 1
-_DR3_PREFIX_RE = re.compile(r"^(?:Gaia\s*)?DR3(?:\s|:|$)", re.IGNORECASE)
-_DR4_PREFIX_RE = re.compile(r"^Gaia\s+DR4\s+", re.IGNORECASE)
+_DR3_PREFIX_RE = re.compile(r"^(?:(?:Gaia[\s_-]*)?DR3|GDR3)(?:[\s:_-]|$)", re.IGNORECASE)
+_DR4_PREFIX_RE = re.compile(r"^(?:Gaia\s*)?DR4(?:\s*:\s*|\s+)", re.IGNORECASE)
 _UINT64_DIGITS_RE = re.compile(r"^[0-9]{1,20}$")
 
 
@@ -38,6 +38,11 @@ def normalize_dr4_source_id(raw: str | int) -> str:
             "Cross-match via gaiadr4.dr3_neighbourhood first, then pass the Gaia DR4 source_id."
         )
     s = _DR4_PREFIX_RE.sub("", s, count=1).strip()
+    if _DR3_PREFIX_RE.match(s):
+        raise ValueError(
+            "Gaia DR3 source_id rejected: DR3 and DR4 source_ids are not interchangeable. "
+            "Cross-match via gaiadr4.dr3_neighbourhood first, then pass the Gaia DR4 source_id."
+        )
     if not _UINT64_DIGITS_RE.fullmatch(s):
         raise ValueError(f"Invalid Gaia DR4 source_id (expected 1-20 ASCII digits): {raw!r}")
     val = int(s)

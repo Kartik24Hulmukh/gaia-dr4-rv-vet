@@ -10,7 +10,7 @@ from importlib import resources
 from .cdn import locate_region, normalize_dr4_source_id
 
 DATA_DIR = resources.files("gaia_dr4_rv_vet").joinpath("data")
-_ID_LIKE_RE = re.compile(r"^(?:(?:Gaia\s*)?DR[34](?:\s|:|$)|[0-9]+$)", re.IGNORECASE)
+_ID_LIKE_RE = re.compile(r"^(?:(?:Gaia[\s_-]*)?DR[34](?:[\s:_-]|$)|GDR3(?:[\s:_-]|$)|[0-9]+$)", re.IGNORECASE)
 
 
 def _load_json(name: str):

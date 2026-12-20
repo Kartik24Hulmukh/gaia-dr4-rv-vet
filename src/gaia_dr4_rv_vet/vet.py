@@ -56,11 +56,14 @@ def roche_e_max(
     return max(0.0, 1.0 - (min_rp_rstar * r_star_rsun) / a_rsun)
 
 
-def solve_kepler(mean_anomaly_rad: float, ecc: float, iters: int = 20) -> float:
+def solve_kepler(mean_anomaly_rad: float, ecc: float, iters: int = 40) -> float:
     """Solve M = E - e*sin(E) for eccentric anomaly E via Newton-Raphson (stdlib-only)."""
     e = max(0.0, min(ecc, 0.999))
     m = mean_anomaly_rad % (2.0 * math.pi)
-    ea = m
+    if e > 0.8:
+        ea = min(m + 0.85 * e, math.pi) if m < math.pi else max(m - 0.85 * e, math.pi)
+    else:
+        ea = m
     for _ in range(iters):
         step = (ea - e * math.sin(ea) - m) / (1.0 - e * math.cos(ea))
         ea -= step
