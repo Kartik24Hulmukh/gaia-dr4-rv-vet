@@ -2,7 +2,7 @@
 
 > **Pre-launch checklist** (public-safe):
 > 1. ORCID (`0009-0005-8991-2245`) and affiliation wired in `.zenodo.json`, `CITATION.cff`, and `paper/rnaas_draft.md`.
-> 2. Live verifier deployed on Vercel (`https://gaia-dr4-rv-vet.vercel.app`) with `1200×630` `og-image.png` card; Zenodo concept DOI `10.5281/zenodo.25400847` active (`v0.1.4`: `10.5281/zenodo.25417057`; `v0.1.5`: `10.5281/zenodo.25421009`; `v0.1.6`: `10.5281/zenodo.25447970`; `v0.1.7`: `10.5281/zenodo.25448856`).
+> 2. Live verifier deployed on Vercel (`https://gaia-dr4-rv-vet.vercel.app`) with `1200×630` `og-image.png` card *(reminder: `web/og-image.png` still shows a static `v0.1.6` badge — refresh before posting if convenient)*; Zenodo concept DOI `10.5281/zenodo.25400847` active (`v0.1.4`: `10.5281/zenodo.25417057`; `v0.1.5`: `10.5281/zenodo.25421009`; `v0.1.6`: `10.5281/zenodo.25447970`; `v0.1.7`: `10.5281/zenodo.25448856`; **`v0.1.8`: `10.5281/zenodo.25454739`**). Also publish `gaia-dr4-rv-vet` to PyPI (currently `404`; wheel is attached to GitHub Release `v0.1.8`) before posting.
 > 3. Curator tickets submitted: NASA Exoplanet Archive `EASD-3472` (`Gaia-14 AB b`) and ESA Gaia Helpdesk `GAIASD-1346` (portal closed Dec 24–Jan 3, 2027).
 
 ---
@@ -50,7 +50,7 @@
 ## 3. X / Twitter Thread (3 Crisp Tweets)
 
 1. `Gaia DR4 dropped Dec 2 (null K1). Audited 346 unique short-period orbits (24 flagged) vs 890/893 epoch RVs (24 flagged stars only) + cov: 11/24 >=5σ sampled, 7/24 <3σ. HD 9540 & HIP 14614 refuted on HIRES/HARPS (493x/239x); HIP 4801 uncorroborated. [Fig 1]`
-2. `v0.1.8: clearSelectedStar stale-chart fix, Danby high-e Kepler, DR3/DR4 parity, SPDX MIT, CORS hint, live TAP m2=NULL, 252 length-7 shards & BigInt JSON.parse: https://gaia-dr4-rv-vet.vercel.app`
+2. `v0.1.8: installable wheel + live verifier that clears stale charts on failed lookups, maps all 2,160 ESA Parquet shards (incl. 252 length-7), catches JS BigInt rounding & rejects DR3 IDs: https://gaia-dr4-rv-vet.vercel.app`
 3. `Public erratum > silent edits. v0.1.8 logs Ch. 21.3 (3.02% DR3->DR4 ID drift), DE HD 9540 <=6,164.84 (v0.1.5 replay <=7,047 kept), 2467805714845323904 <=19.85, AAT fix & credits @thehimalayanleo/@RichardAtCT: https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet`
 
 ---
@@ -66,8 +66,9 @@
 > **Subreddit rules warning (`r/dataengineering`):**
 > - **Rule 9 (No AI-generated content — PERMABAN risk!):** Write 100% of your title and body from scratch in your own voice. Do **not** paste drafted or polished LLM prose.
 > - **Rule 4 (Self-promotion cap):** At most **1 promotional post per month** — prefer technical postmortem framing over product pitch.
+> - **Rule 5 (Disclosure):** Apply the `Brand Affiliate` flag if linking your own tool/repo.
 > - **Rule 6 (No feedback asks):** Do **not** ask *"thoughts?"*, *"feedback?"*, or *"what do you think?"* — present concrete facts and trade-offs only.
-> - **Rule 11 (Mod queue):** First-time or link-heavy posts often hit manual mod queue; keep the link count minimal (`GitHub` + optionally `Vercel` at the end) and reply promptly in your own words.
+> - **Rule 11 (Mod queue):** First-time or link-heavy posts often hit manual mod queue; keep the link count minimal (`GitHub` + optionally `Vercel` at the end), **never delete and repost**, and reply promptly in your own words.
 
 **Outline points to write in your own words:**
 - Opening problem: Dec 2 Gaia DR4 DataLink timeouts forced mapping ESA's `RvsEpochParametersSingle` Parquet CDN partition scheme (`2,160` shards / `1,788` regions).
