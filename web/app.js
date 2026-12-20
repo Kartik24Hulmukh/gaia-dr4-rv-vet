@@ -2,7 +2,7 @@
 
 const CDN_BASE = "https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/";
 const ESA_TAP = "https://gea.esac.esa.int/tap-server/tap/sync";
-const DATA_VERSION = "0.1.5";
+const DATA_VERSION = "0.1.6";
 const UINT64_MAX = (1n << 64n) - 1n;
 
 // Exact IAU 2015 nominal physical constants
@@ -91,14 +91,76 @@ function hideStatus() {
   $("#status-msg").classList.add("hidden");
 }
 
+const DR3_PREFIX_RE = /^(?:(?:Gaia[\s_-]*)?DR3|GDR3)(?:[\s:_-]|$)/i;
+const DR4_STRIP_RE = /^(?:Gaia\s*)?DR4(?:\s*:\s*|\s+)/i;
+const ID_LIKE_RE = /^(?:(?:Gaia[\s_-]*)?DR[34](?:[\s:_-]|$)|GDR3(?:[\s:_-]|$)|\d+$)/i;
+
+function normWs(value) {
+  return String(value || "").replace(/\s+/g, " ").trim();
+}
+
+function matchCensusAlias(census, raw) {
+  const q = normWs(raw).toLowerCase();
+  if (!q) return { match: null, partials: [], empty: true };
+  for (const r of census) {
+    const alias = normWs(r.alias);
+    const ecId = normWs(r.gaia_ec_id);
+    const known = normWs(r.known_system);
+    const aliasTok = alias && alias.split("/").some((tok) => {
+      const t = normWs(tok).toLowerCase();
+      return t && t === q;
+    });
+    const knownTok = known && known.split("/").some((tok) => {
+      const t = normWs(tok).toLowerCase();
+      return t && t === q;
+    });
+    if (
+      (alias && alias.toLowerCase() === q) ||
+      (ecId && ecId.toLowerCase() === q) ||
+      (known && known.toLowerCase() === q) ||
+      aliasTok ||
+      knownTok
+    ) {
+      return { match: r, partials: [], empty: false };
+    }
+  }
+  const partials = [];
+  const seen = new Set();
+  for (const r of census) {
+    const alias = normWs(r.alias);
+    const ecId = normWs(r.gaia_ec_id);
+    const known = normWs(r.known_system);
+    if (
+      (alias && alias.toLowerCase().includes(q)) ||
+      (ecId && ecId.toLowerCase().includes(q)) ||
+      (known && known.toLowerCase().includes(q))
+    ) {
+      let label = alias || ecId || known;
+      if (ecId && ecId.toLowerCase() !== label.toLowerCase() && ecId.toLowerCase().includes(q)) {
+        label = `${label} [${ecId}]`;
+      }
+      if (label && !seen.has(label)) {
+        seen.add(label);
+        partials.push(label);
+      }
+    }
+  }
+  return { match: null, partials, empty: false };
+}
+
 function normalizeDr4SourceId(sidStr) {
   const raw = String(sidStr).trim();
-  if (/^(?:Gaia\s*)?DR3(?:\s|:|$)/i.test(raw)) {
+  if (DR3_PREFIX_RE.test(raw)) {
     return {
       error: "Gaia DR3 source_id rejected: DR3 and DR4 source_ids are not interchangeable. Cross-match via gaiadr4.dr3_neighbourhood first, then enter the Gaia DR4 source_id.",
     };
   }
-  const clean = raw.replace(/^Gaia\s+DR4\s+/i, "").trim();
+  const clean = raw.replace(DR4_STRIP_RE, "").trim();
+  if (DR3_PREFIX_RE.test(clean)) {
+    return {
+      error: "Gaia DR3 source_id rejected: DR3 and DR4 source_ids are not interchangeable. Cross-match via gaiadr4.dr3_neighbourhood first, then enter the Gaia DR4 source_id.",
+    };
+  }
   if (!/^\d{1,20}$/.test(clean)) {
     return { error: "Enter a numeric Gaia DR4 source_id (1-20 ASCII digits)." };
   }
@@ -273,8 +335,8 @@ function renderPhasePlot(rec) {
 
   const ep = state.epochs[rec.source_id];
   const kCurve = state.useNominalCurve ? rec.two_k1_nom_ms / 2 : rec.two_k1_3sig_ms / 2;
-  const eccCurve = ep ? (ep.ecc || 0) : (rec.ecc || 0);
-  const omCurve = ep ? (ep.arg_periastron_deg || 0) : (rec.arg_periastron_deg || 0);
+  const eccCurve = ep?.ecc ?? rec.ecc ?? 0;
+  const omCurve = ep?.arg_periastron_deg ?? rec.arg_periastron_deg ?? 0;
   let f0Curve = ep ? (ep.fixw_best_f0 || 0) : 0;
   let gammaCurve = ep ? (ep.fixw_gamma_kms !== undefined ? ep.fixw_gamma_kms : ep.gamma_kms) : 0;
   // Nominal-curve toggle refits its own phase & intercept instead of reusing the 3σ floor fit
@@ -387,6 +449,14 @@ function selectStar(rec, updateShard = true) {
     ["Pt-est σ (fixω / T₀ω / T₀ω+180 / free)", rec.epoch_rej_sigma_fixw !== null && rec.epoch_rej_sigma_fixw !== undefined ? `${fmtNum(rec.epoch_rej_sigma_fixw, 1)} / ${fmtNum(rec.epoch_rej_sigma_exact_t0w, 1)} / ${rec.epoch_rej_sigma_exact_t0w180 !== null && rec.epoch_rej_sigma_exact_t0w180 !== undefined ? fmtNum(rec.epoch_rej_sigma_exact_t0w180, 1) : "—"} / ${fmtNum(rec.epoch_rej_sigma_free, 1)}σ` : "—"],
     ["Cov opt Δχ² (d_M≤3, 2R_*)", covRec ? `≤${fmtNum(covRec.min_dchi2_dm3_roche, 1)} (${fmtNum(covSigmaFromDchi2(covRec.min_dchi2_dm3_roche, covRec.min_sigma_dm3_roche), 1)}σ) · e_max(2R*, nom)=${fmtNum(covRec.e_max_2rstar_nom ?? covRec.e_max_2rstar, 3)}` : "not in 24-star stress test"],
   ];
+  const unknownMembership =
+    rec.in_ec === null ||
+    rec.k1_strict === null ||
+    rec.k1_gold === null ||
+    rec.bits_49_54_55 === null;
+  if (unknownMembership) {
+    kvs.push(["EC / strict / gold / bits", "unknown (not queried live)"]);
+  }
   const kvGrid = $("#kv-grid");
   kvGrid.replaceChildren(...kvs.map(([k, v]) => el("div", { class: "kv-item" }, [el("div", { class: "kv-k", text: k }), el("div", { class: "kv-v", text: v })])));
 
@@ -406,6 +476,15 @@ function selectStar(rec, updateShard = true) {
   const notes = [];
   if (rec.in_ec) notes.push(`In gaia_exoplanet_candidates (${rec.gaia_ec_id}).`);
   if (rec.k1_strict) notes.push("Passes k1_a0 strict_sample=true.");
+  if (unknownMembership) {
+    const unkFields = [
+      rec.in_ec === null ? "in_ec" : null,
+      rec.k1_strict === null ? "k1_strict" : null,
+      rec.k1_gold === null ? "k1_gold" : null,
+      rec.bits_49_54_55 === null ? "bits_49_54_55" : null,
+    ].filter(Boolean);
+    notes.push(`Membership/flags (${unkFields.join(", ")}): unknown (not queried live).`);
+  }
   if (rec.source_note) notes.push(`Live ESA DR4 TAP record: ${rec.source_note}`);
   if (rec.external_rv) notes.push(`Independent ground check: ${rec.external_rv}.`);
   if (covRec) notes.push(`Native space=${covRec.cov_space || "DR4"}; R_*=${fmtNum(covRec.r_star_rsun, 2)} R_sun (${covRec.r_star_src}); best d_M=${fmtNum(covRec.best_dm, 2)} at e=${fmtNum(covRec.best_ecc, 3)}, i=${fmtNum(covRec.best_inc_deg, 1)}°${covRec.best_twin_deg ? " (ω+180° twin)" : ""}${(covRec.crosses_substellar_0p08 || covRec.best_m2_msun >= 0.08) ? ` [crosses 0.08 M_sun boundary: M₂=${fmtNum(covRec.best_m2_msun, 5)} M_sun]` : ""}; rv_used=${rec.rv_used}. Optimization yields upper bounds on true global min Δχ².`);
@@ -631,7 +710,7 @@ async function queryLiveESA(rawId) {
   btn.disabled = true;
   btn.textContent = "Querying ESA…";
   showStatus(`Querying gea.esac.esa.int live for DR4 ${clean}…`);
-  const adql = `SELECT TOP 1 o.source_id, o.solution_type, o.period, o.eccentricity, o.arg_periastron, o.inclination, o.inclination_error, o.rv_used, o.significance, m.m1, m.m2, m.m2_lower, r.rv_nb_transits, r.rv_amplitude_robust, r.rv_mean_of_errors_robust, r.rv_chisq_pvalue, r.rv_time_duration FROM gaiadr4.nss_two_body_orbit o JOIN gaiadr4.nss_masses m ON o.source_id=m.source_id JOIN gaiadr4.all_source_rvs r ON o.source_id=r.source_id WHERE o.source_id=${clean} AND o.solution_type LIKE 'Orbital%' ORDER BY o.significance DESC`;
+  const adql = `SELECT TOP 20 o.source_id, o.solution_type, o.period, o.eccentricity, o.arg_periastron, o.inclination, o.inclination_error, o.rv_used, o.significance, m.combination_method, m.m1, m.m2, m.m2_lower, r.rv_nb_transits, r.rv_amplitude_robust, r.rv_mean_of_errors_robust, r.rv_chisq_pvalue, r.rv_time_duration FROM gaiadr4.nss_two_body_orbit o JOIN gaiadr4.nss_masses m ON o.source_id=m.source_id JOIN gaiadr4.all_source_rvs r ON o.source_id=r.source_id WHERE o.source_id=${clean} AND o.solution_type LIKE 'Orbital%' ORDER BY o.significance DESC`;
   try {
     const url = `${ESA_TAP}?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=${encodeURIComponent(adql)}`;
     const resp = await fetch(url);
@@ -639,13 +718,24 @@ async function queryLiveESA(rawId) {
     const rawText = await resp.text();
     const j = parseJsonBigIntSafe(rawText);
     if (!j.data || !j.data.length) {
-      showStatus(`No Orbital/OrbitalAlternative + nss_masses + all_source_rvs row found for DR4 ${clean}. Use the Shard Locator below to inspect raw epoch RVs directly.`, true);
+      showStatus(`No Orbital/OrbitalAlternative + nss_masses + all_source_rvs row found for DR4 ${clean} (note: nss_two_body_orbit_supp is not queried live). Use the Shard Locator below to inspect raw epoch RVs directly.`, true);
       renderShardLocator(clean);
       $("#shard-input").value = clean;
       return;
     }
     const cols = j.metadata.map((m) => m.name);
-    const row = Object.fromEntries(cols.map((c, i) => [c, j.data[0][i]]));
+    const allRows = j.data.map((d) => Object.fromEntries(cols.map((c, i) => [c, d[i]])));
+    // Prefer combination_method = 'ORBITAL_M1' when dual-mass rows exist, then highest significance
+    allRows.sort((a, b) => {
+      const aPref = a.combination_method === "ORBITAL_M1" ? 1 : 0;
+      const bPref = b.combination_method === "ORBITAL_M1" ? 1 : 0;
+      if (bPref !== aPref) return bPref - aPref;
+      const aSig = Number.isFinite(Number(a.significance)) ? Number(a.significance) : -Infinity;
+      const bSig = Number.isFinite(Number(b.significance)) ? Number(b.significance) : -Infinity;
+      return bSig - aSig;
+    });
+    const row = allRows[0];
+    const combMethod = typeof row.combination_method === "string" && row.combination_method.trim() ? row.combination_method.trim() : null;
     const requireFinite = (name, allowZero = true, allowNegative = false) => {
       const v = row[name];
       if (v === null || v === undefined || v === "") {
@@ -659,9 +749,10 @@ async function queryLiveESA(rawId) {
     };
     const pD = requireFinite("period", false, false);
     const m1 = requireFinite("m1", false, false);
-    const m2 = requireFinite("m2", false, false);
+    const rawM2 = row.m2;
+    const m2 = rawM2 === null || rawM2 === undefined || rawM2 === "" ? null : requireFinite("m2", false, false);
     const m2Lo = requireFinite("m2_lower", false, false);
-    if (m2Lo > m2) throw new Error("Required ESA TAP field 'm2_lower' exceeds 'm2'.");
+    if (m2 !== null && m2Lo > m2) throw new Error("Required ESA TAP field 'm2_lower' exceeds 'm2'.");
     const nRv = requireFinite("rv_nb_transits", false, false);
     if (!Number.isInteger(nRv)) throw new Error("Required ESA TAP field 'rv_nb_transits' must be a positive integer.");
     const rvAmp = requireFinite("rv_amplitude_robust", true, false) * 1000;
@@ -699,18 +790,20 @@ async function queryLiveESA(rawId) {
     if (s3 === 0) status = "face_on_unconstrained";
     if (rvP > 0.05 && rvDur > 1.5 * pD && 2 * k3s >= 1.5 * Math.max(rvAmp, 1) && snr3s >= 5) status = "refuted_3sig";
     else if (rvP > 0.05 && rvDur > 1.5 * pD && 2 * kNom >= 1.5 * Math.max(rvAmp, 1) && snrNom >= 5) status = "nominal_only";
+    const massNote = combMethod ? `nss_masses combination_method=${combMethod}` : "nss_masses row selected";
     selectStar({
       source_id: clean, alias: "", gaia_ec_id: "", spec_type: "", external_rv: "",
-      source_note: "Fetched live from ESA Gaia DR4 TAP (BigInt-safe JSON parse).",
+      source_note: `Fetched live from ESA Gaia DR4 TAP (BigInt-safe JSON parse; ${massNote}; nss_two_body_orbit_supp is not queried live; EC/k1_a0/flags tables not queried live).`,
       sol_type: solType, period_d: pD, ecc, arg_periastron_deg: argPeri, inc_deg: inc, inc_err_deg: iErr, min_sin_i_3sig: s3,
-      m1_msun: m1, m2_mjup: m2 * M_SUN_OVER_M_JUP, m2_lo_mjup: m2Lo * M_SUN_OVER_M_JUP, sig: sigVal,
+      m1_msun: m1, m2_mjup: m2 !== null ? m2 * M_SUN_OVER_M_JUP : null, m2_lo_mjup: m2Lo * M_SUN_OVER_M_JUP, sig: sigVal,
       n_rv: nRv, rv_dur_d: rvDur, rv_amp_ms: rvAmp, rv_err_ms: rvErr, rv_p: rvP,
       two_k1_nom_ms: 2 * kNom, two_k1_3sig_ms: 2 * k3s, snr_nom: snrNom, snr_3sig: snr3s,
-      in_ec: false, k1_strict: false, k1_gold: false, bits_49_54_55: false, status,
+      in_ec: null, k1_strict: null, k1_gold: null, bits_49_54_55: null, status,
+      combination_method: combMethod,
       grvs_mag: null, dr3_rv_p: null, dr3_ruwe: null, epoch_k_fit_ms: null, epoch_max_gap: null,
       rv_used: row.rv_used ?? null,
     });
-    showStatus(`Live ESA Gaia DR4 TAP result loaded for ${clean}.`);
+    showStatus(`Live ESA Gaia DR4 TAP result loaded for ${clean} (${massNote}; nss_two_body_orbit_supp and EC/k1_a0/flags tables are not queried live).`);
   } catch (err) {
     showStatus(`Live ESA TAP request failed (${err.message}). Common under post-DR4 load or browser CORS rules — run the DuckDB SQL or CLI 'gaia-dr4-rv-vet check ${clean}' locally.`, true);
   } finally {
@@ -776,12 +869,11 @@ async function init() {
     e.preventDefault();
     const raw = $("#lookup-input").value.trim();
     if (!raw) return;
-    if (/^(?:Gaia\s*)?DR3(?:\s|:|$)/i.test(raw)) {
+    if (DR3_PREFIX_RE.test(raw)) {
       showStatus(normalizeDr4SourceId(raw).error, true);
       return;
     }
-    const idLike = /^(?:Gaia\s+DR4\s+|\d+$)/i.test(raw);
-    if (idLike) {
+    if (ID_LIKE_RE.test(raw)) {
       const norm = normalizeDr4SourceId(raw);
       if (norm.error) {
         showStatus(norm.error, true);
@@ -798,11 +890,12 @@ async function init() {
       showStatus(`DR4 ${norm.clean} is outside the precomputed 346-orbit P<200 d substellar slice. Click "Query ESA TAP live" or use the Shard Locator below.`, false);
       return;
     }
-    const low = raw.toLowerCase();
-    const found = state.census.find((r) => r.alias.toLowerCase().includes(low) || r.gaia_ec_id.toLowerCase() === low);
-    if (found) {
+    const res = matchCensusAlias(state.census, raw);
+    if (res.match) {
       hideStatus();
-      selectStar(found);
+      selectStar(res.match);
+    } else if (res.partials.length) {
+      showStatus(`Ambiguous or partial alias "${raw}"; pass a full star name, exact alias token, or Gaia DR4 source_id (partial matches: ${res.partials.slice(0, 5).join(", ")}).`, true);
     } else {
       showStatus(`No match for "${raw}" in the 346-orbit local census. Enter a numeric Gaia DR4 source_id for live lookup or shard resolution.`, true);
     }
@@ -815,12 +908,18 @@ async function init() {
   });
   $("#download-receipt-btn").addEventListener("click", () => {
     if (!state.selected) return;
+    const hasUnknownMembership =
+      state.selected.in_ec === null ||
+      state.selected.k1_strict === null ||
+      state.selected.k1_gold === null ||
+      state.selected.bits_49_54_55 === null;
     const payload = {
       schema: "gaia-dr4-rv-vet/receipt-v2",
       version: DATA_VERSION,
       checked_at: new Date().toISOString(),
       source: "ESA Gaia DR4 + RvsEpochParametersSingle",
       record: state.selected,
+      ...(hasUnknownMembership ? { membership_status: "unknown (not queried live)" } : {}),
       cov_stress: state.covStress[state.selected.source_id] || null,
       cdn_location: locateRegion(state.selected.source_id),
       caveats: [

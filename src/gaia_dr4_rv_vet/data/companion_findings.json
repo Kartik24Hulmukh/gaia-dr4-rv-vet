@@ -12,8 +12,8 @@
     "id": "korpezhe-emit",
     "title": "Korpezhe EMIT × Tanager-1 Processing-Review Candidate",
     "archive": "NASA EMIT L2B CH4ENH/UNCERT (5.17 min gap)",
-    "metric": "tan-...-C: 681.86 ± 128.35 kg/h · local50 = 57/10,080 (0.0057)",
-    "summary": "Processing-review candidate only (NOT confirmed miss): tan-...-C (681.86 ± 128.35 kg/h, Q/U = 79.6 g/m, C = 47°/165 m) vs matched tan-...-B (1,112.88 ± 191.62 kg/h, B = 73°/163 m). Local 50-px null: 57/10,080 = 0.0057 (global 747/1,744,755 = 4.28×10⁻⁴ descriptive only). Prior AI plume corroboration is withdrawn (local50 = 178/10,031 = 0.0177, 0/3 pixel overlap).",
+    "metric": "tan-...-C: 681.86 ± 128.35 kg/h · local50 = 57/10,080 (0.0057, unarchived / pre-repo)",
+    "summary": "Processing-review candidate only (NOT confirmed miss): tan-...-C (681.86 ± 128.35 kg/h, Q/U = 79.6 g/m, C = 47°/165 m) vs matched tan-...-B (1,112.88 ± 191.62 kg/h, B = 73°/163 m). Local 50-px null: 57/10,080 = 0.0057 [unarchived / pre-repo computed; raw generator script absent] (global 747/1,744,755 = 4.28×10⁻⁴ descriptive only). Prior AI plume corroboration is withdrawn (local50 = 178/10,031 = 0.0177 [unarchived / pre-repo computed], 0/3 pixel overlap).",
     "tag": "REVIEW CANDIDATE",
     "next_step": "LP DAAC / Earthdata Forum review inquiry"
   },

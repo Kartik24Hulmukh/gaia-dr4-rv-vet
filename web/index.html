@@ -15,14 +15,14 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="gaia-dr4-rv-vet — Check if a Gaia DR4 orbit contradicts its own RVs">
-  <meta name="twitter:description" content="Client-side DR4 verifier + 2,160-shard DuckDB Parquet locator + BigInt-safe TAP parsing. 24/346 flag at pt-est (890/893 epoch RVs); 11/24 ≥5σ sampled, 7/24 <3σ under native DR4 covariance.">
+  <meta name="twitter:description" content="Client-side DR4 verifier + 2,160-shard DuckDB Parquet locator + BigInt-safe TAP parsing. 24/346 flag at pt-est (890/893 epoch RVs, 24 flagged stars only); 11/24 ≥5σ sampled, 7/24 <3σ under native DR4 covariance.">
   <meta name="twitter:image" content="https://gaia-dr4-rv-vet.vercel.app/og-image.png">
   <meta name="theme-color" content="#0d0d0c">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=0.1.5">
+  <link rel="stylesheet" href="./styles.css?v=0.1.6">
 </head>
 <body>
   <header class="site-header">
@@ -264,12 +264,12 @@
       <div>
         <h3>Scope boundary &amp; AI/LLM disclosure</h3>
         <p>All orbital calculations, 3σ inclination bounds, DuckDB SQL generation, and eccentric Keplerian fits execute deterministically in Python/JS on official ESA and NASA files. Generative AI coding and writing assistants were used under human supervision for script drafting, plotting, UI scaffolding, and copy-editing (plus the automated LLM adversarial audit credited left); zero LLMs generated observational measurements.</p>
-        <p>Built by <a href="https://kartik24hulmukh.github.io/" target="_blank" rel="noopener noreferrer">Kartik Hulmukh</a> — <span class="serif-em" style="color:var(--ink)">software that shows its work.</span> · <a href="https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet" target="_blank" rel="noopener noreferrer">MIT Repository</a> · <a href="https://doi.org/10.5281/zenodo.25400847" target="_blank" rel="noopener noreferrer">Concept DOI 10.5281/zenodo.25400847</a> (<a href="https://doi.org/10.5281/zenodo.25417057" target="_blank" rel="noopener noreferrer">v0.1.4</a>, <a href="https://doi.org/10.5281/zenodo.25421009" target="_blank" rel="noopener noreferrer">v0.1.5</a>) · <a href="./data/dr4_31_flagged.csv?v=0.1.5" download>Download CSV</a></p>
+        <p>Built by <a href="https://kartik24hulmukh.github.io/" target="_blank" rel="noopener noreferrer">Kartik Hulmukh</a> — <span class="serif-em" style="color:var(--ink)">software that shows its work.</span> · <a href="https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet" target="_blank" rel="noopener noreferrer">MIT Repository</a> · <a href="https://doi.org/10.5281/zenodo.25400847" target="_blank" rel="noopener noreferrer">Concept DOI 10.5281/zenodo.25400847</a> (<a href="https://doi.org/10.5281/zenodo.25417057" target="_blank" rel="noopener noreferrer">v0.1.4</a>, <a href="https://doi.org/10.5281/zenodo.25421009" target="_blank" rel="noopener noreferrer">v0.1.5</a>; v0.1.6 auto-minted upon GitHub release) · <a href="./data/dr4_31_flagged.csv?v=0.1.6" download>Download CSV</a></p>
       </div>
     </div>
   </footer>
 
   <div class="tooltip hidden" id="tooltip" role="tooltip"></div>
-  <script type="module" src="./app.js?v=0.1.5"></script>
+  <script type="module" src="./app.js?v=0.1.6"></script>
 </body>
 </html>

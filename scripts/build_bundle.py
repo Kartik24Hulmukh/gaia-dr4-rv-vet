@@ -251,7 +251,7 @@ def main() -> None:
     killed = [
         {"candidate": "HD 9540 'AAT 10.4 m/s' corroboration (v0.1.0–v0.1.1)", "looked_like": "Independent ground-based RV corroboration for HD 9540", "killed_by": "Misattributed in Jenkins et al. (2006MNRAS.372..163J, p. 171): the 10.4 m/s Butler et al. (2001) RMS belongs to HD 17051 (ι Hor), NOT HD 9540 (Table 2 only, log R'_HK = -4.49). Removed in v0.1.2."},
         {"candidate": "Universal '≥6.2σ refuted' wording across all 24 DR4 orbits (v0.1.1)", "looked_like": "Every one of 24 orbits unconditionally ruled out at ≥6.2σ", "killed_by": "m2_lower is ESA's 16th percentile (1σ, not 3σ), and exact DR4 native correlated uncertainty (8D Thiele-Innes for non-circular OrbitalAlternative, 7D/5D Campbell otherwise) + ω↔ω+180° twin + r_p≥2R* lets 7/24 dip below Δχ²=9 (face-on TI shifts like 1454399316541848576 Δχ²≤-1.69, 1538570814298529664 ≤-5.28, 531542648596241792 ≤-1.44; and eccentric periastron hiding like 3804464717784239488 ≤-7.82, 679518806105902720 ≤2.38, 250437691903701760 ≤2.68, TOI-1416 ≤8.72) and 13/24 dip below Δχ²=25. Across sampled points, 11/24 remain ≥25 (optimizer upper bounds on true global min Δχ²)."},
-        {"candidate": "Korpezhe tan-...-AI plume corroboration", "looked_like": "Second omitted EMIT methane plume", "killed_by": "Withdrawn in v0.1.2: local50 = 178/10,031 (0.0177) with 0/3 pixel overlap. tan-...-C remains strictly a processing-review candidate (local50 = 57/10,080 = 0.0057)."},
+        {"candidate": "Korpezhe tan-...-AI plume corroboration", "looked_like": "Second omitted EMIT methane plume", "killed_by": "Withdrawn in v0.1.2: local50 = 178/10,031 (0.0177, unarchived / pre-repo computed; raw generator script absent) with 0/3 pixel overlap. tan-...-C remains strictly a processing-review candidate (local50 = 57/10,080 = 0.0057, unarchived / pre-repo computed)."},
         {"candidate": "M33 ObsID 6376 (500 s, 6/6 cts)", "looked_like": "Unreported fast X-ray transient (pf = 1.02e-4)", "killed_by": "1 unique chip pixel (422, 920), 6 consecutive frames, all grade=6, monotonic decay 3,200 -> 734 eV (cosmic-ray afterglow)."},
         {"candidate": "NGC 253 ObsID 20343 (500 s, 6/8 cts)", "looked_like": "Unreported fast X-ray transient (pf = 1.52e-4)", "killed_by": "1 unique chip pixel (295, 742), 6 consecutive frames, all grade=6, monotonic decay 2,332 -> 769 eV (cosmic-ray afterglow)."},
         {"candidate": "Gaia-BHOI-072 ObsID 21154 (0 cts)", "looked_like": "2019 X-ray turn-off after 14 cts in 2009", "killed_by": "Target sits off-chip / in a detector gap (min_dist = 61.7 arcsec, quad60 = [0,0,0,0])."},
@@ -278,8 +278,8 @@ def main() -> None:
             "id": "korpezhe-emit",
             "title": "Korpezhe EMIT × Tanager-1 Processing-Review Candidate",
             "archive": "NASA EMIT L2B CH4ENH/UNCERT (5.17 min gap)",
-            "metric": "tan-...-C: 681.86 ± 128.35 kg/h · local50 = 57/10,080 (0.0057)",
-            "summary": "Processing-review candidate only (NOT confirmed miss): tan-...-C (681.86 ± 128.35 kg/h, Q/U = 79.6 g/m, C = 47°/165 m) vs matched tan-...-B (1,112.88 ± 191.62 kg/h, B = 73°/163 m). Local 50-px null: 57/10,080 = 0.0057 (global 747/1,744,755 = 4.28×10⁻⁴ descriptive only). Prior AI plume corroboration is withdrawn (local50 = 178/10,031 = 0.0177, 0/3 pixel overlap).",
+            "metric": "tan-...-C: 681.86 ± 128.35 kg/h · local50 = 57/10,080 (0.0057, unarchived / pre-repo)",
+            "summary": "Processing-review candidate only (NOT confirmed miss): tan-...-C (681.86 ± 128.35 kg/h, Q/U = 79.6 g/m, C = 47°/165 m) vs matched tan-...-B (1,112.88 ± 191.62 kg/h, B = 73°/163 m). Local 50-px null: 57/10,080 = 0.0057 [unarchived / pre-repo computed; raw generator script absent] (global 747/1,744,755 = 4.28×10⁻⁴ descriptive only). Prior AI plume corroboration is withdrawn (local50 = 178/10,031 = 0.0177 [unarchived / pre-repo computed], 0/3 pixel overlap).",
             "tag": "REVIEW CANDIDATE",
             "next_step": "LP DAAC / Earthdata Forum review inquiry",
         },
@@ -298,8 +298,8 @@ def main() -> None:
     ls_peak = max(kf_raw["fits"], key=lambda r: r["ls_max_dchi2"])
 
     summary = {
-        "generated_at": "2026-12-19",
-        "version": "0.1.5",
+        "generated_at": "2026-12-20",
+        "version": "0.1.6",
         "gaia_dr4_release": "2026-12-02",
         "gm_sun_m3_s2": GM_SUN_M3_S2,
         "gm_jup_m3_s2": GM_JUP_M3_S2,

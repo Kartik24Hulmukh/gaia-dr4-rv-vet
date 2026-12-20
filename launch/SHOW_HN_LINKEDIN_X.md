@@ -1,8 +1,8 @@
-# Launch Copy Pack — Kartik Hulmukh (`gaia-dr4-rv-vet` `v0.1.5`)
+# Launch Copy Pack — Kartik Hulmukh (`gaia-dr4-rv-vet` `v0.1.6`)
 
 > **Pre-launch checklist** (public-safe):
 > 1. ORCID (`0009-0005-8991-2245`) and affiliation wired in `.zenodo.json`, `CITATION.cff`, and `paper/rnaas_draft.md`.
-> 2. Live verifier deployed on Vercel (`https://gaia-dr4-rv-vet.vercel.app`) with `1200×630` `og-image.png` card (`v0.1.5`); Zenodo concept DOI `10.5281/zenodo.25400847` active (`v0.1.4`: `10.5281/zenodo.25417057`; `v0.1.5`: `10.5281/zenodo.25421009`).
+> 2. Live verifier deployed on Vercel (`https://gaia-dr4-rv-vet.vercel.app`) with `1200×630` `og-image.png` card (`v0.1.6`); Zenodo concept DOI `10.5281/zenodo.25400847` active (`v0.1.4`: `10.5281/zenodo.25417057`; `v0.1.5`: `10.5281/zenodo.25421009`; `v0.1.6`: auto-minted upon GitHub release).
 > 3. Curator tickets submitted: NASA Exoplanet Archive `EASD-3472` (`Gaia-14 AB b`) and ESA Gaia Helpdesk `GAIASD-1346` (portal closed Dec 24–Jan 3, 2027).
 
 ---
@@ -49,15 +49,15 @@
 
 ## 3. X / Twitter Thread (3 Crisp Tweets)
 
-1. `Gaia DR4 dropped Dec 2 with null K1 on astrometric orbits. Audited 346 short-period rows vs 890/893 epoch RVs + native cov: 11/24 stay >=5σ sampled, 7/24 <3σ. HD 9540 & HIP 14614 refuted on HIRES/HARPS (493x & 239x below); HIP 4801 uncorroborated. [Fig 1]`
-2. `v0.1.5 engineering fixes: caught a bug dropping 252/2,160 length-7 ESA Parquet shards (now tested on all 1,788 regions in Py+Node!), BigInt-safe JSON.parse (21/24 IDs rounded), DR3 prefix rejection, wheel data & exact aliases: https://gaia-dr4-rv-vet.vercel.app`
-3. `Public erratum > silent edits. v0.1.5 logs the HD 9540 AAT 10.4 -> HD 17051 catch (GPT 6.3 Astra Persistent audit), credits @thehimalayanleo (HD 31560) & @RichardAtCT (TOI-1416), and flags HIP 14614's FWHMDRS confound: https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet`
+1. `Gaia DR4 dropped Dec 2 (null K1). Audited 346 unique short-period orbits (24 flagged) vs 890/893 epoch RVs (24 flagged stars only) + cov: 11/24 >=5σ sampled, 7/24 <3σ. HD 9540 & HIP 14614 refuted on HIRES/HARPS (493x/239x); HIP 4801 uncorroborated. [Fig 1]`
+2. `v0.1.6 fixes: web live TAP m2=NULL (gold 2701313569081832576), null (not false) for unqueried EC/k1/flags, ORBITAL_M1 join, GDR3/DR3- reject, exact aliases, 252 length-7 ESA Parquet shards, BigInt JSON.parse: https://gaia-dr4-rv-vet.vercel.app`
+3. `Public erratum > silent edits. v0.1.6 cites ESA Ch. 21.3 (3.02% DR3->DR4 ID drift), notes DE HD 9540 <=6,164.84 (78.5σ; v0.1.5 replay <=7,047 kept), logs HD 9540 AAT fix & credits @thehimalayanleo/@RichardAtCT: https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet`
 
 ---
 
 ## 4. Threads (Concise Single Post)
 
-> Shipped gaia-dr4-rv-vet v0.1.5 (MIT): caught & fixed a bug skipping 252/2,160 length-7 ESA Gaia DR4 Parquet shards (tested across all 1,788 regions in Python + Node!), plus BigInt-safe JSON parsing and DR3 prefix rejection. Checks 24 flagged orbits on 890/893 epoch RVs + DR4 covariance (11/24 >=5σ sampled, 7/24 <3σ), adds HIRES/HARPS refutations for HD 9540 (493x below) & HIP 14614 (239x below; FWHMDRS caveat), credits Mulay & @RichardAtCT: https://gaia-dr4-rv-vet.vercel.app
+> Shipped gaia-dr4-rv-vet v0.1.6 (MIT): fixes web live TAP m2=NULL (gold 2701313569081832576), null unqueried membership, ORBITAL_M1 join, GDR3/DR3- reject & exact-token aliases; plus 252 length-7 ESA Parquet shards, BigInt JSON.parse, Frontier 1 zero-hit (200-300 d, gold_sample 1,800) & 12/12 controls. 346 unique orbits (24 flagged; 890/893 epoch RVs, 24 flagged stars only; 11/24 >=5σ sampled, 7/24 <3σ). https://gaia-dr4-rv-vet.vercel.app
 
 ---
 

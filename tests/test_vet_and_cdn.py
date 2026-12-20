@@ -307,20 +307,20 @@ console.log(JSON.stringify({ naiveCorrupt, safeCorrupt: safeBad.length, k1, fit3
                     )
 
         # Version sync check
-        self.assertEqual(__version__, "0.1.5")
-        self.assertEqual(self.summary["version"], "0.1.5")
+        self.assertEqual(__version__, "0.1.6")
+        self.assertEqual(self.summary["version"], "0.1.6")
         self.assertEqual(self.summary["n_rv_total_346"], 13456)
         self.assertEqual(self.summary["n_rv_total_346"], sum(r["n_rv"] for r in self.census))
-        self.assertIn('version = "0.1.5"', (REPO / "pyproject.toml").read_text(encoding="utf-8"))
-        self.assertEqual(json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["version"], "0.1.5")
-        self.assertIn("version: 0.1.5", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
+        self.assertIn('version = "0.1.6"', (REPO / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertEqual(json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["version"], "0.1.6")
+        self.assertIn("version: 0.1.6", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
         html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
         app_js = (REPO / "web" / "app.js").read_text(encoding="utf-8")
-        self.assertIn("./app.js?v=0.1.5", html)
-        self.assertIn("./styles.css?v=0.1.5", html)
-        self.assertIn("./data/dr4_31_flagged.csv?v=0.1.5", html)
-        self.assertIn('const DATA_VERSION = "0.1.5";', app_js)
-        for stale in ("?v=0.1.1", "?v=0.1.2", "?v=0.1.3", "?v=0.1.4"):
+        self.assertIn("./app.js?v=0.1.6", html)
+        self.assertIn("./styles.css?v=0.1.6", html)
+        self.assertIn("./data/dr4_31_flagged.csv?v=0.1.6", html)
+        self.assertIn('const DATA_VERSION = "0.1.6";', app_js)
+        for stale in ("?v=0.1.1", "?v=0.1.2", "?v=0.1.3", "?v=0.1.4", "?v=0.1.5"):
             self.assertNotIn(stale, html)
             self.assertNotIn(stale, app_js)
 
@@ -341,12 +341,11 @@ console.log(JSON.stringify({ naiveCorrupt, safeCorrupt: safeBad.length, k1, fit3
         self.assertLessEqual(total_words, 1500, f"Total RNAAS Title..Refs too long: {total_words} words")
 
     def test_v012_js_tap_field_validation(self) -> None:
-        # Ensure queryLiveESA validates all 9 required fields without silent || defaults
+        # Ensure queryLiveESA validates required fields without silent || defaults (m2 allowed null per DR4 nss_masses)
         js = (REPO / "web" / "app.js").read_text(encoding="utf-8")
         for col in (
             "period",
             "m1",
-            "m2",
             "m2_lower",
             "rv_nb_transits",
             "rv_amplitude_robust",
@@ -355,6 +354,7 @@ console.log(JSON.stringify({ naiveCorrupt, safeCorrupt: safeBad.length, k1, fit3
             "rv_time_duration",
         ):
             self.assertIn(f'requireFinite("{col}"', js, f"Missing strict validation for {col}")
+        self.assertIn('rawM2 === null || rawM2 === undefined || rawM2 === "" ? null : requireFinite("m2"', js)
         self.assertIn("resp.text()", js)
         self.assertIn("parseJsonBigIntSafe(rawText)", js)
         self.assertIn('requireFinite("inclination"', js)
@@ -374,19 +374,19 @@ const ctx = {
 vm.runInNewContext(src + "\n;globalThis.__ex = { queryLiveESA, state };", ctx);
 const { queryLiveESA, state } = ctx.__ex;
 (async () => {
-  const cols = ["source_id","solution_type","period","eccentricity","arg_periastron","inclination","inclination_error","rv_used","significance","m1","m2","m2_lower","rv_nb_transits","rv_amplitude_robust","rv_mean_of_errors_robust","rv_chisq_pvalue","rv_time_duration"];
-  const base = ["5038817840251308288","OrbitalAlternative",4.545631570513515,0.6615,7.26,96.83,5.60,3,5.01,0.908,0.057,0.0445,57,0.7827,0.1668,0.427,1912.0];
+  const cols = ["source_id","solution_type","period","eccentricity","arg_periastron","inclination","inclination_error","rv_used","significance","combination_method","m1","m2","m2_lower","rv_nb_transits","rv_amplitude_robust","rv_mean_of_errors_robust","rv_chisq_pvalue","rv_time_duration"];
+  const base = ["5038817840251308288","OrbitalAlternative",4.545631570513515,0.6615,7.26,96.83,5.60,3,5.01,"ORBITAL_M1",0.908,0.057,0.0445,57,0.7827,0.1668,0.427,1912.0];
   const mk = (arr) => async () => ({ ok: true, status: 200, text: async () => `{"metadata":[${cols.map(c=>`{"name":"${c}"}`).join(",")}],"data":[[${arr.map((v,i)=>i===0?String(v):(typeof v==="string"?`"${v}"`:(v===null?"null":String(v)))).join(",")}]]}` });
   ctx.fetch = mk(base); state.selected = null;
   await queryLiveESA("Gaia DR4 5038817840251308288");
   if (!state.selected || state.selected.source_id !== "5038817840251308288") { console.error("HAPPY_FAIL"); process.exit(1); }
   const bads = [
-    ["null_period", (r) => r[2] = null], ["null_m1", (r) => r[9] = null], ["null_m2", (r) => r[10] = null],
-    ["null_m2_lo", (r) => r[11] = null], ["null_n_rv", (r) => r[12] = null], ["null_amp", (r) => r[13] = null],
-    ["null_err", (r) => r[14] = null], ["null_p", (r) => r[15] = null], ["null_dur", (r) => r[16] = null],
-    ["rv_p_gt_1", (r) => r[15] = 1.5], ["n_rv_0", (r) => r[12] = 0], ["n_rv_frac", (r) => r[12] = 12.5],
+    ["null_period", (r) => r[2] = null], ["null_m1", (r) => r[10] = null], ["zero_m2", (r) => r[11] = 0], ["neg_m2", (r) => r[11] = -0.01],
+    ["null_m2_lo", (r) => r[12] = null], ["null_n_rv", (r) => r[13] = null], ["null_amp", (r) => r[14] = null],
+    ["null_err", (r) => r[15] = null], ["null_p", (r) => r[16] = null], ["null_dur", (r) => r[17] = null],
+    ["rv_p_gt_1", (r) => r[16] = 1.5], ["n_rv_0", (r) => r[13] = 0], ["n_rv_frac", (r) => r[13] = 12.5],
     ["ecc_gt_1", (r) => r[3] = 1.1], ["ecc_neg", (r) => r[3] = -0.1], ["inc_null", (r) => r[5] = null],
-    ["ierr_neg", (r) => r[6] = -1], ["m2lo_gt_m2", (r) => r[11] = 0.2], ["sol_null", (r) => r[1] = null],
+    ["ierr_neg", (r) => r[6] = -1], ["m2lo_gt_m2", (r) => r[12] = 0.2], ["sol_null", (r) => r[1] = null],
     ["sid_null", (r) => r[0] = "null"], ["sid_mismatch", (r) => r[0] = "5038817840251308000"],
   ];
   for (const [name, fn] of bads) {
@@ -399,7 +399,7 @@ const { queryLiveESA, state } = ctx.__ex;
 """
         proc = subprocess.run(["node", "-e", node_code, str(REPO / "web" / "app.js")], capture_output=True, text=True, check=False)
         self.assertEqual(proc.returncode, 0, f"Node TAP test failed:\n{proc.stdout}\n{proc.stderr}")
-        self.assertIn("TAP_GUARDS_OK=20", proc.stdout)
+        self.assertIn("TAP_GUARDS_OK=21", proc.stdout)
 
     def test_v013_post_tag_invariants_and_readme_anchors(self) -> None:
         from decimal import Decimal, ROUND_HALF_UP
@@ -1008,6 +1008,233 @@ console.log("NODE_ALL_REGIONS_OK=" + pairs.length);
         self.assertIn("10.5281/zenodo.25421009", (REPO / "web" / "index.html").read_text(encoding="utf-8"))
         self.assertIn("@RichardAtCT", (REPO / "README.md").read_text(encoding="utf-8"))
         self.assertIn("UNCORROBORATED", (REPO / "README.md").read_text(encoding="utf-8"))
+
+    def test_v016_web_correctness_and_doc_invariants(self) -> None:
+        # 1. Doc/launch/metadata invariants
+        launch = (REPO / "launch" / "SHOW_HN_LINKEDIN_X.md").read_text(encoding="utf-8")
+        tweet1_line = launch.splitlines()[51]
+        self.assertIn("346 unique short-period orbits (24 flagged)", tweet1_line)
+        self.assertIn("24 flagged stars only", tweet1_line)
+        self.assertLessEqual(len(tweet1_line.strip()[4:-1]), 280)
+
+        tickets = (REPO / "launch" / "ESA_NASA_TICKETS.md").read_text(encoding="utf-8")
+        self.assertNotIn("(`v0.1.4`)", tickets.splitlines()[0])
+        self.assertIn("(`v0.1.6`)", tickets.splitlines()[0])
+
+        cff = (REPO / "CITATION.cff").read_text(encoding="utf-8")
+        self.assertIn("10.5281/zenodo.25421009", cff)
+        self.assertIn("v0.1.6: auto-minted upon GitHub release", cff)
+
+        html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
+        m_tw = re.search(r'<meta name="twitter:description" content="([^"]+)">', html)
+        self.assertIsNotNone(m_tw)
+        self.assertIn("24 flagged stars only", m_tw.group(1))
+
+        # 2. Comprehensive Node regression tests for v0.1.6 web/app.js fixes
+        node_code = r"""
+const fs = require("fs");
+const vm = require("vm");
+const src = fs.readFileSync(process.argv[1], "utf8").replace(/\ninit\(\);\s*$/, "\n");
+const census = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const epochs = JSON.parse(fs.readFileSync(process.argv[3], "utf8"));
+const covList = JSON.parse(fs.readFileSync(process.argv[4], "utf8"));
+const rmap = JSON.parse(fs.readFileSync(process.argv[5], "utf8"));
+
+const handlers = {};
+const inputEl = { value: "" };
+const shardInputEl = { value: "" };
+const statusEl = { textContent: "", classList: { toggle() {}, add() {}, remove() {} } };
+const extNoteEl = { textContent: "" };
+const kvChildren = [];
+const kvGridEl = { replaceChildren(...args) { kvChildren.length = 0; kvChildren.push(...args); } };
+let capturedBlobText = "";
+let lastSvgPolylines = [];
+
+const mkNode = (tag, attrs = {}) => {
+  const n = {
+    tag, attrs: { ...attrs }, textContent: "", children: [], disabled: false, value: "",
+    addEventListener(ev, fn) { if (tag === "form" && ev === "submit") handlers.submit = fn; },
+    append(...cs) { this.children.push(...cs); },
+    replaceChildren(...cs) { this.children = [...cs]; },
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    classList: { toggle() {}, add() {}, remove() {} },
+    style: {}, dataset: {}, scrollIntoView() {}, click() {},
+  };
+  if (tag === "polyline") lastSvgPolylines.push(n);
+  return n;
+};
+const noopEl = () => mkNode("div");
+const qmap = {
+  "#lookup-form": { addEventListener: (ev, fn) => { if (ev === "submit") handlers.submit = fn; } },
+  "#lookup-input": inputEl,
+  "#shard-input": shardInputEl,
+  "#status-msg": statusEl,
+  "#ext-note": extNoteEl,
+  "#kv-grid": kvGridEl,
+  "#download-receipt-btn": { addEventListener: (ev, fn) => { if (ev === "click") handlers.receipt = fn; } },
+};
+class MockBlob {
+  constructor(parts) { capturedBlobText = parts.join(""); }
+}
+const ctx = {
+  console, Math, Number, String, Array, Object, BigInt, JSON, RegExp, Set, Infinity, NaN, Promise, encodeURIComponent,
+  URL: { createObjectURL: () => "blob:mock", revokeObjectURL() {} },
+  Blob: MockBlob,
+  document: {
+    querySelector: (s) => qmap[s] || noopEl(),
+    querySelectorAll: () => [],
+    createElement: (tag) => mkNode(tag),
+    createElementNS: (_ns, tag) => mkNode(tag),
+    createTextNode: (t) => String(t),
+  },
+  window: { innerWidth: 1280, innerHeight: 800 },
+  fetch: (url) => Promise.resolve({
+    ok: true,
+    json: async () => url.includes("summary") ? {} : url.includes("census") ? census : url.includes("epochs") ? epochs : url.includes("cov") ? covList : url.includes("cdn") ? rmap : [],
+    text: async () => "",
+  }),
+  setTimeout: () => 0,
+  navigator: {},
+};
+vm.runInNewContext(src + "\n;globalThis.__ex = { init, normalizeDr4SourceId, locateRegion, queryLiveESA, selectStar, renderPhasePlot, state };", ctx);
+const { init, normalizeDr4SourceId, locateRegion, queryLiveESA, selectStar, renderPhasePlot, state } = ctx.__ex;
+
+(async () => {
+  await init();
+
+  // A. m2 = null replay on real gold_sample star 2701313569081832576 + ORBITAL_M1 dual-mass preference
+  const cols = ["source_id","solution_type","period","eccentricity","arg_periastron","inclination","inclination_error","rv_used","significance","combination_method","m1","m2","m2_lower","rv_nb_transits","rv_amplitude_robust","rv_mean_of_errors_robust","rv_chisq_pvalue","rv_time_duration"];
+  const rowSb1 = ["2701313569081832576","OrbitalAlternative",805.8573,0.9525,60.96,45.55,7.65,3,99.0,"SB1_M1",0.50,null,0.0500,28,4.303,1.184,0.525,1763.9];
+  const rowOrb = ["2701313569081832576","OrbitalAlternative",805.8573,0.9525,60.96,45.55,7.65,3,4.64,"ORBITAL_M1",0.6282,null,0.07407,28,4.303,1.184,0.525,1763.9];
+  const mkJson = (rows) => `{"metadata":[${cols.map(c=>`{"name":"${c}"}`).join(",")}],"data":[${rows.map(r=>`[${r.map((v,i)=>i===0?String(v):(typeof v==="string"?`"${v}"`:(v===null?"null":String(v)))).join(",")}]`).join(",")}]}`;
+  ctx.fetch = async () => ({ ok: true, status: 200, text: async () => mkJson([rowSb1, rowOrb]) });
+  state.selected = null; statusEl.textContent = ""; extNoteEl.textContent = "";
+  await queryLiveESA("2701313569081832576");
+  if (!state.selected) { console.error("M2_NULL_CRASH", statusEl.textContent); process.exit(1); }
+  if (state.selected.m2_mjup !== null) { console.error("M2_MJUP_NOT_NULL", state.selected.m2_mjup); process.exit(2); }
+  if (state.selected.m1_msun !== 0.6282 || state.selected.combination_method !== "ORBITAL_M1") {
+    console.error("ORBITAL_M1_PREF_FAIL", state.selected.m1_msun, state.selected.combination_method); process.exit(3);
+  }
+  if (!statusEl.textContent.includes("nss_two_body_orbit_supp")) {
+    console.error("SUPP_NOTE_MISSING", statusEl.textContent); process.exit(4);
+  }
+
+  // B. Unknown membership emits null (not false) & renders "unknown (not queried live)" in UI + receipt JSON
+  for (const k of ["in_ec", "k1_strict", "k1_gold", "bits_49_54_55"]) {
+    if (state.selected[k] !== null) { console.error("MEMBERSHIP_NOT_NULL", k, state.selected[k]); process.exit(5); }
+  }
+  if (!extNoteEl.textContent.includes("unknown (not queried live)")) {
+    console.error("UI_UNKNOWN_MISSING", extNoteEl.textContent); process.exit(6);
+  }
+  const kvText = JSON.stringify(kvChildren);
+  if (!kvText.includes("unknown (not queried live)")) {
+    console.error("KV_UNKNOWN_MISSING", kvText); process.exit(7);
+  }
+  capturedBlobText = "";
+  handlers.receipt();
+  const receipt = JSON.parse(capturedBlobText);
+  if (receipt.version !== "0.1.6" || receipt.record.in_ec !== null || receipt.record.k1_strict !== null || receipt.record.k1_gold !== null || receipt.record.bits_49_54_55 !== null || receipt.membership_status !== "unknown (not queried live)") {
+    console.error("RECEIPT_UNKNOWN_FAIL", receipt.version, receipt.membership_status, receipt.record.in_ec); process.exit(8);
+  }
+  // Verify bundled row is unaffected (boolean membership, DR3 preserved)
+  const hd9540 = census.find((r) => r.source_id === "5038817840251308288");
+  selectStar(hd9540);
+  if (typeof hd9540.in_ec !== "boolean" || extNoteEl.textContent.includes("unknown (not queried live)")) {
+    console.error("BUNDLED_AFFECTED_FAIL", extNoteEl.textContent); process.exit(9);
+  }
+  if (hd9540.dr3_rv_p === null || hd9540.dr3_ruwe === null) {
+    console.error("DR3_FIELDS_MISSING"); process.exit(10);
+  }
+
+  // C. Nullish coalescing in renderPhasePlot: ep missing arg_periastron_deg / ecc falls back to rec
+  const fakeSid = "999999999999999999";
+  const recFallback = { source_id: fakeSid, period_d: 10.0, ecc: 0.7, arg_periastron_deg: 90.0, two_k1_3sig_ms: 4000, two_k1_nom_ms: 4000, rv_amp_ms: 500 };
+  state.useNominalCurve = false;
+  state.epochs[fakeSid] = { period_d: 10.0, ecc: 0.7, arg_periastron_deg: 90.0, pts: [] };
+  lastSvgPolylines = [];
+  renderPhasePlot(recFallback);
+  const refPts = lastSvgPolylines[0]?.attrs?.points;
+  state.epochs[fakeSid] = { period_d: 10.0, pts: [] }; // missing ecc and arg_periastron_deg
+  lastSvgPolylines = [];
+  renderPhasePlot(recFallback);
+  const fbPts = lastSvgPolylines[0]?.attrs?.points;
+  if (!refPts || refPts !== fbPts) {
+    console.error("NULLISH_COALESCE_FALLBACK_FAIL"); process.exit(11);
+  }
+  // Explicit 0 in ep must NOT fall back to rec (nullish ??, not ||)
+  state.epochs[fakeSid] = { period_d: 10.0, ecc: 0, arg_periastron_deg: 0, pts: [] };
+  lastSvgPolylines = [];
+  renderPhasePlot(recFallback);
+  const zeroPts = lastSvgPolylines[0]?.attrs?.points;
+  if (!zeroPts || zeroPts === refPts) {
+    console.error("NULLISH_ZERO_CLOBBERED"); process.exit(12);
+  }
+  delete state.epochs[fakeSid];
+
+  // D. DR3 rejection variants & DR4 accepted prefixes
+  const dr3Bad = [
+    "GDR3 4879850208590379904", "DR3-4879850208590379904", "DR3_4879850208590379904",
+    "Gaia-DR3 4879850208590379904", "Gaia DR3 4879850208590379904", "GaiaDR3 4879850208590379904",
+    "Gaia DR3: 4879850208590379904", "DR3 4879850208590379904", "DR3", "Gaia DR3",
+  ];
+  for (const v of dr3Bad) {
+    const n = normalizeDr4SourceId(v);
+    if (!n.error || !n.error.includes("dr3_neighbourhood")) { console.error("DR3_NORM_FAIL", v, n); process.exit(13); }
+    state.selected = null; statusEl.textContent = ""; inputEl.value = v;
+    handlers.submit({ preventDefault() {} });
+    if (state.selected !== null || !statusEl.textContent.includes("dr3_neighbourhood")) {
+      console.error("DR3_SUBMIT_FAIL", v, statusEl.textContent); process.exit(14);
+    }
+  }
+  const dr4Good = [
+    "GaiaDR4 5038817840251308288", "DR4 5038817840251308288",
+    "DR4:5038817840251308288", "Gaia DR4: 5038817840251308288",
+  ];
+  for (const v of dr4Good) {
+    if (normalizeDr4SourceId(v).clean !== "5038817840251308288") { console.error("DR4_NORM_FAIL", v); process.exit(15); }
+    state.selected = null; inputEl.value = v;
+    handlers.submit({ preventDefault() {} });
+    if (!state.selected || state.selected.source_id !== "5038817840251308288") {
+      console.error("DR4_SUBMIT_FAIL", v, state.selected?.source_id, statusEl.textContent); process.exit(16);
+    }
+  }
+
+  // E. Exact-token #lookup-form alias matching
+  for (const badAlias of ["HD 95", "hd", "/", "Gaia-ASOI-019"]) {
+    state.selected = null; statusEl.textContent = ""; inputEl.value = badAlias;
+    handlers.submit({ preventDefault() {} });
+    if (state.selected !== null) {
+      console.error("PARTIAL_ALIAS_MATCHED", badAlias, state.selected.source_id); process.exit(17);
+    }
+  }
+  for (const [goodAlias, expectedSid] of [
+    ["HD  9540", "5038817840251308288"],
+    ["HIP 7235", "5038817840251308288"],
+    ["TOI-1416", "1491634483976350720"],
+    ["Gaia-ASOI-01949", "1491634483976350720"],
+  ]) {
+    state.selected = null; inputEl.value = goodAlias;
+    handlers.submit({ preventDefault() {} });
+    if (!state.selected || state.selected.source_id !== expectedSid) {
+      console.error("GOOD_ALIAS_FAIL", goodAlias, state.selected?.source_id); process.exit(18);
+    }
+  }
+  console.log("V016_WEB_REGRESSIONS_OK");
+})();
+"""
+        proc = subprocess.run(
+            [
+                "node", "-e", node_code,
+                str(REPO / "web" / "app.js"),
+                str(DATA / "dr4_346_census.json"),
+                str(DATA / "dr4_24_epochs.json"),
+                str(DATA / "dr4_24_cov_stress.json"),
+                str(DATA / "cdn_region_map.json"),
+            ],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(proc.returncode, 0, f"v0.1.6 Node test failed:\nSTDOUT: {proc.stdout}\nSTDERR: {proc.stderr}")
+        self.assertIn("V016_WEB_REGRESSIONS_OK", proc.stdout)
 
 
 if __name__ == "__main__":
