@@ -14,7 +14,7 @@
 
 In **Gaia DR4** (released **December 2, 2026**; Gaia Collaboration, Brown et al. 2026, `arXiv:2612.06191`), purely astrometric `Orbital` (`3,411,353` rows) and `OrbitalAlternative` (`132,616` rows) solutions carry **null `semi_amplitude_primary`** across the entire `nss_two_body_orbit` table. At short orbital periods (`P < 200 d`), brown-dwarf-mass companions (`M₂ ~ 20–80 M_Jup`) require multi-km/s primary radial-velocity (RV) motion potentially detectable by Gaia's Radial Velocity Spectrometer (RVS).
 
-**Headline finding (`v0.1.6`):** *24 catalog solutions exhibit strong discrepancies with Gaia epoch radial velocities under adopted point-estimate orbital parameters; robustness under correlated orbital uncertainty varies.*
+**Headline finding (`v0.1.7`):** *24 catalog solutions exhibit strong discrepancies with Gaia epoch radial velocities under adopted point-estimate orbital parameters; robustness under correlated orbital uncertainty varies.*
 
 Running a 4-condition consistency veto against `gaiadr4.all_source_rvs` across **346 unique** `P < 200 d`, `M₂ < 0.08 M_sun`, `n_rv ≥ 15` orbits (`13,456` RVS summary transits total, keeping highest-significance `Orbital%` solution per `source_id`) flags:
 
@@ -39,10 +39,10 @@ Running a 4-condition consistency veto against `gaiadr4.all_source_rvs` across *
 - **Frontier 1 extensions & 12/12 stratified false-negative control (`astra_dec20/`, read-only ESA TAP + DuckDB):**
   - **`200 ≤ P < 300 d` slice:** `174` rows / `120` unique (`84` `Orbital`, `90` `OrbitalAlternative`; `142` rows / `103` unique evaluable; `0` in `_supp`) → **`0` nominal and `0` `3σ` flags**.
   - **`gold_sample` (`1,800` unique):** `1,760` main (`1,780` joined rows) + `40` `nss_two_body_orbit_supp` (`20` dual-mass `ORBITAL_M1` + `SB1_M1` stars) → **`0` `3σ` flags** (`1` nominal before `n_rv≥15 & M2<0.08`, `0` after; `0` using nominal `m2`). High-eccentricity example `2701313569081832576` (`e=0.9525`, `P=805.86 d`, `m2=NULL`, `m2_lower=0.07407`) missed its `12.65 d` 50%-peak periastron spike (`0/28` epochs inside 50%, `3/28` inside 20%, `TI_8D ≤ -8.84`).
-  - **12/12 stratified unflagged control (`P < 200 d`, 3 per stratum):** `rv_variable` (`3/3` negative `Δχ²`, `-1,895` to `-4,647`); `face_on_unconstrained` (`3/3` `0.0` at `3σ`, incl. `2183253892295409024` `chi2r=4.63`); top-tail `rv_const_unflagged` (**`0/3`** survive native DR4 covariance: `4820737405464238976` `≤0.09`, `6392918086903746176` `≤-10.73` [`R_*=1.00 R_sun` default], `1275250080234270336` `≤-3.88`); `nominal_only`: `2467805714845323904` (`≤+20.04`, `4.48σ`), while **`1408047170490549888`** (`k1_strict=true`, missed cond. 3 at `2K₁,₃σ/rv_amp=1.459 < 1.50`) stays **`≤+78.45 (8.86σ)`** across 5-restart high-`e` DE (`e=0.2972`, `i=121.07°`, `r_p=64.98 R_*`, `d_M=3.0000`) — not hidden by `e≈0.9+`.
+  - **12/12 stratified unflagged control (`P < 200 d`, 3 per stratum):** `rv_variable` (`3/3` negative `Δχ²`, `-1,895` to `-4,647`); `face_on_unconstrained` (`3/3` `0.0` at `3σ`, incl. `2183253892295409024` `chi2r=4.63`); top-tail `rv_const_unflagged` (**`0/3`** survive native DR4 covariance: `4820737405464238976` `≤0.09`, `6392918086903746176` `≤-10.73` [`R_*=1.00 R_sun` default], `1275250080234270336` `≤-3.88`); `nominal_only`: **`2467805714845323904`** stays **`≤+19.85 (4.46σ)`** across 5-restart DE (`e=0.32885`, `i=161.89°`, `r_p=19.27 R_*`, `d_M=3.0000`, `10`-dp `best_u_std` archived; matches baseline `20.04`), while **`1408047170490549888`** (`k1_strict=true`, missed cond. 3 at `2K₁,₃σ/rv_amp=1.459 < 1.50`) stays **`≤+78.45 (8.86σ)`** across 5-restart high-`e` DE (`e=0.2972`, `i=121.07°`, `r_p=64.98 R_*`, `d_M=3.0000`) — neither hidden by `e≈0.9+`.
 - **Shifted-period ground-RV checks & DE covariance note (`astra_dec20/`):** Re-running `HD 9540` (`Rosenthal+21`) and `HIP 14614` (`Trifonov+20`, `DRVmlcnzp`) at covariance-shifted `(P_cov, e_cov, ω_cov)` still rules out both: `HD 9540` `cov_v015` `149.12 m/s` (`80.8×` below `12,045.8 m/s` OLS; `107.7×` w/ `j` `SVal`) and `DE_fixed_m1` `143.58 m/s` (`80.2×` below `11,508.6 m/s` OLS; `103.5×` w/ `j` `SVal`); `HIP 14614` `cov_v015` `55.94 m/s` (`112.1×` below `6,269.2 m/s` joint-activity) and `DE_fixed_m1` `55.64 m/s` (`112.9×` below `6,280.7 m/s`).
 
-*(See [`CHANGELOG.md`](CHANGELOG.md) for the `v0.1.1` self-audit erratum, `v0.1.2` fixes crediting **GPT 6.3 Astra Persistent**'s Dec 19, 2026 automated LLM adversarial audit, `v0.1.3` native DR4 `TI_8D` covariance follow-up, `v0.1.4` DR3/DR4 prefix safety & 10-dp replay verification, `v0.1.5` `252`-region length-7 shard fix, wheel packaging, exact-alias CLI matching & archival ground-RV refutations, and `v0.1.6` `web/app.js` correctness fixes, Frontier 1 / 12-star control persistence, and ESA Ch. 21.3 / DE footnotes.)*
+*(See [`CHANGELOG.md`](CHANGELOG.md) for the `v0.1.1` self-audit erratum, `v0.1.2` fixes crediting **GPT 6.3 Astra Persistent**'s Dec 19, 2026 automated LLM adversarial audit, `v0.1.3` native DR4 `TI_8D` covariance follow-up, `v0.1.4` DR3/DR4 prefix safety & 10-dp replay verification, `v0.1.5` `252`-region length-7 shard fix, wheel packaging, exact-alias CLI matching & archival ground-RV refutations, `v0.1.6` `web/app.js` correctness fixes, Frontier 1 / 12-star control persistence & ESA Ch. 21.3 / DE footnotes, and `v0.1.7` Danby high-`e` Kepler fix, PEP 639 SPDX license migration, upfront CORS/503 UI hint & `2467805714845323904` 5-restart DE receipt.)*
 
 ### Anchor stars
 
@@ -58,7 +58,7 @@ Running a 4-condition consistency veto against `gaiadr4.all_source_rvs` across *
 
 *(Tightened nonlinear DE upper bounds from `astra_dec20/frontier2_nonlinear_results.json` — `HD 9540`: **`≤6,164.84 (78.5σ)`** fixed-`m1` [`joint_m1`: `≤6,169.01 / 78.5σ`]; `HIP 4801`: `≤530.24 / 23.0σ`; `HIP 14614`: `≤255.33 / 16.0σ`; `300151143781106304`: `≤27.12 / 5.21σ` `joint_m1` [`27.22 / 5.22σ` `fixed_m1`]; `3436111623648911360`: `≤32.34 / 5.69σ`. Because `frontier2_nonlinear_results.json` does not archive `best_u_std`, `data/dr4_24_cov_stress.json` intentionally retains `v0.1.5`'s verified 10-dp replayable `best_u_std` [`HD 9540 ≤7,047.10 / 83.9σ`] rather than fabricating coordinates.)*
 
-*(As of December 19, 2026: **0 hits** on ESA's `dr4-known-issues` page for this catalog-wide check; ESA Helpdesk ticket `GAIASD-1346` submitted.)*
+*(As of December 20, 2026: **0 hits** on ESA's `dr4-known-issues` page for this catalog-wide check; ESA Helpdesk ticket `GAIASD-1346` submitted.)*
 
 ## Cracking ESA's Parquet CDN Sharding (No DataLink Timeouts!)
 
@@ -91,7 +91,7 @@ PYTHONPATH=src python -m gaia_dr4_rv_vet.cli epochs 4879850208590379904
 python -m http.server -d web 8080
 ```
 
-**Live deployment:** [`https://gaia-dr4-rv-vet.vercel.app`](https://gaia-dr4-rv-vet.vercel.app) (`vercel.json` serves `web/` with strict `CSP`, `nosniff`, and `DENY` headers).
+**Live deployment:** [`https://gaia-dr4-rv-vet.vercel.app`](https://gaia-dr4-rv-vet.vercel.app) (`vercel.json` serves `web/` with strict `CSP`, `nosniff`, and `DENY` headers). Note: `gea.esac.esa.int` omits browser `Access-Control-Allow-Origin` headers for this origin (and can return HTTP `503` post-DR4), so use the CLI / DuckDB SQL for unbundled live stars.
 
 ## What We Killed or Corrected (Explicit Boundaries)
 

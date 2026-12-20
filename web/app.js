@@ -2,7 +2,7 @@
 
 const CDN_BASE = "https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/";
 const ESA_TAP = "https://gea.esac.esa.int/tap-server/tap/sync";
-const DATA_VERSION = "0.1.6";
+const DATA_VERSION = "0.1.7";
 const UINT64_MAX = (1n << 64n) - 1n;
 
 // Exact IAU 2015 nominal physical constants

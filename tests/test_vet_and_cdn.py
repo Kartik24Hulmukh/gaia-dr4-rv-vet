@@ -307,20 +307,24 @@ console.log(JSON.stringify({ naiveCorrupt, safeCorrupt: safeBad.length, k1, fit3
                     )
 
         # Version sync check
-        self.assertEqual(__version__, "0.1.6")
-        self.assertEqual(self.summary["version"], "0.1.6")
+        self.assertEqual(__version__, "0.1.7")
+        self.assertEqual(self.summary["version"], "0.1.7")
         self.assertEqual(self.summary["n_rv_total_346"], 13456)
         self.assertEqual(self.summary["n_rv_total_346"], sum(r["n_rv"] for r in self.census))
-        self.assertIn('version = "0.1.6"', (REPO / "pyproject.toml").read_text(encoding="utf-8"))
-        self.assertEqual(json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["version"], "0.1.6")
-        self.assertIn("version: 0.1.6", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
+        pyproject_txt = (REPO / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertIn('version = "0.1.7"', pyproject_txt)
+        self.assertIn('license = "MIT"', pyproject_txt)
+        self.assertIn('setuptools>=77', pyproject_txt)
+        self.assertNotIn("License :: OSI Approved", pyproject_txt)
+        self.assertEqual(json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["version"], "0.1.7")
+        self.assertIn("version: 0.1.7", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
         html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
         app_js = (REPO / "web" / "app.js").read_text(encoding="utf-8")
-        self.assertIn("./app.js?v=0.1.6", html)
-        self.assertIn("./styles.css?v=0.1.6", html)
-        self.assertIn("./data/dr4_31_flagged.csv?v=0.1.6", html)
-        self.assertIn('const DATA_VERSION = "0.1.6";', app_js)
-        for stale in ("?v=0.1.1", "?v=0.1.2", "?v=0.1.3", "?v=0.1.4", "?v=0.1.5"):
+        self.assertIn("./app.js?v=0.1.7", html)
+        self.assertIn("./styles.css?v=0.1.7", html)
+        self.assertIn("./data/dr4_31_flagged.csv?v=0.1.7", html)
+        self.assertIn('const DATA_VERSION = "0.1.7";', app_js)
+        for stale in ("?v=0.1.1", "?v=0.1.2", "?v=0.1.3", "?v=0.1.4", "?v=0.1.5", "?v=0.1.6"):
             self.assertNotIn(stale, html)
             self.assertNotIn(stale, app_js)
 
@@ -1033,15 +1037,19 @@ console.log("NODE_ALL_REGIONS_OK=" + pairs.length);
 
         tickets = (REPO / "launch" / "ESA_NASA_TICKETS.md").read_text(encoding="utf-8")
         self.assertNotIn("(`v0.1.4`)", tickets.splitlines()[0])
-        self.assertIn("(`v0.1.6`)", tickets.splitlines()[0])
+        self.assertIn("(`v0.1.7`)", tickets.splitlines()[0])
 
         cff = (REPO / "CITATION.cff").read_text(encoding="utf-8")
         self.assertIn("10.5281/zenodo.25421009", cff)
         self.assertIn("10.5281/zenodo.25447970", cff)
-        self.assertIn("What survived in `v0.1.6`:", launch)
+        self.assertIn("What survived in `v0.1.7`:", launch)
+        changelog = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("2467805714845323904", changelog)
+        self.assertIn("19.848", changelog)
 
         html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn("10.5281/zenodo.25447970", html)
+        self.assertIn("omits browser CORS headers", html)
         m_tw = re.search(r'<meta name="twitter:description" content="([^"]+)">', html)
         self.assertIsNotNone(m_tw)
         self.assertIn("24 flagged stars only", m_tw.group(1))
@@ -1157,7 +1165,7 @@ const { init, normalizeDr4SourceId, locateRegion, queryLiveESA, selectStar, rend
   capturedBlobText = "";
   handlers.receipt();
   const receipt = JSON.parse(capturedBlobText);
-  if (receipt.version !== "0.1.6" || receipt.record.in_ec !== null || receipt.record.k1_strict !== null || receipt.record.k1_gold !== null || receipt.record.bits_49_54_55 !== null || receipt.membership_status !== "unknown (not queried live)") {
+  if (receipt.version !== "0.1.7" || receipt.record.in_ec !== null || receipt.record.k1_strict !== null || receipt.record.k1_gold !== null || receipt.record.bits_49_54_55 !== null || receipt.membership_status !== "unknown (not queried live)") {
     console.error("RECEIPT_UNKNOWN_FAIL", receipt.version, receipt.membership_status, receipt.record.in_ec); process.exit(8);
   }
   // Verify bundled row is unaffected (boolean membership, DR3 preserved)
