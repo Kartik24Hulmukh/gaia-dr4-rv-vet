@@ -71,6 +71,17 @@ This repository ships the full `1,788`-region lookup (`data/cdn_region_map.json`
 
 ## Quickstart
 
+### Option A: Install the release wheel directly (no clone required)
+
+```bash
+pip install https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet/releases/download/v0.1.8/gaia_dr4_rv_vet-0.1.8-py3-none-any.whl
+
+# Optional DuckDB streaming extra for live ESA CDN Parquet queries
+pip install "gaia-dr4-rv-vet[stream] @ https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet/releases/download/v0.1.8/gaia_dr4_rv_vet-0.1.8-py3-none-any.whl"
+```
+
+### Option B: Run from source (bash / macOS / Linux & Windows PowerShell)
+
 ```bash
 git clone https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet.git
 cd gaia-dr4-rv-vet
@@ -78,7 +89,7 @@ cd gaia-dr4-rv-vet
 # Run deterministic regression tests (Python unittest + 24-star 10-dp replay + Node checks)
 python -m unittest discover -s tests -v
 
-# Check the 346/31/24 summary, a single star, or generate DuckDB SQL
+# Check the 346/31/24 summary, a single star, or generate DuckDB SQL (bash / macOS / Linux)
 PYTHONPATH=src python -m gaia_dr4_rv_vet.cli audit
 PYTHONPATH=src python -m gaia_dr4_rv_vet.cli check "HD 31560"
 PYTHONPATH=src python -m gaia_dr4_rv_vet.cli shard "Gaia DR4 4879850208590379904" --sql
@@ -89,6 +100,15 @@ PYTHONPATH=src python -m gaia_dr4_rv_vet.cli epochs 4879850208590379904
 
 # Run the zero-signup web verifier locally
 python -m http.server -d web 8080
+```
+
+**Windows PowerShell:**
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m gaia_dr4_rv_vet.cli audit
+python -m gaia_dr4_rv_vet.cli check "HD 31560"
+python -m gaia_dr4_rv_vet.cli shard "Gaia DR4 4879850208590379904" --sql
 ```
 
 **Live deployment:** [`https://gaia-dr4-rv-vet.vercel.app`](https://gaia-dr4-rv-vet.vercel.app) (`vercel.json` serves `web/` with strict `CSP`, `nosniff`, and `DENY` headers). Note: `gea.esac.esa.int` omits browser `Access-Control-Allow-Origin` headers for this origin (and can return HTTP `503` post-DR4), so use the CLI / DuckDB SQL for unbundled live stars.
