@@ -2,7 +2,7 @@
 
 > **Pre-launch checklist** (public-safe):
 > 1. ORCID (`0009-0005-8991-2245`) and affiliation wired in `.zenodo.json`, `CITATION.cff`, and `paper/rnaas_draft.md`.
-> 2. Live verifier deployed on Vercel (`https://gaia-dr4-rv-vet.vercel.app`) with `1200×630` `og-image.png` card *(reminder: `web/og-image.png` still shows a static `v0.1.6` badge — refresh before posting if convenient)*; Zenodo concept DOI `10.5281/zenodo.25400847` active (`v0.1.4`: `10.5281/zenodo.25417057`; `v0.1.5`: `10.5281/zenodo.25421009`; `v0.1.6`: `10.5281/zenodo.25447970`; `v0.1.7`: `10.5281/zenodo.25448856`; **`v0.1.8`: `10.5281/zenodo.25454739`**). Also publish `gaia-dr4-rv-vet` to PyPI (currently `404`; wheel is attached to GitHub Release `v0.1.8`) before posting.
+> 2. Live verifier deployed on Vercel (`https://gaia-dr4-rv-vet.vercel.app`) with `1200×630` `og-image.png` card (updated to `v0.1.8` badge); Zenodo concept DOI `10.5281/zenodo.25400847` active (`v0.1.4`: `10.5281/zenodo.25417057`; `v0.1.5`: `10.5281/zenodo.25421009`; `v0.1.6`: `10.5281/zenodo.25447970`; `v0.1.7`: `10.5281/zenodo.25448856`; **`v0.1.8`: `10.5281/zenodo.25454739`**). Also publish `gaia-dr4-rv-vet` to PyPI (currently `404`; wheel is attached to GitHub Release `v0.1.8`) before posting.
 > 3. Curator tickets submitted: NASA Exoplanet Archive `EASD-3472` (`Gaia-14 AB b`) and ESA Gaia Helpdesk `GAIASD-1346` (portal closed Dec 24–Jan 3, 2027).
 
 ---
