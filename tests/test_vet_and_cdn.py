@@ -1052,7 +1052,8 @@ console.log("NODE_ALL_REGIONS_OK=" + pairs.length);
     def test_v016_web_correctness_and_doc_invariants(self) -> None:
         # 1. Doc/launch/metadata invariants
         launch = (REPO / "launch" / "SHOW_HN_LINKEDIN_X.md").read_text(encoding="utf-8")
-        tweet1_line = launch.splitlines()[51]
+        sec3 = launch.split("## 3. X / Twitter Thread")[1].split("## 4. Threads")[0]
+        tweet1_line = next(ln for ln in sec3.splitlines() if ln.strip().startswith("1. `"))
         self.assertIn("346 unique short-period orbits (24 flagged)", tweet1_line)
         self.assertIn("24 flagged stars only", tweet1_line)
         self.assertLessEqual(len(tweet1_line.strip()[4:-1]), 280)

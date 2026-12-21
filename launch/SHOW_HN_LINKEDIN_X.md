@@ -7,26 +7,24 @@
 
 ---
 
-## 1. Hacker News — `Show HN` (Best: Tue Jan 5, 2027, 14:30 UTC (8:00 PM IST))
+## 1. Hacker News — `Show HN` (HUMAN-WRITING FACT OUTLINE ONLY — Target: Tue Jan 5, 2027, 14:30 UTC (8:00 PM IST))
+
+> **Hacker News AI policy (`https://news.ycombinator.com/newsguidelines.html`):** HN explicitly prohibits **AI-written AND AI-edited** posts and comments (*"Please don't put generated text in HN posts. Write your text yourself"* / *"Don't post generated text or AI-edited text"*). Do **not** paste or lightly paraphrase any drafted prose — write the final title, submission text, and every comment 100% yourself in your own voice from the bare facts below.
 
 - **Title**: `Show HN: Gaia DR4 RV Veto – check if astrometric orbits contradict their RVs`
+  *(Example length check: 76 chars ≤ 80 — rewrite in your own words before submitting.)*
 - **URL**: `https://gaia-dr4-rv-vet.vercel.app`
-- **First comment (paste within 60 s of posting)**:
-  > Hi HN — I'm Kartik, a Computer Engineering student in Mumbai. On December 2 ESA dropped Gaia DR4, and DataLink kept timing out under post-release load. Worse, raw `JSON.parse` in JavaScript silently rounds **21 out of 24** real 64-bit Gaia `source_id`s (`5038817840251308288` → `5038817840251308000`).
-  >
-  > So I built a zero-signup client-side verifier + Python CLI (`gaia-dr4-rv-vet`, MIT) around four small data-engineering pieces:
-  > - **ESA CDN Parquet shard locator across all 2,160 shards** (`1,788` regions, lengths `3..7`): `region[0]` is hex base HEALPix pixel `sid >> 59`, and the rest are base-4 quadtree digits — giving copy-paste **DuckDB HTTP Range SQL** to stream one star without downloading terabytes. *(In `v0.1.5`, I caught and fixed a bug where hardcoded length `6` failed on `252 / 2,160` length-7 regions — now tested exhaustively across all `1,788` regions in both Python and Node, plus packaged cleanly via `importlib.resources`.)*
-  > - **BigInt-safe JSON parsing** (`resp.text()` quoting bare 15+ digit integers outside string literals before `JSON.parse`), explicit **DR3 prefix rejection**, and exact-alias CLI matching (`"HD 95"` no longer matches `"HD 9540"`).
-  > - **Deterministic stdlib Kepler math** (zero numpy needed for core checks) + 10-decimal `best_u_std` forward-replay regression tests covering all 24 correlated-covariance stress-test points.
-  > - **Public erratum ledger (`CHANGELOG.md`)**: every bug caught in `v0.1.1`–`v0.1.8` stays visible alongside the code, including a misattributed `HD 9540` AAT `10.4 m/s` citation (belongs to `HD 17051`) caught by an automated LLM adversarial audit (**GPT 6.3 Astra Persistent**, not a human reviewer).
-  >
-  > What came out of auditing `346` short-period (`P < 200 d`) substellar (`M2 < 0.08 Msun`) purely astrometric orbits (`13,456` RVS summary transits; `0/346` in `gold_sample` per Ségransan et al. 2026 `arXiv:2612.06171`):
-  > - `31/346` flag at `m2_lower` (16th percentile, 1σ); `24/346` survive a worst-case `i ± 3σ_i` floor (all `rv_used = 3`).
-  > - On **890/893 valid `RvsEpochParametersSingle` epoch RVs (24 flagged stars only)**, point-estimate fits disagree by `6.2σ–183.1σ` at published `ω`; under native DR4 correlated covariance (`d_M ≤ 3.0`, `r_p ≥ 2 R_*`; optimizer upper bounds), **`11/24` stay `≥5σ` sampled**, while **`7/24` drop `<3σ`** (incl. `TOI-1416` at `≤2.95σ`, flagged spurious by Sozzetti et al. 2026 `arXiv:2612.15775`, unrecovered at `ΔlnL=7.7` by `@RichardAtCT`, and flat in `205` `Deeg+23` RVs).
-  > - Ground-based archival RV checks: `HD 31560` (`HIRES K ≤ 8.75 m/s`, `HARPS ≤ 137.71 m/s`, Mulay `skydex.org/gaia-dr4-bdasoi-00278-00101-refuted`), **`HD 9540`** (`Rosenthal+21`, `34` Keck/HIRES RVs, `max(|K|+3σ) = 14.62 m/s` OLS / `14.52 m/s` jittered WLS vs `7,215.38 m/s`, `493×–497×` below), and **`HIP 14614`** (`Trifonov+20`, `35` HARPS RVs, `8.12 m/s` common-slope vs `1,940.21 m/s`, `72/72` post-split recovery — noting a `HARPS-03` `FWHMDRS` `r=+0.947` / `dLW` `r=+0.718` confound where joint OLS retains `+2.74 ± 0.39 m/s/yr` while `HARPS-15` rises `+6.50 m/s/yr`). `HIP 4801` remains `UNCORROBORATED`.
-  >
-  > Source + MIT + tests: https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet · DOI: https://doi.org/10.5281/zenodo.25400847
-  > Transparency: AI coding/writing assistants drafted query/UI scaffolding and ran the automated adversarial audit; all orbital math, DuckDB streaming, forward-replay tests, and inspections are deterministic.
+- **Fact outline for your own human-written first comment (do NOT paste verbatim):**
+  - Context: ESA released Gaia DR4 on 2026-12-02; DataLink timed out under load; `nss_two_body_orbit` leaves `semi_amplitude_primary` null for purely astrometric `Orbital` (`3,411,353` rows) and `OrbitalAlternative` (`132,616` rows).
+  - Tool scope: MIT-licensed zero-signup client-side web verifier + Python CLI (`gaia-dr4-rv-vet`, `v0.1.8`; wheel attached to GitHub Release, PyPI still pending).
+  - Data-engineering piece 1 — ESA CDN Parquet locator: all `2,160` `RvsEpochParametersSingle` shards (`1,788` regions, lengths `3..7`); `region[0]` = hex base HEALPix pixel `sid >> 59`, remaining chars = base-4 quadtree digits → DuckDB HTTP Range SQL for one star. In `v0.1.5`, fixed hardcoded max length `6` that missed `252 / 2,160` length-7 regions; now exhaustively tested across all `1,788` regions in Python and Node; packaged via `importlib.resources`.
+  - Data-engineering piece 2 — JavaScript `Number` rounding: raw `JSON.parse` rounds **21/24** 64-bit Gaia `source_id`s (`5038817840251308288` → `5038817840251308000`) because IEEE-754 `Number` has 53 bits of integer precision; fixed by pre-quoting bare 15+ digit integers outside string literals on `resp.text()` before `JSON.parse`. Also hard-rejects `DR3` prefixes (3.02% DR3→DR4 ID drift per ESA Ch. 21.3) and requires exact-alias CLI matching (`"HD 95"` no longer matches `"HD 9540"`).
+  - Data-engineering piece 3 — Core math & tests: stdlib-only Kepler math (Danby high-`e` starter, `e=0.999` residual `8.88e-16`), 10-decimal `best_u_std` forward-replay tests for all 24 correlated-covariance points, `clearSelectedStar()` stale-chart/receipt fix on failed lookups.
+  - Public erratum ledger: `CHANGELOG.md` preserves every fix `v0.1.1`–`v0.1.8`, including removal of a misattributed `HD 9540` AAT `10.4 m/s` citation (belongs to `HD 17051`) caught by an automated LLM adversarial audit (**GPT 6.3 Astra Persistent**, not a human reviewer).
+  - Scientific numbers (exact): `346` unique short-period (`P < 200 d`) substellar (`M2 < 0.08 Msun`) orbits (`13,456` RVS summary transits; `0/346` in `gold_sample`, Ségransan et al. 2026 `arXiv:2612.06171`). `31/346` flag at `m2_lower` (16th percentile, 1σ); `24/346` survive `i ± 3σ_i` floor (all `rv_used = 3`). On `890/893` valid `RvsEpochParametersSingle` epoch RVs (24 flagged stars only), point-estimate discrepancies are `6.2σ–183.1σ` at published `ω`; under native DR4 correlated covariance (`d_M ≤ 3.0`, `r_p ≥ 2 R_*`; optimizer upper bounds), `11/24` stay `≥5σ` sampled and `7/24` drop `<3σ` (incl. `TOI-1416` `≤2.95σ`, flagged spurious by Sozzetti et al. 2026 `arXiv:2612.15775`, unrecovered at `ΔlnL=7.7` by `@RichardAtCT`, flat in `205` `Deeg+23` RVs).
+  - Archival ground RVs: `HD 31560` (`HIRES K ≤ 8.75 m/s`, `HARPS ≤ 137.71 m/s`, Mulay `skydex.org/gaia-dr4-bdasoi-00278-00101-refuted`); `HD 9540` (`Rosenthal+21`, `34` Keck/HIRES RVs, `max(|K|+3σ) = 14.62 m/s` OLS / `14.52 m/s` jittered WLS vs `7,215.38 m/s`, `493×–497×` below); `HIP 14614` (`Trifonov+20`, `35` HARPS RVs, `8.12 m/s` common-slope vs `1,940.21 m/s`, `72/72` post-split recovery; disclose `HARPS-03` `FWHMDRS` `r=+0.947` / `dLW` `r=+0.718` confound, joint OLS retains `+2.74 ± 0.39 m/s/yr`, `HARPS-15` rises `+6.50 m/s/yr`); `HIP 4801` stays `UNCORROBORATED`.
+  - Links to include in your own words: `https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet` · `https://doi.org/10.5281/zenodo.25400847`.
+  - Disclosure note to write honestly yourself: AI coding/writing assistants helped draft query/UI scaffolding and ran the automated adversarial audit; math, DuckDB streaming, replay tests, and inspections ran deterministically.
 
 ---
 
@@ -50,7 +48,7 @@
 ## 3. X / Twitter Thread (3 Crisp Tweets)
 
 1. `Gaia DR4 dropped Dec 2 (null K1). Audited 346 unique short-period orbits (24 flagged) vs 890/893 epoch RVs (24 flagged stars only) + cov: 11/24 >=5σ sampled, 7/24 <3σ. HD 9540 & HIP 14614 refuted on HIRES/HARPS (493x/239x); HIP 4801 uncorroborated. [Fig 1]`
-2. `v0.1.8: installable wheel + live verifier that clears stale charts on failed lookups, maps all 2,160 ESA Parquet shards (incl. 252 length-7), catches JS BigInt rounding & rejects DR3 IDs: https://gaia-dr4-rv-vet.vercel.app`
+2. `v0.1.8: installable wheel + live verifier that clears stale charts on failed lookups, maps all 2,160 ESA Parquet shards (incl. 252 length-7), fixes JavaScript Number rounding & rejects DR3 IDs: https://gaia-dr4-rv-vet.vercel.app`
 3. `Public erratum > silent edits. v0.1.8 logs Ch. 21.3 (3.02% DR3->DR4 ID drift), DE HD 9540 <=6,164.84 (v0.1.5 replay <=7,047 kept), 2467805714845323904 <=19.85, AAT fix & credits @thehimalayanleo/@RichardAtCT: https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet`
 
 ---
@@ -64,11 +62,11 @@
 ## 5. `r/dataengineering` / `r/DuckDB` — HUMAN-WRITING CHECKLIST ONLY (DO NOT PASTE AI PROSE!)
 
 > **Subreddit rules warning (`r/dataengineering`):**
-> - **Rule 9 (No AI-generated content — PERMABAN risk!):** Write 100% of your title and body from scratch in your own voice. Do **not** paste drafted or polished LLM prose.
-> - **Rule 4 (Self-promotion cap):** At most **1 promotional post per month** — prefer technical postmortem framing over product pitch.
-> - **Rule 5 (Disclosure):** Apply the `Brand Affiliate` flag if linking your own tool/repo.
-> - **Rule 6 (No feedback asks):** Do **not** ask *"thoughts?"*, *"feedback?"*, or *"what do you think?"* — present concrete facts and trade-offs only.
-> - **Rule 11 (Mod queue):** First-time or link-heavy posts often hit manual mod queue; keep the link count minimal (`GitHub` + optionally `Vercel` at the end), **never delete and repost**, and reply promptly in your own words.
+> - **Rule 4 (Self-promotion cap — *includes comments*):** At most **1 promotional post or comment per month** — prefer technical postmortem framing over product pitch, and count promotional comments toward the monthly cap.
+> - **Rule 5 (Disclosure):** Apply the **`Brand Affiliate`** flag and disclose your affiliation whenever linking your own tool/repo.
+> - **Rule 6 (No solicitation or feedback asks):** Do **not** ask *"thoughts?"*, *"feedback?"*, or *"what do you think?"*, or solicit users/testers/networking — present concrete facts and trade-offs only.
+> - **Rule 9 (No heavy AI assistance — permanent ban risk!):** Heavy AI assistance risks a **permanent ban**. Write 100% of your title and body from scratch in your own voice; do **not** paste drafted or polished LLM prose.
+> - **Rule 11 (Link review & moderation evasion):** **All links are reviewed** and may hit the manual mod queue; keep links minimal (`GitHub` + optionally `Vercel` at the end), **never delete and repost or evade moderation**, and reply promptly in your own words.
 
 **Outline points to write in your own words:**
 - Opening problem: Dec 2 Gaia DR4 DataLink timeouts forced mapping ESA's `RvsEpochParametersSingle` Parquet CDN partition scheme (`2,160` shards / `1,788` regions).

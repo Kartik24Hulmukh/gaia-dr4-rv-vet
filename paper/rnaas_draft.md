@@ -1,9 +1,9 @@
 # Internal Radial-Velocity Vetting Flags 24 Short-Period Substellar Astrometric Orbits in Gaia DR4: Point-Estimate vs. Correlated-Covariance Robustness
 
-*Submission-ready draft for **Research Notes of the AAS (RNAAS)** — hold until submissions reopen in **January 2027** (paused 2026 Dec 18). `$0` APC, CC-BY 4.0. Verify exact AI tool/version tags before uploading.*
+*Research Notes of the AAS (RNAAS) manuscript — CC-BY 4.0.*
 
 - **Author**: Kartik Hulmukh (`Independent / Rajiv Gandhi Institute of Technology, Mumbai`; `ORCID: 0009-0005-8991-2245`; `kartikhulmukh24@gmail.com`)
-- **Limits check**: `≤150`-word abstract, `≤1,500` total words, **1 figure** (`../docs/assets/fig1_gaia_dr4_refuted_orbits.png`), **0 tables**, no line numbers.
+- **Limits check**: `≤150`-word abstract, `≤1,500` total words, **1 figure** (`fig1_gaia_dr4_refuted_orbits.png`), **0 tables**, no line numbers.
 
 ## Abstract
 
@@ -25,7 +25,7 @@ Figure 1 summarizes the 346-orbit census and phase-folded eccentric comparisons 
 - **Robust anchors & external corroboration (`dr3_neighbourhood` 1:1; ESA GDR4 Docs Ch. 21.3: `54,667,271 (3.02%)` changed IDs):** `HD 31560`/`HIP 22907` (`4879850208590379904`, `strict_sample`, `P=1.58 d`, `e=0.231`): `183.1σ` pt-est, **`min≤86.2σ` (`Δχ^2≤7,436`) `TI_8D`**, refuted on HIRES/HARPS (`K≤8.75`/`137.71 m s^-1`; Mulay 2026). `HD 9540` (`5038817840251308288`, `P=4.55 d`, `e=0.662`): `103.5σ` pt-est, **`min≤83.9σ` (`Δχ^2≤7,047`, `v0.1.5` replayable; unarchived-`u` DE `≤6,164.84 / 78.5σ`)**, refuted by `34` HIRES RVs (Rosenthal et al. 2021; `14.62 m s^-1` OLS / `14.52 m s^-1` WLS, `493×–497×` below `7,215 m s^-1`; shifted `cov_v015`/DE `80.2–80.8×` below OLS, `103.5–107.7×` w/ `j` `S`). `HIP 14614` (`31251045334952960`): `min≤16.0σ` (`≤255.5`; DE `255.33`), refuted by `35` HARPS RVs (Trifonov et al. 2020; `8.12 m s^-1`, `239×`; shifted `DRVmlcnzp` `112.1–112.9×` joint-activity). `HARPS-03` (`+4.24±0.20 m s^-1 yr^-1`) tracks `FWHMDRS` (`r=+0.947`)/`dLW` (`r=+0.718`; joint `+2.74±0.39`), while `HARPS-15` rises `+6.50±0.76 m s^-1 yr^-1` (`r=-0.562/-0.690`); `4` ESO frames release `2027-11-05`. `HIP 4801` (`2359289449102200192`, `min≤23.0σ`, DE `530.24`) stays **`UNCORROBORATED`**. `TOI-1416` (`1491634483976350720`) is flagged spurious (Sozzetti et al. 2026; Atkinson 2026 `ΔlnL=7.7`) and flat in `205` Deeg et al. (2023) RVs (`|K_MLE|=2.60–3.16 m s^-1`, `M_2<0.050 M_Jup`).
 - **Extensions, DR3 & controls:** Zero flags appear in `200–300 d` (`174` rows / `120` unique / `103` evaluable) or `gold_sample` (`1,800` unique: `1,760` main + `40` `_supp`, `20` dual-mass; `2701313569081832576` missed `12.65 d` spike `0/28`). In a `12/12` stratified unflagged control, `0/3` `rv_const_unflagged` survive native covariance (`nominal_only` `1408047170490549888` stays `≤78.45 / 8.86σ` and `2467805714845323904` stays `≤19.85 / 4.46σ` under 5-restart high-`e` DE). Twenty-two of 24 were DR3-flat (`0/24` NSS); bits `49,54,55` hit `99/346` (28.6%) vs `5/24` (20.8%).
 
-![Figure 1: Gaia DR4 346-orbit audit and eccentric Keplerian phase-folds for HD 31560 and HD 9540](../docs/assets/fig1_gaia_dr4_refuted_orbits.png)
+![Figure 1: Gaia DR4 346-orbit audit and eccentric Keplerian phase-folds for HD 31560 and HD 9540](fig1_gaia_dr4_refuted_orbits.png)
 
 *Figure 1 (`matplotlib`, visually inspected). (a) Worst-case `2K_{1,3σ_i}` vs. `rv_amplitude_robust` for 346 unique `Gaia DR4` orbits (`36` clamped at `120 m/s`: `34` face-on + `2` non-zero). (b) Discrepancy rate by tier (`0/346` `gold_sample`: `P≥300 d`, `OrbitalAlternative`-only). (c–d) Real `RvsEpochParametersSingle` epoch RVs vs. published-`ω` eccentric Keplerian curves for `HD 31560` (`61/61`, `183.1σ` pt-est, `min≤86.2σ` `TI_8D`) and `HD 9540` (`57/57`, `103.5σ` pt-est, `min≤83.9σ` `TI_8D`; signed antiphased linear fit `K_fit=-120±71 m/s`).*
 
@@ -35,19 +35,19 @@ This lightweight RV self-consistency screen flags 24/346 short-period `Gaia DR4`
 
 ## Acknowledgments
 
-This work uses ESA Gaia data (`https://www.cosmos.esa.int/gaia`) processed by DPAC (funded by national institutions in the Gaia Multilateral Agreement), the NASA Exoplanet Archive, and VizieR (CfA).
+This work uses ESA Gaia data (`https://www.cosmos.esa.int/gaia`) processed by DPAC (funded by national institutions in the Gaia Multilateral Agreement), the NASA Exoplanet Archive, and the VizieR catalogue access tool, CDS, Strasbourg, France (doi:10.26093/cds/vizier; Ochsenbein et al. 2000, *A&AS*, 143, 23).
 
 ## LLM Disclosure (AAS 9 Sep 2026 Policy)
 
-Generative AI tools (`Antigravity` coding agents using Gemini/Claude models, and `GPT 6.3 Astra Persistent` as an automated LLM adversarial audit on 2026 December 19 — *author to confirm exact release tags before upload*) assisted under direct supervision with query drafting, debugging, plotting boilerplate, copy-editing, and adversarial auditing (which caught an earlier misattributed `HD 9540` AAT `10.4 m s^-1` citation belonging to `HD 17051`, IEEE-754 JS ID rounding, and correlated-covariance periastron hiding). All astronomical retrieval, orbital math, covariance tests, forward-replay checks, and figure inspections executed deterministically on official ESA/NASA files.
+Generative AI tools (`Antigravity` coding agents using Gemini/Claude model families, and `GPT 6.3 Astra Persistent` on 2026 December 19–21 as an automated LLM adversarial audit; exact underlying vendor build IDs are not exposed in session logs) assisted under direct supervision with query drafting, debugging, plotting boilerplate, copy-editing, and adversarial auditing (which caught an earlier misattributed `HD 9540` AAT `10.4 m s^-1` citation belonging to `HD 17051`, IEEE-754 JS `Number` ID rounding, and correlated-covariance periastron hiding). All astronomical retrieval, orbital math, covariance tests, forward-replay checks, and figure inspections executed deterministically on official ESA/NASA files.
 
 ## References
 
 - Atkinson, R. 2026, `skydex.org` (2026 Dec 15, `commit 2164fae`), `https://skydex.org/gaia-dr4-known-planet-hosts-census`.
-- Deeg, H. J., Georgieva, I. Y., Nowak, G., et al. 2023, *A&A*, 677, A12, doi:10.1051/0004-6361/202346370.
+- Deeg, H. J., Georgieva, I. Y., Nowak, G., et al. 2023, *A&A*, 677, A12, doi:10.1051/0004-6361/202346370 (VizieR `J/A+A/677/A12`).
 - Gaia Collaboration, Brown, A. G. A., Vallenari, A., et al. 2026, *A&A* (accepted), arXiv:2612.06191.
 - Gaia Collaboration, Ségransan, D., Delisle, J.-B., et al. 2026, *A&A* (submitted), arXiv:2612.06171.
 - Gaia Collaboration, Sozzetti, A., Pinamonti, M., et al. 2026, *A&A* (submitted), arXiv:2612.15775.
 - Mulay, A. 2026, `skydex.org` (2026 Dec 10, `commit 314d71c`), `https://skydex.org/gaia-dr4-bdasoi-00278-00101-refuted`.
-- Rosenthal, L. J., Fulton, B. J., Hirsch, L. A., et al. 2021, *ApJS*, 255, 8, doi:10.3847/1538-4365/abe23c.
-- Trifonov, T., Tal-Or, L., Zechmeister, M., et al. 2020, *A&A*, 636, A74, doi:10.1051/0004-6361/201936686.
+- Rosenthal, L. J., Fulton, B. J., Hirsch, L. A., et al. 2021, *ApJS*, 255, 8, doi:10.3847/1538-4365/abe23c (VizieR `J/ApJS/255/8`).
+- Trifonov, T., Tal-Or, L., Zechmeister, M., et al. 2020, *A&A*, 636, A74, doi:10.1051/0004-6361/201936686 (VizieR `J/A+A/636/A74`).
