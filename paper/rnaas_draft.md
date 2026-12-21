@@ -3,7 +3,6 @@
 *Research Notes of the AAS (RNAAS) manuscript — CC-BY 4.0.*
 
 - **Author**: Kartik Hulmukh (`Independent / Rajiv Gandhi Institute of Technology, Mumbai`; `ORCID: 0009-0005-8991-2245`; `kartikhulmukh24@gmail.com`)
-- **Limits check**: `≤150`-word abstract, `≤1,500` total words, **1 figure** (`fig1_gaia_dr4_refuted_orbits.png`), **0 tables**, no line numbers.
 
 ## Abstract
 
@@ -27,7 +26,7 @@ Figure 1 summarizes the 346-orbit census and phase-folded eccentric comparisons 
 
 ![Figure 1: Gaia DR4 346-orbit audit and eccentric Keplerian phase-folds for HD 31560 and HD 9540](fig1_gaia_dr4_refuted_orbits.png)
 
-*Figure 1 (`matplotlib`, visually inspected). (a) Worst-case `2K_{1,3σ_i}` vs. `rv_amplitude_robust` for 346 unique `Gaia DR4` orbits (`36` clamped at `120 m/s`: `34` face-on + `2` non-zero). (b) Discrepancy rate by tier (`0/346` `gold_sample`: `P≥300 d`, `OrbitalAlternative`-only). (c–d) Real `RvsEpochParametersSingle` epoch RVs vs. published-`ω` eccentric Keplerian curves for `HD 31560` (`61/61`, `183.1σ` pt-est, `min≤86.2σ` `TI_8D`) and `HD 9540` (`57/57`, `103.5σ` pt-est, `min≤83.9σ` `TI_8D`; signed antiphased linear fit `K_fit=-120±71 m/s`).*
+*Figure 1.* (a) Worst-case `2K_{1,3σ_i}` vs. `rv_amplitude_robust` for 346 unique `Gaia DR4` orbits (`36` clamped at `120 m/s`: `34` face-on + `2` non-zero). (b) Discrepancy rate by tier (`0/346` `gold_sample`: `P≥300 d`, `OrbitalAlternative`-only). (c–d) Real `RvsEpochParametersSingle` epoch RVs vs. published-`ω` eccentric Keplerian curves for `HD 31560` (`61/61`, `183.1σ` pt-est, `min≤86.2σ` `TI_8D`) and `HD 9540` (`57/57`, `103.5σ` pt-est, `min≤83.9σ` `TI_8D`; signed antiphased linear fit `K_fit=-120±71 m/s`).
 
 ## 3. Conclusion
 
@@ -35,11 +34,11 @@ This lightweight RV self-consistency screen flags 24/346 short-period `Gaia DR4`
 
 ## Acknowledgments
 
-This work uses ESA Gaia data (`https://www.cosmos.esa.int/gaia`) processed by DPAC (funded by national institutions in the Gaia Multilateral Agreement), the NASA Exoplanet Archive, and the VizieR catalogue access tool, CDS, Strasbourg, France (doi:10.26093/cds/vizier; Ochsenbein et al. 2000, *A&AS*, 143, 23).
+This work uses ESA Gaia data (`https://www.cosmos.esa.int/gaia`) processed by DPAC (funded by national institutions in the Gaia Multilateral Agreement), the NASA Exoplanet Archive, and the VizieR catalogue access tool, CDS, Strasbourg, France (doi:10.26093/cds/vizier; Ochsenbein et al. 2000, *A&AS*, 143, 23), including public archival RV tables from W. M. Keck Observatory/HIRES (Rosenthal et al. 2021), ESO/HARPS (Trifonov et al. 2020), and Deeg et al. (2023).
 
 ## LLM Disclosure (AAS 9 Sep 2026 Policy)
 
-Generative AI tools (`Antigravity` coding agents using Gemini/Claude model families, and `GPT 6.3 Astra Persistent` on 2026 December 19–21 as an automated LLM adversarial audit; exact underlying vendor build IDs are not exposed in session logs) assisted under direct supervision with query drafting, debugging, plotting boilerplate, copy-editing, and adversarial auditing (which caught an earlier misattributed `HD 9540` AAT `10.4 m s^-1` citation belonging to `HD 17051`, IEEE-754 JS `Number` ID rounding, and correlated-covariance periastron hiding). All astronomical retrieval, orbital math, covariance tests, forward-replay checks, and figure inspections executed deterministically on official ESA/NASA files.
+Generative AI tools (`Antigravity` coding agents using Gemini/Claude model families, and `GPT 6.3 Astra Persistent` on 2026 December 19–21 as an automated LLM adversarial audit; exact underlying vendor build IDs are not exposed in session logs) assisted under direct supervision with query drafting, debugging, plotting boilerplate, copy-editing, and adversarial auditing (which caught an earlier misattributed `HD 9540` AAT `10.4 m s^-1` citation belonging to `HD 17051`, IEEE-754 JS `Number` ID rounding, and correlated-covariance periastron hiding). All astronomical retrieval, orbital math, covariance tests, forward-replay checks, and figure inspections executed deterministically on official ESA/NASA files. The author takes full responsibility for the accuracy, integrity, and originality of this manuscript.
 
 ## References
 

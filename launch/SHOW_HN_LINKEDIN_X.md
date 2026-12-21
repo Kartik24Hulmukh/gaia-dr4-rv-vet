@@ -55,7 +55,7 @@
 
 ## 4. Threads (Concise Single Post)
 
-> Shipped gaia-dr4-rv-vet v0.1.8 (MIT): clearSelectedStar stale-chart/receipt reset, Danby high-e Kepler fix, DR3/DR4 parity, SPDX packaging, CORS/503 hint, live TAP m2=NULL, 252 length-7 ESA shards, BigInt JSON.parse & Frontier 1/12-star DE controls. 346 unique orbits (24 flagged; 890/893 epoch RVs, 24 flagged stars only; 11/24 >=5σ sampled, 7/24 <3σ). https://gaia-dr4-rv-vet.vercel.app
+> Shipped gaia-dr4-rv-vet v0.1.8 (MIT): clearSelectedStar stale-chart/receipt reset, Danby high-e Kepler fix, DR3/DR4 parity, SPDX packaging, CORS/503 hint, live TAP m2=NULL, 252 length-7 ESA shards, BigInt-safe JSON.parse & Frontier 1/12-star DE controls. 346 unique orbits (24 flagged; 890/893 epoch RVs, 24 flagged stars only; 11/24 >=5σ sampled, 7/24 <3σ). https://gaia-dr4-rv-vet.vercel.app
 
 ---
 
@@ -63,10 +63,10 @@
 
 > **Subreddit rules warning (`r/dataengineering`):**
 > - **Rule 4 (Self-promotion cap — *includes comments*):** At most **1 promotional post or comment per month** — prefer technical postmortem framing over product pitch, and count promotional comments toward the monthly cap.
-> - **Rule 5 (Disclosure):** Apply the **`Brand Affiliate`** flag and disclose your affiliation whenever linking your own tool/repo.
-> - **Rule 6 (No solicitation or feedback asks):** Do **not** ask *"thoughts?"*, *"feedback?"*, or *"what do you think?"*, or solicit users/testers/networking — present concrete facts and trade-offs only.
-> - **Rule 9 (No heavy AI assistance — permanent ban risk!):** Heavy AI assistance risks a **permanent ban**. Write 100% of your title and body from scratch in your own voice; do **not** paste drafted or polished LLM prose.
-> - **Rule 11 (Link review & moderation evasion):** **All links are reviewed** and may hit the manual mod queue; keep links minimal (`GitHub` + optionally `Vercel` at the end), **never delete and repost or evade moderation**, and reply promptly in your own words.
+> - **Rule 5 (No shill/opaque marketing & disclosure):** Apply the **`Brand Affiliate`** flag and disclose your affiliation whenever linking your own tool/repo; opaque marketing risks a permanent ban.
+> - **Rule 6 (No recruiting, solicitation, or networking):** Do **not** ask *"thoughts?"*, *"feedback?"*, or *"what do you think?"*, or solicit users/testers/networking — present concrete facts and trade-offs only.
+> - **Rule 9 (No low-effort / AI-generated content — permanent ban risk!):** Heavy AI assistance risks a **permanent ban**. Write 100% of your title and body from scratch in your own voice; do **not** paste drafted or polished LLM prose.
+> - **Rule 11 (Link review & moderation evasion):** **All links are reviewed** and may hit the manual mod queue; keep links minimal (`GitHub` + optionally `Vercel` at the end), **never delete and repost or circumvent link checks (permaban risk)**, and reply promptly in your own words.
 
 **Outline points to write in your own words:**
 - Opening problem: Dec 2 Gaia DR4 DataLink timeouts forced mapping ESA's `RvsEpochParametersSingle` Parquet CDN partition scheme (`2,160` shards / `1,788` regions).
