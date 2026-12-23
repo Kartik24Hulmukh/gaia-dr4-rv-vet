@@ -3,7 +3,7 @@
 > **Pre-launch checklist** (public-safe):
 > 1. ORCID (`0009-0005-8991-2245`) and affiliation wired in `.zenodo.json`, `CITATION.cff`, and `paper/rnaas_draft.md`.
 > 2. Live verifier deployed on Vercel (`https://gaia-dr4-rv-vet.vercel.app`) with `1200×630` `og-image.png` card (updated to `v0.1.8` badge); Zenodo concept DOI `10.5281/zenodo.25400847` active (`v0.1.4`: `10.5281/zenodo.25417057`; `v0.1.5`: `10.5281/zenodo.25421009`; `v0.1.6`: `10.5281/zenodo.25447970`; `v0.1.7`: `10.5281/zenodo.25448856`; **`v0.1.8`: `10.5281/zenodo.25454739`**). Also publish `gaia-dr4-rv-vet` to PyPI (currently `404`; wheel is attached to GitHub Release `v0.1.8`) before posting.
-> 3. Curator tickets submitted: NASA Exoplanet Archive `EASD-3472` (`Gaia-14 AB b`) and ESA Gaia Helpdesk `GAIASD-1346` (portal closed Dec 24–Jan 3, 2027).
+> 3. Curator tickets submitted: NASA Exoplanet Archive `EASD-3472` (`Gaia-14 AB b`) and ESA Gaia Helpdesk `GAIASD-1346` (closed Dec 21, 2026 — classed under documented GDR4 caveats: triples, twins, or spurious/aliased orbits; non-Gaia data outside DPAC's remit; portal closed Dec 24–Jan 3, 2027).
 
 ---
 
@@ -25,6 +25,8 @@
   - Archival ground RVs: `HD 31560` (`HIRES K ≤ 8.75 m/s`, `HARPS ≤ 137.71 m/s`, Mulay `skydex.org/gaia-dr4-bdasoi-00278-00101-refuted`); `HD 9540` (`Rosenthal+21`, `34` Keck/HIRES RVs, `max(|K|+3σ) = 14.62 m/s` OLS / `14.52 m/s` jittered WLS vs `7,215.38 m/s`, `493×–497×` below); `HIP 14614` (`Trifonov+20`, `35` HARPS RVs, `8.12 m/s` common-slope vs `1,940.21 m/s`, `72/72` post-split recovery; disclose `HARPS-03` `FWHMDRS` `r=+0.947` / `dLW` `r=+0.718` confound, joint OLS retains `+2.74 ± 0.39 m/s/yr`, `HARPS-15` rises `+6.50 m/s/yr`); `HIP 4801` stays `UNCORROBORATED`.
   - Links to include in your own words: `https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet` · `https://doi.org/10.5281/zenodo.25400847`.
   - Disclosure note to write honestly yourself: AI coding/writing assistants helped draft query/UI scaffolding and ran the automated adversarial audit; math, DuckDB streaming, replay tests, and inspections ran deterministically.
+  - Dec 21–23 follow-up facts: `dr4-known-issues` (Dec 23, `37` entries) omits this check; ESA Helpdesk `GAIASD-1346` (closed Dec 21) classed these under documented caveats (triples, twins, or spurious/aliased orbits; GDR4 Ch. 11.2.5, 11.3.1, 11.3.5), noting non-Gaia data lies outside DPAC's remit.
+  - Flag/literature split facts: `bits 49,54,55` (`AstroSpectroSBx` F2-rejected) hit `99/115` `Orbital` (`5/6` flagged vs `94/109` unflagged) and `0/231` `OrbitalAlternative`; at `SNR_3σ≥5`, `9/15` `P<10 d` `OrbitalAlternative` flag vs `9/110` at `10–200 d` (`p=1.02×10^-5`; `rv_p>0.05`: `p=0.048`; cf. Sahlmann+26 `arXiv:2612.02820`, El-Badry+26 `arXiv:2612.30798`); `HD 9540` archival `PIONIER` (`MJD 58830.13`, `θ_each=0.283 mas`) disfavors a `q=1` twin in `96.9%` (`Δχ^2>9`) of DR4 draws (`3.9%` `<0.30 mas`).
 
 ---
 
@@ -39,7 +41,7 @@
 > • **Data engineering (`v0.1.5`–`v0.1.8`):** fixed a bug missing **`252 / 2,160` length-7 ESA Parquet shards** (tested on all `1,788` regions in Python & Node), high-`e` Danby Kepler convergence (`e=0.999` residual `8.88e-16`), `clearSelectedStar()` stale-chart/receipt reset on failed lookups, live-TAP `m2=NULL` / `null` membership / `ORBITAL_M1` handling, BigInt-safe JSON parsing (21/24 64-bit IDs), DR3 prefix rejection (`GDR3`/`DR3-`/`Gaia-DR3`), exact-token alias matching, upfront CORS/503 UI hint, PEP 639 SPDX packaging, and `importlib.resources` wheel data.
 > • **Public erratum:** `CHANGELOG.md` logs every fix from `v0.1.1`–`v0.1.8`, including removing a misattributed `HD 9540` AAT `10.4 m/s` citation (belongs to `HD 17051`).
 >
-> Companion tickets: NASA Exoplanet Archive `EASD-3472` (`Gaia-14 AB b`) and ESA Gaia Helpdesk `GAIASD-1346`.
+> Companion tickets: NASA Exoplanet Archive `EASD-3472` (`Gaia-14 AB b`) and ESA Gaia Helpdesk `GAIASD-1346` (closed Dec 21, 2026; classed under documented GDR4 caveats — triples, twins, or spurious/aliased orbits — noting non-Gaia data lies outside DPAC's remit; `bits 49,54,55` split: `99/115` `Orbital` vs `0/231` `OrbitalAlternative`).
 >
 > Software that shows its work. Live verifier, MIT repo, CSV, and `CHANGELOG.md` in the first comment.
 
@@ -49,7 +51,7 @@
 
 1. `Gaia DR4 dropped Dec 2 (null K1). Audited 346 unique short-period orbits (24 flagged) vs 890/893 epoch RVs (24 flagged stars only) + cov: 11/24 >=5σ sampled, 7/24 <3σ. HD 9540 & HIP 14614 refuted on HIRES/HARPS (493x/239x); HIP 4801 uncorroborated. [Fig 1]`
 2. `v0.1.8: installable wheel + live verifier that clears stale charts on failed lookups, maps all 2,160 ESA Parquet shards (incl. 252 length-7), fixes JavaScript Number rounding & rejects DR3 IDs: https://gaia-dr4-rv-vet.vercel.app`
-3. `Public erratum > silent edits. v0.1.8 logs Ch. 21.3 (3.02% DR3->DR4 ID drift), DE HD 9540 <=6,164.84 (v0.1.5 replay <=7,047 kept), 2467805714845323904 <=19.85, AAT fix & credits @thehimalayanleo/@RichardAtCT: https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet`
+3. `Public erratum > silent edits. v0.1.8: GAIASD-1346 closed (Dec 21, GDR4 caveats), bits 49,54,55 99/115 Orbital vs 0/231 OA, Ch. 21.3, DE HD 9540 <=6,164.84 (v0.1.5 <=7,047), AAT fix & @thehimalayanleo/@RichardAtCT: https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet`
 
 ---
 

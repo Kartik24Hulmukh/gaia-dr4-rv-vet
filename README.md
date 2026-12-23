@@ -58,7 +58,7 @@ Running a 4-condition consistency veto against `gaiadr4.all_source_rvs` across *
 
 *(Tightened nonlinear DE upper bounds from `astra_dec20/frontier2_nonlinear_results.json` — `HD 9540`: **`≤6,164.84 (78.5σ)`** fixed-`m1` [`joint_m1`: `≤6,169.01 / 78.5σ`]; `HIP 4801`: `≤530.24 / 23.0σ`; `HIP 14614`: `≤255.33 / 16.0σ`; `300151143781106304`: `≤27.12 / 5.21σ` `joint_m1` [`27.22 / 5.22σ` `fixed_m1`]; `3436111623648911360`: `≤32.34 / 5.69σ`. Because `frontier2_nonlinear_results.json` does not archive `best_u_std`, `data/dr4_24_cov_stress.json` intentionally retains `v0.1.5`'s verified 10-dp replayable `best_u_std` [`HD 9540 ≤7,047.10 / 83.9σ`] rather than fabricating coordinates.)*
 
-*(As of December 20, 2026: **0 hits** on ESA's `dr4-known-issues` page for this catalog-wide check; ESA Helpdesk ticket `GAIASD-1346` submitted.)*
+*(As of December 23, 2026: **0 hits** on ESA's `dr4-known-issues` page [`37` entries] for this catalog-wide check; ESA Helpdesk ticket `GAIASD-1346` closed Dec 21, 2026 — classed under documented caveats [triples, twins, or spurious/aliased orbits; GDR4 Ch. 11.2.5, 11.3.1, 11.3.5], noting non-Gaia data lies outside DPAC's remit.)*
 
 ## Cracking ESA's Parquet CDN Sharding (No DataLink Timeouts!)
 

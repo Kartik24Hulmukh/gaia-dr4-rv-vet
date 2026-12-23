@@ -1,12 +1,12 @@
 # Official Curator Tickets (`v0.1.8`)
 
-Status tracker for curator submissions. **Submitted items** (`EASD-3472`, `GAIASD-1346`) were sent manually by the author; **optional drafts** below remain **LOCAL — UNSENT**.
+Status tracker for curator submissions. **Submitted items** (`EASD-3472` open/submitted; `GAIASD-1346` closed Dec 21, 2026) were sent manually by the author; **optional drafts** below remain **LOCAL — UNSENT**.
 
 ---
 
-## 1. ESA Gaia Helpdesk — SUBMITTED: **`GAIASD-1346`** (`https://www.cosmos.esa.int/web/gaia/gaia-helpdesk`)
+## 1. ESA Gaia Helpdesk — CLOSED (Dec 21, 2026): **`GAIASD-1346`** (`https://www.cosmos.esa.int/web/gaia/gaia-helpdesk`)
 
-*Status: Submitted manually on activated portal (`GAIASD-1346`). Note: ESA Helpdesk closed Dec 24, 2026 – Jan 3, 2027.*
+*Status: Submitted manually on activated portal; **closed Dec 21, 2026** (`GAIASD-1346`). Helpdesk classed these under documented GDR4 caveats—triples, twins, or spurious/aliased orbits (Ch. 11.2.5, 11.3.1, 11.3.5)—noting non-Gaia data lies outside DPAC's remit. Original submitted snapshot preserved verbatim below. Note: ESA Helpdesk closed Dec 24, 2026 – Jan 3, 2027.*
 
 - **Subject**: `Gaia DR4 data-consistency note: 24/346 P<200 d substellar astrometric orbits show epoch-RV discrepancies (11/24 robust under DR4 covariance, rv_used=3)`
 - **Body**:
