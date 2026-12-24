@@ -2,7 +2,7 @@
 
 const CDN_BASE = "https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/";
 const ESA_TAP = "https://gea.esac.esa.int/tap-server/tap/sync";
-const DATA_VERSION = "0.1.8";
+const DATA_VERSION = "0.1.9";
 const UINT64_MAX = (1n << 64n) - 1n;
 
 // Exact IAU 2015 nominal physical constants
@@ -527,7 +527,7 @@ function selectStar(rec, updateShard = true) {
   if (rec.source_note) notes.push(`Live ESA DR4 TAP record: ${rec.source_note}`);
   if (rec.external_rv) notes.push(`Independent ground check: ${rec.external_rv}.`);
   if (covRec) notes.push(`Native space=${covRec.cov_space || "DR4"}; R_*=${fmtNum(covRec.r_star_rsun, 2)} R_sun (${covRec.r_star_src}); best d_M=${fmtNum(covRec.best_dm, 2)} at e=${fmtNum(covRec.best_ecc, 3)}, i=${fmtNum(covRec.best_inc_deg, 1)}°${covRec.best_twin_deg ? " (ω+180° twin)" : ""}${(covRec.crosses_substellar_0p08 || covRec.best_m2_msun >= 0.08) ? ` [crosses 0.08 M_sun boundary: M₂=${fmtNum(covRec.best_m2_msun, 5)} M_sun]` : ""}; rv_used=${rec.rv_used}. Optimization yields upper bounds on true global min Δχ².`);
-  if (rec.bits_49_54_55) notes.push("Carries flags bits 49,54,55 (shared by 28.6% of baseline — not diagnostic).");
+  if (rec.bits_49_54_55) notes.push("Carries flags bits 49,54,55 (99/115 [86.1%] of Orbital vs 0/231 OrbitalAlternative — not diagnostic).");
   notes.push("Caveat: m2_lower is 16th percentile (1σ, not 3σ); RV-summary selection and epoch-RV checks share underlying Gaia RVS data.");
   $("#ext-note").textContent = notes.join(" ") || "No additional external RV note cached for this source.";
 

@@ -1,4 +1,4 @@
-# Official Curator Tickets (`v0.1.8`)
+# Official Curator Tickets (`v0.1.9`)
 
 Status tracker for curator submissions. **Submitted items** (`EASD-3472` open/submitted; `GAIASD-1346` closed Dec 21, 2026) were sent manually by the author; **optional drafts** below remain **LOCAL — UNSENT**.
 

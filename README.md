@@ -14,13 +14,13 @@
 
 In **Gaia DR4** (released **December 2, 2026**; Gaia Collaboration, Brown et al. 2026, `arXiv:2612.06191`), purely astrometric `Orbital` (`3,411,353` rows) and `OrbitalAlternative` (`132,616` rows) solutions carry **null `semi_amplitude_primary`** across the entire `nss_two_body_orbit` table. At short orbital periods (`P < 200 d`), brown-dwarf-mass companions (`M₂ ~ 20–80 M_Jup`) require multi-km/s primary radial-velocity (RV) motion potentially detectable by Gaia's Radial Velocity Spectrometer (RVS).
 
-**Headline finding (`v0.1.8`):** *24 catalog solutions exhibit strong discrepancies with Gaia epoch radial velocities under adopted point-estimate orbital parameters; robustness under correlated orbital uncertainty varies.*
+**Headline finding (`v0.1.9`):** *24 catalog solutions exhibit strong discrepancies with Gaia epoch radial velocities under adopted point-estimate orbital parameters; robustness under correlated orbital uncertainty varies.*
 
 Running a 4-condition consistency veto against `gaiadr4.all_source_rvs` across **346 unique** `P < 200 d`, `M₂ < 0.08 M_sun`, `n_rv ≥ 15` orbits (`13,456` RVS summary transits total, keeping highest-significance `Orbital%` solution per `source_id`) flags:
 
 - **31 / 346 (9.0%)** under `m2_lower` masses — **note:** `m2_lower` is ESA's **16th percentile (1σ, not 3σ)** per `gaiadr4.nss_masses` (`7/115` `Orbital`, `24/231` `OrbitalAlternative`; `5/67` `gaia_exoplanet_candidates`; `7/195` `k1_a0 strict_sample`).
 - **24 / 346 (6.9%)** surviving a worst-case **`i ± 3σ_i` inclination floor** (`6/115` `Orbital`, `18/231` `OrbitalAlternative`; `3/67` `gaia_exoplanet_candidates`; `5/195` `k1_a0 strict_sample`). **`0 / 346` enter `gold_sample`** due to **double structural non-overlap**: `gold_sample` requires `300 ≤ P < 3000 d` **and** `OrbitalAlternative`-only (`1,760` rows in `nss_two_body_orbit`, `P = 300.37–2990.55 d`, plus `40` in `_supp`; Ségransan et al. 2026, `arXiv:2612.06171`).
-- **All `24 / 24` carry `rv_used = 3`** (per ESA DR4 datamodel §25.10.12: `bit0` = RV available, `bit1` = used to correct perspective acceleration `μ_r`).
+- **All `24 / 24` carry `rv_used = 3`** (per ESA DR4 datamodel §25.10.12: `bit0` = RV available, `bit1` = used to correct perspective acceleration `μ_r`). This tracks Gaia's sharp `ϖ ≥ 5.0 mas` (`d ≤ 200 pc`) threshold (`182,016/182,200 = 99.90%` globally on `Orbital`, `P < 200 d`; sample `Orbital` flags `6/62` vs `0/53`, Fisher `p = 0.030`, vanishing once conditioned on `SNR_3σ`: Firth `p_PLRT = 0.885`, `OR = 0.76`; `m2 IS NULL` `0.08 ≤ m2_lower < 0.5` collapses via `rv_err` in `Orbital|bits` and `P` in `OrbitalAlternative` — **not** a causal pipeline bug). Across the 346-star denominator, `ORBITAL_M1 = 212` holds all `24/24` flags (`31/31` nominal), while `134/346` (`38.7%`) are joint/SB1/LIA mass solutions (`ASTROSPECTROSB1_M1 = 67`, `ORBITAL_SB1_M1 = 41`, `ORBITAL_LIA_M1 = 26`, all `rv_variable`, `0` flagged).
 - **Statistical-dependence note:** RV-summary selection (`all_source_rvs`, `13,456` transits across `346`) and epoch-RV inspection (`RvsEpochParametersSingle`, `890/893` valid transits covering **only the 24 flagged stars**) reuse the same underlying Gaia RVS measurements.
 - **Point-estimate eccentric Keplerian checks** on **890 / 893 valid real `RvsEpochParametersSingle` epoch RVs (24 flagged stars only; `0` SB2)** (`max_phase_gap = 0.09–0.30`; 4×-oversampled Lomb–Scargle peak `HD 9540` at **`P = 2.8460513533 d`**, **`K = 161.67 m/s`**, **`Δχ² = 23.1852`**, **`χ²_red = 1.0229`**, approximate analytic `FAP = 0.0352` / 24-star `0.5768`; MC check `0.0497` / `0.5527`):
   - **Exact DR4 `(T₀, ω)`:** `9.18–184.23σ` (`21/24 ≥ 11σ`)
@@ -42,7 +42,7 @@ Running a 4-condition consistency veto against `gaiadr4.all_source_rvs` across *
   - **12/12 stratified unflagged control (`P < 200 d`, 3 per stratum):** `rv_variable` (`3/3` negative `Δχ²`, `-1,895` to `-4,647`); `face_on_unconstrained` (`3/3` `0.0` at `3σ`, incl. `2183253892295409024` `chi2r=4.63`); top-tail `rv_const_unflagged` (**`0/3`** survive native DR4 covariance: `4820737405464238976` `≤0.09`, `6392918086903746176` `≤-10.73` [`R_*=1.00 R_sun` default], `1275250080234270336` `≤-3.88`); `nominal_only`: **`2467805714845323904`** stays **`≤+19.85 (4.46σ)`** across 5-restart DE (`e=0.32885`, `i=161.89°`, `r_p=19.27 R_*`, `d_M=3.0000`, `10`-dp `best_u_std` archived; matches baseline `20.04`), while **`1408047170490549888`** (`k1_strict=true`, missed cond. 3 at `2K₁,₃σ/rv_amp=1.459 < 1.50`) stays **`≤+78.45 (8.86σ)`** across 5-restart high-`e` DE (`e=0.2972`, `i=121.07°`, `r_p=64.98 R_*`, `d_M=3.0000`) — neither hidden by `e≈0.9+`.
 - **Shifted-period ground-RV checks & DE covariance note (`astra_dec20/`):** Re-running `HD 9540` (`Rosenthal+21`) and `HIP 14614` (`Trifonov+20`, `DRVmlcnzp`) at covariance-shifted `(P_cov, e_cov, ω_cov)` still rules out both: `HD 9540` `cov_v015` `149.12 m/s` (`80.8×` below `12,045.8 m/s` OLS; `107.7×` w/ `j` `SVal`) and `DE_fixed_m1` `143.58 m/s` (`80.2×` below `11,508.6 m/s` OLS; `103.5×` w/ `j` `SVal`); `HIP 14614` `cov_v015` `55.94 m/s` (`112.1×` below `6,269.2 m/s` joint-activity) and `DE_fixed_m1` `55.64 m/s` (`112.9×` below `6,280.7 m/s`).
 
-*(See [`CHANGELOG.md`](CHANGELOG.md) for the `v0.1.1` self-audit erratum, `v0.1.2` fixes crediting **GPT 6.3 Astra Persistent**'s Dec 19, 2026 automated LLM adversarial audit, `v0.1.3` native DR4 `TI_8D` covariance follow-up, `v0.1.4` DR3/DR4 prefix safety & 10-dp replay verification, `v0.1.5` `252`-region length-7 shard fix, wheel packaging, exact-alias CLI matching & archival ground-RV refutations, `v0.1.6` `web/app.js` correctness fixes, Frontier 1 / 12-star control persistence & ESA Ch. 21.3 / DE footnotes, `v0.1.7` Danby high-`e` Kepler fix, PEP 639 SPDX license migration, upfront CORS/503 UI hint & `2467805714845323904` 5-restart DE receipt, and `v0.1.8` `clearSelectedStar()` stale-chart/receipt fix, exact-bisection test replay & `HD 9540` `DACE`/`PIONIER` metadata update.)*
+*(See [`CHANGELOG.md`](CHANGELOG.md) for the `v0.1.1` self-audit erratum, `v0.1.2` fixes crediting **GPT 6.3 Astra Persistent**'s Dec 19, 2026 automated LLM adversarial audit, `v0.1.3` native DR4 `TI_8D` covariance follow-up, `v0.1.4` DR3/DR4 prefix safety & 10-dp replay verification, `v0.1.5` `252`-region length-7 shard fix, wheel packaging, exact-alias CLI matching & archival ground-RV refutations, `v0.1.6` `web/app.js` correctness fixes, Frontier 1 / 12-star control persistence & ESA Ch. 21.3 / DE footnotes, `v0.1.7` Danby high-`e` Kepler fix, PEP 639 SPDX license migration, upfront CORS/503 UI hint & `2467805714845323904` 5-restart DE receipt, and `v0.1.8` `clearSelectedStar()` stale-chart/receipt fix, exact-bisection test replay & `HD 9540` `DACE`/`PIONIER` metadata update, and `v0.1.9` `GAIASD-1346` closure sync, `rv_used` `d ≤ 200 pc` threshold check, stratified `bits 49,54,55` parity, `ORBITAL_M1` denominator note, `GEODES III` context, `og-image.png` label fixes & `v0.1.8` DOI `10.5281/zenodo.25454739`.)*
 
 ### Anchor stars
 
@@ -74,10 +74,10 @@ This repository ships the full `1,788`-region lookup (`data/cdn_region_map.json`
 ### Option A: Install the release wheel directly (no clone required)
 
 ```bash
-pip install https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet/releases/download/v0.1.8/gaia_dr4_rv_vet-0.1.8-py3-none-any.whl
+pip install https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet/releases/download/v0.1.9/gaia_dr4_rv_vet-0.1.9-py3-none-any.whl
 
 # Optional DuckDB streaming extra for live ESA CDN Parquet queries
-pip install "gaia-dr4-rv-vet[stream] @ https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet/releases/download/v0.1.8/gaia_dr4_rv_vet-0.1.8-py3-none-any.whl"
+pip install "gaia-dr4-rv-vet[stream] @ https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet/releases/download/v0.1.9/gaia_dr4_rv_vet-0.1.9-py3-none-any.whl"
 ```
 
 ### Option B: Run from source (bash / macOS / Linux & Windows PowerShell)
@@ -123,7 +123,7 @@ Every flashy lead or prior error that failed audit is documented in `data/killed
 - **`Korpezhe tan-...-AI` corroboration** → withdrawn in `v0.1.2` (`local50 = 178/10,031 = 0.0177` **[unarchived / pre-repo computed; hardcoded in `scripts/build_bundle.py:254,281,282`, raw generator script absent]**, `0/3` pixel overlap).
 - **2 Chandra `500 s` "fast X-ray transients"** (`M33`, `NGC 253`) → 1-pixel, 6-consecutive-frame, `grade=6` monotonic-decay cosmic-ray afterglows.
 - **`Gaia-BHOI-072` "2019 X-ray turn-off"** → target sat off-chip (`min_dist = 61.7″`).
-- **`flags` bits `49, 54, 55`** (`0xc2000000000000`) → `99/346` (`28.6%`) baseline vs `5/24` (`20.8%`) outliers (not diagnostic).
+- **`flags` bits `49, 54, 55`** (`0xc2000000000000`) → split by `solution_type`: `99/115` (`86.1%`) `Orbital` (`5/6` flagged vs `94/109` unflagged) vs `0/231` `OrbitalAlternative` (`bit 40`: `1/18` flagged vs `13/213` unflagged — not diagnostic).
 - **`Magellan F-BIDR` `max DN = 251` spike** → 4-byte VAX line prefixes parsed as pixels (dropped to `99` after stripping).
 - **`Korpezhe` 7 fainter omitted plumes** → `0 px > 3σ` in real NASA `EMIT` GeoTIFFs (`1.04–2.60σ`, below the `280.1 ppm·m` floor).
 

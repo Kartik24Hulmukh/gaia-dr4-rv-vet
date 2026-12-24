@@ -307,24 +307,24 @@ console.log(JSON.stringify({ naiveCorrupt, safeCorrupt: safeBad.length, k1, fit3
                     )
 
         # Version sync check
-        self.assertEqual(__version__, "0.1.8")
-        self.assertEqual(self.summary["version"], "0.1.8")
+        self.assertEqual(__version__, "0.1.9")
+        self.assertEqual(self.summary["version"], "0.1.9")
         self.assertEqual(self.summary["n_rv_total_346"], 13456)
         self.assertEqual(self.summary["n_rv_total_346"], sum(r["n_rv"] for r in self.census))
         pyproject_txt = (REPO / "pyproject.toml").read_text(encoding="utf-8")
-        self.assertIn('version = "0.1.8"', pyproject_txt)
+        self.assertIn('version = "0.1.9"', pyproject_txt)
         self.assertIn('license = "MIT"', pyproject_txt)
         self.assertIn('setuptools>=77', pyproject_txt)
         self.assertNotIn("License :: OSI Approved", pyproject_txt)
-        self.assertEqual(json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["version"], "0.1.8")
-        self.assertIn("version: 0.1.8", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
+        self.assertEqual(json.loads((REPO / ".zenodo.json").read_text(encoding="utf-8"))["version"], "0.1.9")
+        self.assertIn("version: 0.1.9", (REPO / "CITATION.cff").read_text(encoding="utf-8"))
         html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
         app_js = (REPO / "web" / "app.js").read_text(encoding="utf-8")
-        self.assertIn("./app.js?v=0.1.8", html)
-        self.assertIn("./styles.css?v=0.1.8", html)
-        self.assertIn("./data/dr4_31_flagged.csv?v=0.1.8", html)
-        self.assertIn('const DATA_VERSION = "0.1.8";', app_js)
-        for stale in ("?v=0.1.1", "?v=0.1.2", "?v=0.1.3", "?v=0.1.4", "?v=0.1.5", "?v=0.1.6", "?v=0.1.7"):
+        self.assertIn("./app.js?v=0.1.9", html)
+        self.assertIn("./styles.css?v=0.1.9", html)
+        self.assertIn("./data/dr4_31_flagged.csv?v=0.1.9", html)
+        self.assertIn('const DATA_VERSION = "0.1.9";', app_js)
+        for stale in ("?v=0.1.1", "?v=0.1.2", "?v=0.1.3", "?v=0.1.4", "?v=0.1.5", "?v=0.1.6", "?v=0.1.7", "?v=0.1.8"):
             self.assertNotIn(stale, html)
             self.assertNotIn(stale, app_js)
 
@@ -419,7 +419,7 @@ const { queryLiveESA, state } = ctx.__ex;
         self.assertNotIn("3/24 <3", zenodo_desc)
 
         cff = (REPO / "CITATION.cff").read_text(encoding="utf-8")
-        for doi_suffix in ("25400847", "25400848", "25401483", "25410020", "25411049", "25417057", "25421009"):
+        for doi_suffix in ("25400847", "25400848", "25401483", "25410020", "25411049", "25417057", "25421009", "25447970", "25448856", "25454739"):
             self.assertIn(f"10.5281/zenodo.{doi_suffix}", cff)
 
         # 2. README anchor-table numbers cannot drift from JSON datasets
@@ -1060,13 +1060,14 @@ console.log("NODE_ALL_REGIONS_OK=" + pairs.length);
 
         tickets = (REPO / "launch" / "ESA_NASA_TICKETS.md").read_text(encoding="utf-8")
         self.assertNotIn("(`v0.1.4`)", tickets.splitlines()[0])
-        self.assertIn("(`v0.1.8`)", tickets.splitlines()[0])
+        self.assertIn("(`v0.1.9`)", tickets.splitlines()[0])
 
         cff = (REPO / "CITATION.cff").read_text(encoding="utf-8")
         self.assertIn("10.5281/zenodo.25421009", cff)
         self.assertIn("10.5281/zenodo.25447970", cff)
         self.assertIn("10.5281/zenodo.25448856", cff)
-        self.assertIn("What survived in `v0.1.8`:", launch)
+        self.assertIn("10.5281/zenodo.25454739", cff)
+        self.assertIn("What survived in `v0.1.9`:", launch)
         readme = (REPO / "README.md").read_text(encoding="utf-8")
         self.assertIn("4` `CORAVEL` RVs", readme)
         self.assertNotIn("DACE: `0` (prior query)", readme)
@@ -1079,6 +1080,12 @@ console.log("NODE_ALL_REGIONS_OK=" + pairs.length);
         html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn("10.5281/zenodo.25447970", html)
         self.assertIn("10.5281/zenodo.25448856", html)
+        self.assertIn("10.5281/zenodo.25454739", html)
+        for kh_rel in ("data/killed_hypotheses.json", "src/gaia_dr4_rv_vet/data/killed_hypotheses.json", "web/data/killed_hypotheses.json"):
+            kh_txt = (REPO / kh_rel).read_text(encoding="utf-8")
+            self.assertIn("99/115", kh_txt)
+            self.assertIn("0/231", kh_txt)
+            self.assertNotIn("99/346 (28.6%)", kh_txt)
         self.assertIn("omits browser CORS headers", html)
         m_tw = re.search(r'<meta name="twitter:description" content="([^"]+)">', html)
         self.assertIsNotNone(m_tw)
@@ -1206,7 +1213,7 @@ const { init, normalizeDr4SourceId, locateRegion, queryLiveESA, selectStar, rend
   capturedBlobText = "";
   handlers.receipt();
   const receipt = JSON.parse(capturedBlobText);
-  if (receipt.version !== "0.1.8" || receipt.record.in_ec !== null || receipt.record.k1_strict !== null || receipt.record.k1_gold !== null || receipt.record.bits_49_54_55 !== null || receipt.membership_status !== "unknown (not queried live)") {
+  if (receipt.version !== "0.1.9" || receipt.record.in_ec !== null || receipt.record.k1_strict !== null || receipt.record.k1_gold !== null || receipt.record.bits_49_54_55 !== null || receipt.membership_status !== "unknown (not queried live)") {
     console.error("RECEIPT_UNKNOWN_FAIL", receipt.version, receipt.membership_status, receipt.record.in_ec); process.exit(8);
   }
   if (!JSON.stringify(kvChildren).includes("unconstrained")) {

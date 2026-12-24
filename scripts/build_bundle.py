@@ -298,8 +298,8 @@ def main() -> None:
     ls_peak = max(kf_raw["fits"], key=lambda r: r["ls_max_dchi2"])
 
     summary = {
-        "generated_at": "2026-12-20",
-        "version": "0.1.8",
+        "generated_at": "2026-12-24",
+        "version": "0.1.9",
         "gaia_dr4_release": "2026-12-02",
         "gm_sun_m3_s2": GM_SUN_M3_S2,
         "gm_jup_m3_s2": GM_JUP_M3_S2,
