@@ -32,7 +32,7 @@
   {
     "candidate": "Gaia DR4 flags bits 49, 54, 55",
     "looked_like": "Pipeline bug signature (shared by Orbital outliers)",
-    "killed_by": "Baseline control: 99/346 (28.6%) overall vs 6/31 (19.4%) nominal and 5/24 (20.8%) 3-sigma outliers."
+    "killed_by": "Baseline control (split by solution_type; pooled 99/346 masked Simpson's paradox): AstroSpectroSBx F2-rejected bits 49,54,55 hit 99/115 (86.1%) Orbital (5/6 3-sigma flagged vs 94/109 unflagged; 6/7 nominal) and 0/231 (0.0%) OrbitalAlternative (0/18 3-sigma flagged, 0/213 unflagged; 0/24 nominal)."
   },
   {
     "candidate": "Magellan F-BIDR max DN = 251 spike",

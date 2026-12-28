@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=0.1.8">
+  <link rel="stylesheet" href="./styles.css?v=0.1.9">
 </head>
 <body>
   <header class="site-header">
@@ -61,7 +61,7 @@
           <span><strong>31</strong> nominal flags (9.0%)</span>
           <span><strong>24</strong> survive worst-case 3σ inclination floor (6.9%)</span>
           <span><strong>24 / 24</strong> show strong point-estimate discrepancies on <strong>890 / 893</strong> real epoch RVs (24 flagged stars only; native DR4 covariance: <strong>11/24 ≥5σ sampled</strong>, <strong>7/24 &lt;3σ</strong> inside d<sub>M</sub>≤3, r<sub>p</sub>≥2R<sub>*</sub>)</span>
-          <span><strong>rv_used = 3</strong> on <strong>24 / 24</strong> · <strong>0 / 346</strong> enter <code class="mono">gold_sample</code> (300≤P&lt;3000 d, <code class="mono">OrbitalAlt</code> only)</span>
+          <span><strong>rv_used = 3</strong> on <strong>24 / 24</strong> (d≤200 pc, ϖ≥5.0 mas μ_r switch; vanishes given SNR₃σ, p_PLRT=0.885) · <strong>0 / 346</strong> enter <code class="mono">gold_sample</code> (300≤P&lt;3000 d, <code class="mono">OrbitalAlt</code> only)</span>
         </div>
       </div>
     </section>
@@ -164,7 +164,7 @@
             <p class="panel-sub">Amber = nominal m2_lower (31). Crimson = worst-case i ± 3σ_i (24).</p>
             <div class="tier-list" id="tier-list"></div>
             <p class="ext-note">
-              Null check: <code class="mono">flags</code> bits 49, 54, 55 (<code class="mono">0xc2000000000000</code>) appear in <strong>99 / 346</strong> baseline orbits (28.6%) vs. <strong>5 / 24</strong> flagged (20.8%) — falsifying those bits as the error driver. Zero of 24 downloaded epoch-RV stars are marked SB2 or double-lined.
+              Null check: <code class="mono">flags</code> bits 49, 54, 55 (<code class="mono">0xc2000000000000</code>) appear in <strong>99 / 115</strong> <code class="mono">Orbital</code> (86.1%; 5/6 flagged vs. 94/109 unflagged) vs. <strong>0 / 231</strong> <code class="mono">OrbitalAlternative</code> (bit 40: 1/18 flagged vs. 13/213 unflagged) — falsifying those bits as the error driver. Zero of 24 downloaded epoch-RV stars are marked SB2 or double-lined.
             </p>
           </div>
         </div>
@@ -265,12 +265,12 @@
       <div>
         <h3>Scope boundary &amp; AI/LLM disclosure</h3>
         <p>All orbital calculations, 3σ inclination bounds, DuckDB SQL generation, and eccentric Keplerian fits execute deterministically in Python/JS on official ESA and NASA files. Generative AI coding and writing assistants were used under human supervision for script drafting, plotting, UI scaffolding, and copy-editing (plus the automated LLM adversarial audit credited left); zero LLMs generated observational measurements.</p>
-        <p>Built by <a href="https://kartik24hulmukh.github.io/" target="_blank" rel="noopener noreferrer">Kartik Hulmukh</a> — <span class="serif-em" style="color:var(--ink)">software that shows its work.</span> · <a href="https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet" target="_blank" rel="noopener noreferrer">MIT Repository</a> · <a href="https://doi.org/10.5281/zenodo.25400847" target="_blank" rel="noopener noreferrer">Concept DOI 10.5281/zenodo.25400847</a> (<a href="https://doi.org/10.5281/zenodo.25417057" target="_blank" rel="noopener noreferrer">v0.1.4</a>, <a href="https://doi.org/10.5281/zenodo.25421009" target="_blank" rel="noopener noreferrer">v0.1.5</a>, <a href="https://doi.org/10.5281/zenodo.25447970" target="_blank" rel="noopener noreferrer">v0.1.6</a>, <a href="https://doi.org/10.5281/zenodo.25448856" target="_blank" rel="noopener noreferrer">v0.1.7</a>) · <a href="./data/dr4_31_flagged.csv?v=0.1.8" download>Download CSV</a></p>
+        <p>Built by <a href="https://kartik24hulmukh.github.io/" target="_blank" rel="noopener noreferrer">Kartik Hulmukh</a> — <span class="serif-em" style="color:var(--ink)">software that shows its work.</span> · <a href="https://github.com/Kartik24Hulmukh/gaia-dr4-rv-vet" target="_blank" rel="noopener noreferrer">MIT Repository</a> · <a href="https://doi.org/10.5281/zenodo.25400847" target="_blank" rel="noopener noreferrer">Concept DOI 10.5281/zenodo.25400847</a> (<a href="https://doi.org/10.5281/zenodo.25417057" target="_blank" rel="noopener noreferrer">v0.1.4</a>, <a href="https://doi.org/10.5281/zenodo.25421009" target="_blank" rel="noopener noreferrer">v0.1.5</a>, <a href="https://doi.org/10.5281/zenodo.25447970" target="_blank" rel="noopener noreferrer">v0.1.6</a>, <a href="https://doi.org/10.5281/zenodo.25448856" target="_blank" rel="noopener noreferrer">v0.1.7</a>, <a href="https://doi.org/10.5281/zenodo.25454739" target="_blank" rel="noopener noreferrer">v0.1.8</a>) · <a href="./data/dr4_31_flagged.csv?v=0.1.9" download>Download CSV</a></p>
       </div>
     </div>
   </footer>
 
   <div class="tooltip hidden" id="tooltip" role="tooltip"></div>
-  <script type="module" src="./app.js?v=0.1.8"></script>
+  <script type="module" src="./app.js?v=0.1.9"></script>
 </body>
 </html>
